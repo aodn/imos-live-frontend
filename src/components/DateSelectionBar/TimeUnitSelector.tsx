@@ -42,7 +42,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
   }));
 
   return (
-    <div className="flex flex-col items-center justify-between frosted px-3 border-l border-r border-ink/70 w-20 shrink-0">
+    <div className="flex flex-col items-center justify-between frosted px-3 border-l border-r border-ink/20 w-20 shrink-0">
       <Dropdown
         options={timeUnitOptions}
         value={currentUnit}
@@ -73,7 +73,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
         size="icon"
         onClick={() => selectTimeUnit(ALLOWED_TIME_UNITS[index - 1])}
         disabled={isPrevDisabled}
-        className="hover:bg-primary/10 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Previous time unit"
       >
         <ChevronLeftIcon className="w-4 h-4 text-ink rotate-90" />
@@ -84,7 +84,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
         size="icon"
         onClick={() => nextUnit && selectTimeUnit(nextUnit)}
         disabled={isNextDisabled}
-        className="hover:bg-primary/10 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Next time unit"
       >
         <ChevronRightIcon className="w-4 h-4 text-ink rotate-90" />

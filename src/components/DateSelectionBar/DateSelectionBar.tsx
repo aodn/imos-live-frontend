@@ -80,7 +80,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
   }, [onToggleCollapsed]);
 
   return (
-    <div className={cn('flex', className)}>
+    <div className={cn('flex rounded-lg shadow-xl', className)}>
       {/* Left cap — stays visible while the slider collapses */}
       <DateSelectionPanel
         store={sliderStore}
@@ -88,7 +88,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
         fallbackDate={date}
         min={startDate}
         max={endDate}
-        className={cn('shadow-xl', dragHandleClassName)}
+        className={dragHandleClassName}
       />
 
       {/* Collapsible region — the slider track and the time unit selector */}
@@ -98,7 +98,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
           if (e.propertyName === 'width') setCollapseAnimating(false);
         }}
         className={cn(
-          'hidden md:flex min-w-0 shadow-xl transition-[width] duration-300 ease-in-out',
+          'hidden md:flex min-w-0 transition-[width] duration-300 ease-in-out',
           collapsed ? 'overflow-hidden' : 'overflow-visible flex-1',
         )}
       >
