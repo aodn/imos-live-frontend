@@ -50,6 +50,12 @@ export function DateSelectionPanel({
   const { pointDate } = useDateSliderState(store);
   const date = pointDate ?? fallbackDate;
   const dateLabel = useMemo(() => dayjs.utc(date).format(LABEL_FORMAT), [date]);
+  // `max` is exclusive, so the last selectable day is one day before it.
+  const isAtMin = !dayjs.utc(date).startOf('day').isAfter(dayjs.utc(min).startOf('day'));
+  const isAtMax = !dayjs
+    .utc(date)
+    .startOf('day')
+    .isBefore(dayjs.utc(max).subtract(1, 'day').startOf('day'));
 
   return (
     <div
@@ -63,7 +69,8 @@ export function DateSelectionPanel({
         variant="ghost"
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('backward', 'point')}
-        className="p-1 hover:bg-white/30 rounded"
+        disabled={isAtMin}
+        className="p-1 hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Previous date"
       >
         <ChevronLeftIcon className="w-4 h-4 text-ink" />
@@ -83,7 +90,8 @@ export function DateSelectionPanel({
         variant="ghost"
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('forward', 'point')}
-        className="p-1 hover:bg-white/30 rounded"
+        disabled={isAtMax}
+        className="p-1 hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Next date"
       >
         <ChevronRightIcon className="w-4 h-4 text-ink" />
