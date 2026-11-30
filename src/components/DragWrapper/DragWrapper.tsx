@@ -23,6 +23,8 @@ export type DragWrapperProps = {
   isPositionReset?: boolean;
   className?: string;
   relative?: RelativeType;
+  /** Keep the element at its `relative` anchor on resize until the user drags it. */
+  keepAnchored?: boolean;
 };
 
 export function DragWrapper({
@@ -34,12 +36,18 @@ export function DragWrapper({
   isPositionReset,
   className,
   relative = 'topLeft',
+  keepAnchored = false,
 }: DragWrapperProps) {
   const dragTargetElementRef = useRef<HTMLDivElement>(null);
   const [parentDimesion, setParentDimesion] = useState({ width: 0, height: 0 });
   const [targetDimesion, setTargetDimesion] = useState({ width: 0, height: 0 });
   const [isDimensionsReady, setIsDimensionsReady] = useState(false);
   const previousBoundsRef = useRef({ width: 0, height: 0 });
+  // With keepAnchored, re-anchoring stops once the user drags the element.
+  const hasDraggedRef = useRef(false);
+  const markDragged = useCallback(() => {
+    hasDraggedRef.current = true;
+  }, []);
 
   //convert initial position of the draggable element relative to a corner (or bottom centre).
   const preocessInitialPosition = useCallback(
@@ -126,6 +134,7 @@ export function DragWrapper({
         initialPosition: preocessInitialPosition(relative, initialPosition),
         constrainToAxis: 'both' as const,
         bounds: calculateBounds(),
+        onDragStarted: markDragged,
       }
     : {
         targetRef: dragTargetElementRef,
@@ -140,6 +149,14 @@ export function DragWrapper({
   // Handle dimension changes and reposition element if needed
   useEffect(() => {
     if (!isDimensionsReady) return;
+
+    if (keepAnchored && !hasDraggedRef.current) {
+      const anchored = preocessInitialPosition(relative, initialPosition);
+      if (anchored.x !== currentPosition.x || anchored.y !== currentPosition.y) {
+        resetPosition(anchored);
+      }
+      return;
+    }
 
     const bounds = calculateBounds();
 
@@ -168,10 +185,15 @@ export function DragWrapper({
     calculateBounds,
     currentPosition,
     resetPosition,
+    keepAnchored,
+    preocessInitialPosition,
+    relative,
+    initialPosition,
   ]);
 
   useDidMountEffect(() => {
     if (isDimensionsReady) {
+      hasDraggedRef.current = false;
       resetPosition();
     }
   }, [isPositionReset, isDimensionsReady]);
