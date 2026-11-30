@@ -150,15 +150,20 @@ export function DragWrapper({
   useEffect(() => {
     if (!isDimensionsReady) return;
 
+    const bounds = calculateBounds();
+
     if (keepAnchored && !hasDraggedRef.current) {
-      const anchored = preocessInitialPosition(relative, initialPosition);
+      // Clamp first so the comparison matches what resetPosition stores.
+      const anchor = preocessInitialPosition(relative, initialPosition);
+      const anchored = {
+        x: clamp(anchor.x, bounds.left, bounds.right),
+        y: clamp(anchor.y, bounds.top, bounds.bottom),
+      };
       if (anchored.x !== currentPosition.x || anchored.y !== currentPosition.y) {
         resetPosition(anchored);
       }
       return;
     }
-
-    const bounds = calculateBounds();
 
     // Check if current position is outside new bounds
     const isOutOfBounds =
