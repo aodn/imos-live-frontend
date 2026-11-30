@@ -15,7 +15,7 @@ import { cn } from '@/utils';
 dayjs.extend(utc);
 
 /** Rendered width (px) of the selection panel. */
-export const SELECTION_PANEL_WIDTH = 188;
+export const SELECTION_PANEL_WIDTH = 172;
 
 const LABEL_FORMAT = 'DD MMM YYYY';
 
@@ -61,7 +61,7 @@ export function DateSelectionPanel({
     <div
       style={{ width: SELECTION_PANEL_WIDTH }}
       className={cn(
-        'flex items-center gap-1 frosted frosted-flat rounded-2xl md:rounded-r-none h-16 px-2 py-1.5 shrink-0 overflow-hidden md:border-r border-ink/20',
+        'flex items-center gap-0.5 frosted frosted-flat rounded-2xl md:rounded-r-none h-14 px-1.5 py-1.5 shrink-0 overflow-hidden md:border-r border-ink/20',
         className,
       )}
     >

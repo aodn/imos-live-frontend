@@ -129,11 +129,11 @@ export const DateSelectionBar = memo(function DateSelectionBar({
             onChange={handleSelect}
             layout={{
               width: 'fill',
-              height: 64,
+              height: 56,
               scaleUnitConfig: {
                 gap: 12,
                 width: { short: 1, medium: 2, long: 2 },
-                height: { short: 12, medium: 24, long: 64 },
+                height: { short: 12, medium: 24, long: 54 },
               },
               showEndLabel: false,
               trackPaddingX: 24,
