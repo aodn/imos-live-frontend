@@ -17,8 +17,12 @@ const meta = {
     },
     relative: {
       control: { type: 'select' },
-      options: ['topLeft', 'topRight'],
-      description: 'Position calculation relative to which corner',
+      options: ['topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'bottomCenter'],
+      description: 'Anchor the initial position is measured from',
+    },
+    keepAnchored: {
+      control: { type: 'boolean' },
+      description: 'Stay at the anchor on resize until the user drags it',
     },
     disableDragging: {
       control: { type: 'boolean' },
@@ -126,5 +130,30 @@ export const DisabledDragging: Story = {
         </div>
       </div>
     </DragWrapper>
+  ),
+};
+
+/** Resize the dashed container from its bottom-right corner: the card stays centred until you drag it. */
+export const KeepAnchored: Story = {
+  args: {
+    boundary: 'parent',
+    dragHandleClassName: 'drag-me',
+    initialPosition: { x: 0, y: 16 },
+    disableDragging: false,
+    relative: 'bottomCenter',
+    keepAnchored: true,
+  },
+  render: args => (
+    <div className="w-[700px] h-[500px] min-w-[360px] min-h-[240px] resize overflow-hidden border-2 border-dashed border-danger/30 bg-white/5 rounded-lg relative">
+      <div className="absolute top-2 left-2 text-white/60 text-xs font-medium">
+        Resizable parent: drag the bottom-right corner
+      </div>
+      <DragWrapper {...args}>
+        <SimpleCard
+          title="Keep Anchored"
+          content="Re-anchors to the bottom centre when the container resizes. Dragging it turns this off."
+        />
+      </DragWrapper>
+    </div>
   ),
 };
