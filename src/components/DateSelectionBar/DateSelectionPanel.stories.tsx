@@ -81,3 +81,11 @@ export const Default: Story = {
 export const EarlierDate: Story = {
   render: () => <PanelHarness initialDate="2021-01-01" />,
 };
+
+export const AtFirstDate: Story = {
+  render: () => <PanelHarness initialDate="2020-01-01" />,
+};
+
+export const AtLastDate: Story = {
+  render: () => <PanelHarness initialDate="2024-12-31" />,
+};

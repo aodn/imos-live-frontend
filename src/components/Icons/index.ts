@@ -33,6 +33,7 @@ import CloseFullScreen from './close_fullscreen.svg?react';
 import WaveBuoy from './wave_buoy.svg?react';
 import Vector from './vector.svg?react';
 import Download from './download.svg?react';
+import Calendar from './calender.svg?react';
 
 export const VectorIcon = withIcon(Vector);
 export const DownloadIcon = withIcon(Download);
@@ -68,6 +69,7 @@ export const MinusIcon = withIcon(Minus);
 export const RenewIcon = withIcon(Renew);
 export const FullScreenIcon = withIcon(FullScreen);
 export const CloseFullScreenIcon = withIcon(CloseFullScreen);
+export const CalendarIcon = withIcon(Calendar);
 
 export const icons = {
   ThermometerIcon,
@@ -96,6 +98,7 @@ export const icons = {
   Loader2Icon,
   CheckIcon,
   DownloadIcon,
+  CalendarIcon,
 };
 
 export * from './withIcon';

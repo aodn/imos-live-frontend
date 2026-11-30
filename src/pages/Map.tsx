@@ -104,9 +104,10 @@ export function Map() {
           <DragWrapper
             boundary="parent"
             dragHandleClassName={DATE_SELECTION_BAR_DRAG_HANDLE}
-            className={dateBarCollapsed ? 'w-fit' : 'md:w-full'}
+            className={dateBarCollapsed ? 'w-fit' : 'md:w-full md:max-w-5xl'}
             initialPosition={{ x: 0, y: 8 }}
-            relative="bottomLeft"
+            relative="bottomCenter"
+            keepAnchored
           >
             <DateSelectionBar
               dragHandleClassName={DATE_SELECTION_BAR_DRAG_HANDLE}

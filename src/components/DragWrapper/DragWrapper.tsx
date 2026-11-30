@@ -12,7 +12,7 @@ type PositionType = {
   y: number;
 };
 
-type RelativeType = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
+type RelativeType = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'bottomCenter';
 
 export type DragWrapperProps = {
   boundary?: 'window' | 'parent';
@@ -23,6 +23,8 @@ export type DragWrapperProps = {
   isPositionReset?: boolean;
   className?: string;
   relative?: RelativeType;
+  /** Keep the element at its `relative` anchor on resize until the user drags it. */
+  keepAnchored?: boolean;
 };
 
 export function DragWrapper({
@@ -34,22 +36,29 @@ export function DragWrapper({
   isPositionReset,
   className,
   relative = 'topLeft',
+  keepAnchored = false,
 }: DragWrapperProps) {
   const dragTargetElementRef = useRef<HTMLDivElement>(null);
   const [parentDimesion, setParentDimesion] = useState({ width: 0, height: 0 });
   const [targetDimesion, setTargetDimesion] = useState({ width: 0, height: 0 });
   const [isDimensionsReady, setIsDimensionsReady] = useState(false);
   const previousBoundsRef = useRef({ width: 0, height: 0 });
+  // With keepAnchored, re-anchoring stops once the user drags the element.
+  const hasDraggedRef = useRef(false);
+  const markDragged = useCallback(() => {
+    hasDraggedRef.current = true;
+  }, []);
 
-  //convert initial position of the draggable element relative to topRight or topLeft.
+  //convert initial position of the draggable element relative to a corner (or bottom centre).
   const preocessInitialPosition = useCallback(
     (relative: RelativeType, initialPosition?: PositionType): PositionType => {
       if (!initialPosition) initialPosition = { x: 0, y: 0 };
       const isRight = relative === 'topRight' || relative === 'bottomRight';
-      const isBottom = relative === 'bottomLeft' || relative === 'bottomRight';
-      const x = isRight
-        ? parentDimesion.width - targetDimesion.width - initialPosition.x
-        : initialPosition.x;
+      const isCenter = relative === 'bottomCenter';
+      const isBottom = relative === 'bottomLeft' || relative === 'bottomRight' || isCenter;
+      let x = initialPosition.x;
+      if (isRight) x = parentDimesion.width - targetDimesion.width - initialPosition.x;
+      if (isCenter) x = (parentDimesion.width - targetDimesion.width) / 2 + initialPosition.x;
       const y = isBottom
         ? parentDimesion.height - targetDimesion.height - initialPosition.y
         : initialPosition.y;
@@ -125,6 +134,7 @@ export function DragWrapper({
         initialPosition: preocessInitialPosition(relative, initialPosition),
         constrainToAxis: 'both' as const,
         bounds: calculateBounds(),
+        onDragStarted: markDragged,
       }
     : {
         targetRef: dragTargetElementRef,
@@ -141,6 +151,19 @@ export function DragWrapper({
     if (!isDimensionsReady) return;
 
     const bounds = calculateBounds();
+
+    if (keepAnchored && !hasDraggedRef.current) {
+      // Clamp first so the comparison matches what resetPosition stores.
+      const anchor = preocessInitialPosition(relative, initialPosition);
+      const anchored = {
+        x: clamp(anchor.x, bounds.left, bounds.right),
+        y: clamp(anchor.y, bounds.top, bounds.bottom),
+      };
+      if (anchored.x !== currentPosition.x || anchored.y !== currentPosition.y) {
+        resetPosition(anchored);
+      }
+      return;
+    }
 
     // Check if current position is outside new bounds
     const isOutOfBounds =
@@ -167,10 +190,15 @@ export function DragWrapper({
     calculateBounds,
     currentPosition,
     resetPosition,
+    keepAnchored,
+    preocessInitialPosition,
+    relative,
+    initialPosition,
   ]);
 
   useDidMountEffect(() => {
     if (isDimensionsReady) {
+      hasDraggedRef.current = false;
       resetPosition();
     }
   }, [isPositionReset, isDimensionsReady]);
