@@ -12,7 +12,7 @@ type PositionType = {
   y: number;
 };
 
-type RelativeType = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
+type RelativeType = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'bottomCenter';
 
 export type DragWrapperProps = {
   boundary?: 'window' | 'parent';
@@ -41,15 +41,16 @@ export function DragWrapper({
   const [isDimensionsReady, setIsDimensionsReady] = useState(false);
   const previousBoundsRef = useRef({ width: 0, height: 0 });
 
-  //convert initial position of the draggable element relative to topRight or topLeft.
+  //convert initial position of the draggable element relative to a corner (or bottom centre).
   const preocessInitialPosition = useCallback(
     (relative: RelativeType, initialPosition?: PositionType): PositionType => {
       if (!initialPosition) initialPosition = { x: 0, y: 0 };
       const isRight = relative === 'topRight' || relative === 'bottomRight';
-      const isBottom = relative === 'bottomLeft' || relative === 'bottomRight';
-      const x = isRight
-        ? parentDimesion.width - targetDimesion.width - initialPosition.x
-        : initialPosition.x;
+      const isCenter = relative === 'bottomCenter';
+      const isBottom = relative === 'bottomLeft' || relative === 'bottomRight' || isCenter;
+      let x = initialPosition.x;
+      if (isRight) x = parentDimesion.width - targetDimesion.width - initialPosition.x;
+      if (isCenter) x = (parentDimesion.width - targetDimesion.width) / 2 + initialPosition.x;
       const y = isBottom
         ? parentDimesion.height - targetDimesion.height - initialPosition.y
         : initialPosition.y;

@@ -42,7 +42,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
   }));
 
   return (
-    <div className="flex flex-col items-center justify-between frosted px-3 border-l border-r border-ink/20 w-20 shrink-0">
+    <div className="flex flex-col items-center justify-between frosted frosted-flat px-3 border-l border-r border-ink/20 w-20 shrink-0">
       <Dropdown
         options={timeUnitOptions}
         value={currentUnit}

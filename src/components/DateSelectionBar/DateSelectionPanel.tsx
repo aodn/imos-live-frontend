@@ -61,7 +61,7 @@ export function DateSelectionPanel({
     <div
       style={{ width: SELECTION_PANEL_WIDTH }}
       className={cn(
-        'flex items-center gap-1 frosted rounded-lg md:rounded-r-none h-16 px-2 py-1.5 shrink-0 overflow-hidden md:border-r border-ink/20',
+        'flex items-center gap-1 frosted frosted-flat rounded-2xl md:rounded-r-none h-16 px-2 py-1.5 shrink-0 overflow-hidden md:border-r border-ink/20',
         className,
       )}
     >
@@ -75,9 +75,6 @@ export function DateSelectionPanel({
       >
         <ChevronLeftIcon className="w-4 h-4 text-ink" />
       </Button>
-      <span className="text-sm font-semibold text-ink flex-1 text-center whitespace-nowrap tabular-nums">
-        {dateLabel}
-      </span>
       {/* Picking drives the slider via the imperative path: it moves the handle
           and fires the slider's onChange (→ store + URL), same as a date jump. */}
       <DatePicker
@@ -86,6 +83,10 @@ export function DateSelectionPanel({
         max={max}
         onChange={picked => sliderRef.current?.setDateTime(picked)}
       />
+      <span className="text-sm font-semibold text-ink flex-1 text-center whitespace-nowrap tabular-nums">
+        {dateLabel}
+      </span>
+
       <Button
         variant="ghost"
         size="icon"
