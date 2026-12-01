@@ -21,7 +21,6 @@ import {
 import { Skeleton } from '@/components/Skeleton';
 import { PRODUCT } from '@/constants';
 import { useViewportSize } from '@/hooks';
-import { cn } from '@/utils';
 import { useDrawerStore, closeLeftDrawer, openLeftDrawer } from '@/store';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 
@@ -101,9 +100,9 @@ export function Map() {
           >
             <MapComponent key={isSmallScreen ? 'mobile' : 'desktop'} />
           </Suspense>
-          <div className="absolute bottom-2 inset-x-2 flex justify-center pointer-events-none">
+          <div className="absolute bottom-2 inset-x-2 flex justify-start pointer-events-none">
             <DateSelectionBar
-              className={cn('pointer-events-auto', !dateBarCollapsed && 'md:w-full')}
+              className="pointer-events-auto md:w-full"
               collapsed={dateBarCollapsed}
               onToggleCollapsed={toggleDateBarCollapsed}
             />

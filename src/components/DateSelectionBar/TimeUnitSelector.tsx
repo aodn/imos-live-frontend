@@ -38,7 +38,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
   }));
 
   return (
-    <div className="flex items-center justify-center bg-white rounded-xl shadow-md h-11 px-2 w-28 shrink-0">
+    <div className="flex items-center justify-center bg-white rounded-xl shadow-md h-11 px-2 w-24 shrink-0">
       <Dropdown
         options={timeUnitOptions}
         value={currentUnit}
@@ -46,7 +46,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
         position="top"
         closeOnMouseLeave
         maxHeight="160px"
-        dropdownClassName="rounded-xl shadow-lg border-none overflow-hidden min-w-24 mb-2 left-1/2 -translate-x-1/2"
+        dropdownClassName="rounded-xl shadow-lg border-none overflow-hidden min-w-24 mb-0 left-1/2 -translate-x-1/2"
         showSelectedCheck={false}
         optionClassName="justify-center capitalize text-sm font-semibold text-ink bg-transparent hover:bg-surface-muted"
         selectedOptionClassName="bg-primary/10"
