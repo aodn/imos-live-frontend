@@ -33,7 +33,6 @@ const MODE_TITLE_PREFIX: Record<string, string> = {
   edge: '[EDGE] ',
 };
 
-const DATE_SELECTION_BAR_DRAG_HANDLE = 'date-selection-bar-drag-handle';
 const FEATURES_PANEL_DRAG_HANDLE = 'features-panel-drag-handle';
 
 export function Map() {
@@ -101,20 +100,13 @@ export function Map() {
           >
             <MapComponent key={isSmallScreen ? 'mobile' : 'desktop'} />
           </Suspense>
-          <DragWrapper
-            boundary="parent"
-            dragHandleClassName={DATE_SELECTION_BAR_DRAG_HANDLE}
-            className={dateBarCollapsed ? 'w-fit' : 'md:w-full md:max-w-5xl'}
-            initialPosition={{ x: 0, y: 8 }}
-            relative="bottomCenter"
-            keepAnchored
-          >
+          <div className="absolute bottom-2 inset-x-2 flex justify-start pointer-events-none">
             <DateSelectionBar
-              dragHandleClassName={DATE_SELECTION_BAR_DRAG_HANDLE}
-              collapsed={dateBarCollapsed}
+              className="pointer-events-auto md:w-full"
+              collapsed={dateBarCollapsed && !isSmallScreen}
               onToggleCollapsed={toggleDateBarCollapsed}
             />
-          </DragWrapper>
+          </div>
 
           <DragWrapper
             boundary="parent"

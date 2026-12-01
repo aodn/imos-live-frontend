@@ -17,7 +17,7 @@ export function CollapseToggle({ collapsed, onToggle, className }: CollapseToggl
       aria-label={collapsed ? 'Expand date slider' : 'Shrink date slider'}
       aria-expanded={!collapsed}
       className={cn(
-        'frosted frosted-flat h-14 w-fit self-stretch rounded-l-none rounded-r-2xl hover:bg-white/30 hover:opacity-100 border-ink/20',
+        'bg-white h-11 w-fit self-stretch rounded-xl shadow-md hover:bg-white/80 hover:opacity-100',
         className,
       )}
     >

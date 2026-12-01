@@ -11,7 +11,7 @@ const meta: Meta<typeof TimeUnitSelector> = {
     docs: {
       description: {
         component:
-          "The right cap of the DateSelectionBar: a dropdown + prev/next steppers for the slider's time unit. Reads the active unit and month validity from the slider's state store and commits changes through the imperative handle.",
+          "The right card of the DateSelectionBar: a dropdown for the slider's time unit. Reads the active unit and month validity from the slider's state store and commits changes through the imperative handle.",
       },
     },
   },

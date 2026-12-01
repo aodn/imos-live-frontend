@@ -21,6 +21,9 @@ export const ScalesUnitLabels = memo(function ScalesUnitLabels({
 
     for (let i = 0; i < scales.length; i++) {
       const label = scales[i];
+      // Skip scales whose format yields no text, so they don't take label slots
+      if (!formatDate({ date: label.date, format: dateFormat, locale, variant: 'scale', timeUnit }))
+        continue;
       const pos = i === 0 && firstHidden ? 0 : label.position;
 
       if ((pos - lastPos) * trackWidth >= minDistance) {
@@ -33,7 +36,7 @@ export const ScalesUnitLabels = memo(function ScalesUnitLabels({
     }
 
     return withEndLabel ? visible : visible.slice(0, -1);
-  }, [scales, trackWidth, minDistance, withEndLabel]);
+  }, [scales, trackWidth, minDistance, withEndLabel, dateFormat, locale, timeUnit]);
 
   const visibleScaleLabels = useMemo(() => getVisibleScaleLabels(), [getVisibleScaleLabels]);
 
@@ -43,7 +46,7 @@ export const ScalesUnitLabels = memo(function ScalesUnitLabels({
         <span
           key={`${date.getTime()}-${index}`}
           className={cn(
-            'bottom-0 whitespace-nowrap text-center text-xs font-medium text-ink shadow-sm absolute',
+            'bottom-0 whitespace-nowrap text-center text-xs font-medium text-ink shadow-sm absolute uppercase',
             classNames?.scaleLabel,
           )}
           style={{ left: `${position}%` }}
@@ -55,7 +58,7 @@ export const ScalesUnitLabels = memo(function ScalesUnitLabels({
             locale,
             variant: 'scale',
             timeUnit,
-          }).toUpperCase()}
+          })}
         </span>
       ))}
     </>

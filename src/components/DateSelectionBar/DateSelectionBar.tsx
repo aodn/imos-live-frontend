@@ -3,7 +3,7 @@ import { CollapseToggle } from './CollapseToggle';
 import { DateSelectionPanel } from './DateSelectionPanel';
 import { TimeUnitSelector } from './TimeUnitSelector';
 import { clearJumpToDate, setDate, useMapUIStore } from '@/store';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { useDateSliderDates, useHasInitialQueryParam } from '@/hooks';
 import {
   DateSlider,
@@ -21,18 +21,15 @@ import { dateFormat, renderDateLabel } from './renderProps';
 
 type DateSelectionBarProps = {
   className?: string;
-  dragHandleClassName?: string;
   collapsed: boolean;
   onToggleCollapsed: () => void;
 };
 
 export const DateSelectionBar = memo(function DateSelectionBar({
   className,
-  dragHandleClassName,
   collapsed,
   onToggleCollapsed,
 }: DateSelectionBarProps) {
-  const [collapseAnimating, setCollapseAnimating] = useState(false);
   const { date, startDate, endDate } = useDateSliderDates(); //naive (timezone-free) date strings throughout.
   const isDateInQueryParams = useHasInitialQueryParam('date');
   const { jumpTrigger, jumpDate, timezone } = useMapUIStore(
@@ -74,91 +71,101 @@ export const DateSelectionBar = memo(function DateSelectionBar({
     setDate(naiveToDateOnly((v as PointValue).point));
   }, []);
 
-  const toggleCollapsed = useCallback(() => {
-    setCollapseAnimating(true);
-    onToggleCollapsed();
-  }, [onToggleCollapsed]);
-
   return (
-    <div className={cn('flex rounded-2xl shadow-xl', className)}>
-      {/* Left cap — stays visible while the slider collapses */}
-      <DateSelectionPanel
-        store={sliderStore}
-        sliderRef={imperativeHandlerRef}
-        fallbackDate={date}
-        min={startDate}
-        max={endDate}
-        className={dragHandleClassName}
-      />
-
-      {/* Collapsible region — the slider track and the time unit selector */}
+    <div className="relative w-full">
+      {/* Collapsed: small button at the left that brings the bar back */}
+      {collapsed && (
+        <CollapseToggle
+          collapsed
+          onToggle={onToggleCollapsed}
+          className="flex absolute bottom-0 -left-2 pointer-events-auto h-11 self-auto rounded-l-none"
+        />
+      )}
+      {/* Bar stays mounted when collapsed so the slider keeps its state; it shrinks to the left */}
       <div
-        style={collapsed ? { width: 0 } : {}}
-        onTransitionEnd={e => {
-          if (e.propertyName === 'width') setCollapseAnimating(false);
-        }}
+        inert={collapsed} // removes it from tab order and the accessibility tree
         className={cn(
-          'hidden md:flex min-w-0 transition-[width] duration-300 ease-in-out',
-          collapsed ? 'overflow-hidden' : 'overflow-visible flex-1',
+          'flex gap-2 p-1 frosted rounded-2xl origin-left transition-[transform,opacity] duration-300 ease-in-out',
+          collapsed && 'scale-x-0 opacity-0 pointer-events-none',
+          className,
         )}
       >
-        <div className="flex-1 min-w-0">
-          <DateSlider
-            imperativeRef={imperativeHandlerRef}
-            stateStore={sliderStore}
-            mode="point"
-            min={startDate}
-            max={endDate}
-            value={{
-              point: date,
-            }}
-            initialTimeUnit="day"
-            dateFormat={dateFormat}
-            icons={{
-              point: <TriangleIcon size="lg" className="text-ink! text-shadow" />,
-            }}
-            classNames={{
-              slider: 'frosted frosted-flat',
-              sliderContainer: 'rounded-none',
-              trackActive: 'hidden',
-              trackInactive: 'top-0 h-3 bg-primary/80',
-              scaleMark: 'bg-ink',
-              scaleLabel: 'text-ink text-sm font-semibold ml-2',
-              cursorLine: 'bg-primary/60',
-            }}
-            onChange={handleSelect}
-            layout={{
-              width: 'fill',
-              height: 56,
-              scaleUnitConfig: {
-                gap: 12,
-                width: { short: 1, medium: 2, long: 2 },
-                height: { short: 12, medium: 24, long: 54 },
-              },
-              showEndLabel: false,
-              trackPaddingX: 24,
-              dateLabelEnabled: true,
-            }}
-            behavior={{
-              scrollable: true,
-              handleLabelDisabled: false,
-              // Freeze the slider's repositioning while animate the collapse/expand width
-              resizeObservationEnabled: !(collapsed || collapseAnimating),
-            }}
-            renderProps={{
-              renderDateLabel,
-            }}
-          />
-        </div>
+        <DateSelectionPanel
+          store={sliderStore}
+          sliderRef={imperativeHandlerRef}
+          fallbackDate={date}
+          min={startDate}
+          max={endDate}
+        />
 
-        {/* Right cap — hides with the slider on collapse */}
-        <TimeUnitSelector store={sliderStore} sliderRef={imperativeHandlerRef} />
+        {/* Slider track and the time unit selector (desktop only) */}
+        <div className="hidden md:flex min-w-0 gap-2 flex-1">
+          <div className="flex-1 min-w-0">
+            <DateSlider
+              imperativeRef={imperativeHandlerRef}
+              stateStore={sliderStore}
+              mode="point"
+              min={startDate}
+              max={endDate}
+              value={{
+                point: date,
+              }}
+              initialTimeUnit="day"
+              dateFormat={dateFormat}
+              icons={{
+                point: (
+                  <TriangleIcon
+                    size="base"
+                    color="white"
+                    className="stroke-ink drop-shadow"
+                    strokeWidth={70}
+                    strokeLinejoin="round"
+                  />
+                ),
+              }}
+              classNames={{
+                sliderContainer: 'rounded-none',
+                trackActive: 'hidden',
+                trackInactive: 'top-0 h-3 bg-sky-500/90 border-t-2 border-ink/70',
+                handlePoint: 'top-0',
+                scaleMark: 'bg-ink/70',
+                scaleLabel:
+                  'normal-case shadow-none text-ink-muted text-xs font-medium -translate-x-1/2',
+                cursorLine: 'bg-primary/60',
+              }}
+              onChange={handleSelect}
+              layout={{
+                width: 'fill',
+                height: 44,
+                scaleUnitConfig: {
+                  gap: 12,
+                  width: { short: 1, medium: 1, long: 2 },
+                  height: { short: 8, medium: 16, long: 16 },
+                },
+                showEndLabel: false,
+                trackPaddingX: 24,
+                dateLabelEnabled: true,
+              }}
+              behavior={{
+                scrollable: true,
+                handleLabelDisabled: false,
+                resizeObservationEnabled: !collapsed,
+              }}
+              renderProps={{
+                renderDateLabel,
+              }}
+            />
+          </div>
+
+          {/* Right cap — time unit selector */}
+          <TimeUnitSelector store={sliderStore} sliderRef={imperativeHandlerRef} />
+        </div>
+        <CollapseToggle
+          collapsed={false}
+          onToggle={onToggleCollapsed}
+          className="hidden md:block"
+        />
       </div>
-      <CollapseToggle
-        collapsed={collapsed}
-        onToggle={toggleCollapsed}
-        className="hidden md:block"
-      />
     </div>
   );
 });
