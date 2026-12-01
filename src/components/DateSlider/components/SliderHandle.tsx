@@ -2,7 +2,18 @@ import { useState, useCallback, useLayoutEffect, memo, useMemo } from 'react';
 import { useIsScrolling } from '../hooks';
 import type { SliderHandleProps, RenderSliderHandleProps } from '../type';
 import { cn, handleOutsideVisibleArea, formatDate, getDateFromPercent } from '../utils';
+import { TIMING } from '../constants';
 import { DateLabel } from './DateLabel';
+
+// Keys that move a handle
+const KEYBOARD_CHANGE_KEYS = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'Home',
+  'End',
+]);
 
 export function SliderHandle({
   onDragging,
@@ -19,6 +30,8 @@ export function SliderHandle({
   onKeyDown,
   onFocus,
   isSliderDragging,
+  handleLabelVisibleOnInteraction,
+  handleLabelPersistDuration,
   handleLabelPersistent,
   handleLabelDisabled,
   classNames,
@@ -35,6 +48,8 @@ export function SliderHandle({
   const outsideVisibleArea = leftOut || rightOut;
 
   const [labelPosition, setLabelPosition] = useState<{ x: number; y: number } | undefined>();
+  const [isHovered, setIsHovered] = useState(false);
+  const [changedByKeyboard, setChangedByKeyboard] = useState(false);
   const isScrolling = useIsScrolling(window);
 
   const updatePosition = useCallback(() => {
@@ -80,7 +95,14 @@ export function SliderHandle({
   const handleBaseClass = classNames?.handle || handleSpecificClass;
   const handleDraggingClass = onDragging ? classNames?.handleDragging : '';
 
-  const isHandleVisible = !onDragging && !isSliderDragging && !outsideVisibleArea && !isScrolling;
+  // Keyboard changes always get the timed label, even when persist duration is 0
+  const persistDuration = changedByKeyboard
+    ? Math.max(handleLabelPersistDuration ?? 0, TIMING.LABEL_PERSISTENCE)
+    : handleLabelPersistDuration;
+
+  const keepLabelOnDrag = !!handleLabelVisibleOnInteraction && (!!onDragging || isHovered);
+  const isHandleVisible =
+    (keepLabelOnDrag || (!onDragging && !isSliderDragging)) && !outsideVisibleArea && !isScrolling;
 
   return (
     <button
@@ -95,8 +117,16 @@ export function SliderHandle({
         handleDraggingClass || (onDragging ? 'scale-110' : ''),
       )}
       style={{ left: `${position}%` }}
-      onMouseDown={onMouseDown}
-      onTouchStart={onTouchStart}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onMouseDown={e => {
+        setChangedByKeyboard(false);
+        onMouseDown?.(e);
+      }}
+      onTouchStart={e => {
+        setChangedByKeyboard(false);
+        onTouchStart?.(e);
+      }}
       role="slider"
       aria-orientation="horizontal"
       aria-valuemin={min}
@@ -105,7 +135,11 @@ export function SliderHandle({
       aria-valuetext={label}
       aria-label={`${handleType} handle`}
       tabIndex={0}
-      onKeyDown={onKeyDown}
+      onKeyDown={e => {
+        if (KEYBOARD_CHANGE_KEYS.has(e.key)) setChangedByKeyboard(true);
+        onKeyDown(e);
+      }}
+      onBlur={() => setChangedByKeyboard(false)}
       onFocus={onFocus}
     >
       {icon}
@@ -113,8 +147,9 @@ export function SliderHandle({
         position={labelPosition}
         label={label}
         visible={isHandleVisible}
-        immediateDisappear={isSliderDragging}
-        handleLabelPersistent={handleLabelPersistent}
+        persistDuration={persistDuration}
+        immediateDisappear={isSliderDragging && !keepLabelOnDrag}
+        handleLabelPersistent={handleLabelPersistent || keepLabelOnDrag}
         handleLabelDisabled={handleLabelDisabled}
         renderDateLabel={renderDateLabel}
       />
@@ -140,6 +175,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
   onTouchStart,
   onKeyDown,
   isSliderDragging,
+  handleLabelVisibleOnInteraction,
+  handleLabelPersistDuration,
   pointHandleLabelPersistent,
   pointHandleLabelDisabled,
   rangeHandleLabelPersistent,
@@ -215,6 +252,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
             handleType="start"
             onKeyDown={onKeyDown('start')}
             isSliderDragging={isSliderDragging}
+            handleLabelVisibleOnInteraction={handleLabelVisibleOnInteraction}
+            handleLabelPersistDuration={handleLabelPersistDuration}
             handleLabelPersistent={rangeHandleLabelPersistent}
             handleLabelDisabled={rangeHandleLabelDisabled}
             renderDateLabel={renderDateLabel}
@@ -237,6 +276,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
             handleType="end"
             onKeyDown={onKeyDown('end')}
             isSliderDragging={isSliderDragging}
+            handleLabelVisibleOnInteraction={handleLabelVisibleOnInteraction}
+            handleLabelPersistDuration={handleLabelPersistDuration}
             handleLabelPersistent={rangeHandleLabelPersistent}
             handleLabelDisabled={rangeHandleLabelDisabled}
             renderDateLabel={renderDateLabel}
@@ -263,6 +304,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
           handleType="point"
           onKeyDown={onKeyDown('point')}
           isSliderDragging={isSliderDragging}
+          handleLabelVisibleOnInteraction={handleLabelVisibleOnInteraction}
+          handleLabelPersistDuration={handleLabelPersistDuration}
           handleLabelPersistent={pointHandleLabelPersistent}
           handleLabelDisabled={pointHandleLabelDisabled}
           renderDateLabel={renderDateLabel}

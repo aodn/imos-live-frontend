@@ -100,7 +100,7 @@ export function Map() {
           >
             <MapComponent key={isSmallScreen ? 'mobile' : 'desktop'} />
           </Suspense>
-          <div className="absolute bottom-2 inset-x-2 flex justify-start pointer-events-none">
+          <div className="absolute bottom-2 inset-x-2 flex justify-center md:justify-start pointer-events-none">
             <DateSelectionBar
               className="pointer-events-auto md:w-full"
               collapsed={dateBarCollapsed && !isSmallScreen}

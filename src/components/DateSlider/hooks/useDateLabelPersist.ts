@@ -8,12 +8,14 @@ import { useState, useRef, useEffect } from 'react';
  * @param handleLabelPersistent
  * @param immediateDisappear
  * @param label
+ * @param duration ms the label stays after a change; 0 never shows it
  * @returns { showDateLabel: boolean }
  */
 export const useDateLabelPersist = (
   immediateDisappear: boolean,
   label: string | undefined,
   handleLabelPersistent: boolean,
+  duration: number = TIMING.LABEL_PERSISTENCE,
 ) => {
   const [showDateLabel, setShowDateLabel] = useState(false);
   const enableTimeoutId = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -32,14 +34,14 @@ export const useDateLabelPersist = (
   useEffect(() => {
     if (handleLabelPersistent) return;
 
-    if (label !== undefined) {
+    if (label !== undefined && duration > 0) {
       enableTimeoutId.current = setTimeout(() => {
         setShowDateLabel(true);
       }, 100);
 
       disableTimeoutId.current = setTimeout(() => {
         setShowDateLabel(false);
-      }, TIMING.LABEL_PERSISTENCE);
+      }, duration);
     } else {
       setShowDateLabel(false);
     }
@@ -48,6 +50,6 @@ export const useDateLabelPersist = (
       if (disableTimeoutId.current) clearTimeout(disableTimeoutId.current);
       if (enableTimeoutId.current) clearTimeout(enableTimeoutId.current);
     };
-  }, [label, handleLabelPersistent]);
+  }, [label, handleLabelPersistent, duration]);
   return { showDateLabel };
 };

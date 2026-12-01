@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ACCESSIBILITY } from '../constants';
+import { ACCESSIBILITY, TIMING } from '../constants';
 import {
   useDrag,
   useViewportSize,
@@ -256,11 +256,20 @@ export const DateSlider = memo(function DateSlider({
     [setDateTime],
   );
 
+  // Set by imperative date changes so handle labels show briefly; cleared on user pointer input
+  const [programmaticChange, setProgrammaticChange] = useState(false);
+
   useImperativeHandle(
     imperativeRef,
     () => ({
-      setDateTime: setDateTimeFromNaive,
-      moveByStep,
+      setDateTime: (...args: Parameters<typeof setDateTimeFromNaive>) => {
+        setProgrammaticChange(true);
+        setDateTimeFromNaive(...args);
+      },
+      moveByStep: (...args: Parameters<typeof moveByStep>) => {
+        setProgrammaticChange(true);
+        moveByStep(...args);
+      },
       setTimeUnit: handleTimeUnitChange,
       focusHandle: (handleType: DragHandle) => requestHandleFocus(handleType, 'keyboard'),
     }),
@@ -367,6 +376,7 @@ export const DateSlider = memo(function DateSlider({
         ref={sliderContainerRef}
         className={cn('overflow-hidden flex-1 rounded-2xl', classNames?.sliderContainer)}
         style={{ height: '100%' }}
+        onPointerDownCapture={() => setProgrammaticChange(false)}
       >
         {/* Track width, this trackContainerRef div width = track width + 2*trackPaddingX */}
         <div
@@ -441,6 +451,12 @@ export const DateSlider = memo(function DateSlider({
                 onTouchStart={handleTouchStart}
                 onKeyDown={handleHandleKeyDown}
                 isSliderDragging={isSliderDragging}
+                handleLabelVisibleOnInteraction={behavior.handleLabelVisibleOnInteraction}
+                handleLabelPersistDuration={
+                  programmaticChange
+                    ? Math.max(behavior.handleLabelPersistDuration ?? 0, TIMING.LABEL_PERSISTENCE)
+                    : behavior.handleLabelPersistDuration
+                }
                 pointHandleLabelPersistent={behavior.pointHandleLabelPersistent}
                 pointHandleLabelDisabled={behavior.pointHandleLabelDisabled}
                 rangeHandleLabelPersistent={behavior.rangeHandleLabelPersistent}

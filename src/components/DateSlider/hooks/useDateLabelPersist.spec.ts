@@ -49,4 +49,24 @@ describe('useDateLabelPersist', () => {
     });
     expect(result.current.showDateLabel).toBe(false);
   });
+
+  it('never shows the label after a change when duration is 0', () => {
+    const { result } = renderHook(() => useDateLabelPersist(false, 'May 29', false, 0));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current.showDateLabel).toBe(false);
+  });
+
+  it('hides the label after a custom duration', () => {
+    const { result } = renderHook(() => useDateLabelPersist(false, 'May 29', false, 300));
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(result.current.showDateLabel).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.showDateLabel).toBe(false);
+  });
 });
