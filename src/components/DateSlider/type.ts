@@ -390,6 +390,10 @@ export type BehaviorConfig = {
   handleLabelPersistent?: boolean;
   /** Always disable handle label (applies to all handles if specific ones not set) */
   handleLabelDisabled?: boolean;
+  /** Keep the handle date label visible while the handle is hovered or dragged */
+  handleLabelVisibleOnInteraction?: boolean;
+  /** How long (ms) the handle label shows after its date changes; 0 disables (default: TIMING.LABEL_PERSISTENCE) */
+  handleLabelPersistDuration?: number;
   /** Keep point handle date label visible persistently */
   pointHandleLabelPersistent?: boolean;
   /** Always disable point handle label */
@@ -832,6 +836,8 @@ export type SliderHandleProps = {
   viewMode?: 'point' | 'range' | 'combined';
   isSliderDragging?: boolean;
   classNames?: DateSliderClassNames;
+  handleLabelVisibleOnInteraction?: boolean;
+  handleLabelPersistDuration?: number;
   handleLabelPersistent?: boolean;
   handleLabelDisabled?: boolean;
   renderDateLabel?: (props: DateLabelRenderProps) => ReactNode;
@@ -860,6 +866,8 @@ export type RenderSliderHandleProps = {
   onTouchStart: (handle: DragHandle) => (e: React.TouchEvent) => void;
   onKeyDown: (handle: DragHandle) => (e: React.KeyboardEvent) => void;
   isSliderDragging: boolean;
+  handleLabelVisibleOnInteraction?: boolean;
+  handleLabelPersistDuration?: number;
   pointHandleLabelPersistent?: boolean;
   pointHandleLabelDisabled?: boolean;
   rangeHandleLabelPersistent?: boolean;
@@ -890,6 +898,7 @@ export type DateLabelProps = {
   label?: string;
   visible?: boolean;
   immediateDisappear?: boolean;
+  persistDuration?: number;
   handleLabelPersistent?: boolean;
   handleLabelDisabled?: boolean;
   renderDateLabel?: (props: DateLabelRenderProps) => ReactNode;

@@ -19,6 +19,8 @@ export function SliderHandle({
   onKeyDown,
   onFocus,
   isSliderDragging,
+  handleLabelVisibleOnInteraction,
+  handleLabelPersistDuration,
   handleLabelPersistent,
   handleLabelDisabled,
   classNames,
@@ -35,6 +37,7 @@ export function SliderHandle({
   const outsideVisibleArea = leftOut || rightOut;
 
   const [labelPosition, setLabelPosition] = useState<{ x: number; y: number } | undefined>();
+  const [isHovered, setIsHovered] = useState(false);
   const isScrolling = useIsScrolling(window);
 
   const updatePosition = useCallback(() => {
@@ -80,7 +83,9 @@ export function SliderHandle({
   const handleBaseClass = classNames?.handle || handleSpecificClass;
   const handleDraggingClass = onDragging ? classNames?.handleDragging : '';
 
-  const isHandleVisible = !onDragging && !isSliderDragging && !outsideVisibleArea && !isScrolling;
+  const keepLabelOnDrag = !!handleLabelVisibleOnInteraction && (!!onDragging || isHovered);
+  const isHandleVisible =
+    (keepLabelOnDrag || (!onDragging && !isSliderDragging)) && !outsideVisibleArea && !isScrolling;
 
   return (
     <button
@@ -95,6 +100,8 @@ export function SliderHandle({
         handleDraggingClass || (onDragging ? 'scale-110' : ''),
       )}
       style={{ left: `${position}%` }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       onMouseDown={onMouseDown}
       onTouchStart={onTouchStart}
       role="slider"
@@ -113,8 +120,9 @@ export function SliderHandle({
         position={labelPosition}
         label={label}
         visible={isHandleVisible}
-        immediateDisappear={isSliderDragging}
-        handleLabelPersistent={handleLabelPersistent}
+        persistDuration={handleLabelPersistDuration}
+        immediateDisappear={isSliderDragging && !keepLabelOnDrag}
+        handleLabelPersistent={handleLabelPersistent || keepLabelOnDrag}
         handleLabelDisabled={handleLabelDisabled}
         renderDateLabel={renderDateLabel}
       />
@@ -140,6 +148,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
   onTouchStart,
   onKeyDown,
   isSliderDragging,
+  handleLabelVisibleOnInteraction,
+  handleLabelPersistDuration,
   pointHandleLabelPersistent,
   pointHandleLabelDisabled,
   rangeHandleLabelPersistent,
@@ -215,6 +225,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
             handleType="start"
             onKeyDown={onKeyDown('start')}
             isSliderDragging={isSliderDragging}
+            handleLabelVisibleOnInteraction={handleLabelVisibleOnInteraction}
+            handleLabelPersistDuration={handleLabelPersistDuration}
             handleLabelPersistent={rangeHandleLabelPersistent}
             handleLabelDisabled={rangeHandleLabelDisabled}
             renderDateLabel={renderDateLabel}
@@ -237,6 +249,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
             handleType="end"
             onKeyDown={onKeyDown('end')}
             isSliderDragging={isSliderDragging}
+            handleLabelVisibleOnInteraction={handleLabelVisibleOnInteraction}
+            handleLabelPersistDuration={handleLabelPersistDuration}
             handleLabelPersistent={rangeHandleLabelPersistent}
             handleLabelDisabled={rangeHandleLabelDisabled}
             renderDateLabel={renderDateLabel}
@@ -263,6 +277,8 @@ export const RenderSliderHandle = memo<RenderSliderHandleProps>(function RenderS
           handleType="point"
           onKeyDown={onKeyDown('point')}
           isSliderDragging={isSliderDragging}
+          handleLabelVisibleOnInteraction={handleLabelVisibleOnInteraction}
+          handleLabelPersistDuration={handleLabelPersistDuration}
           handleLabelPersistent={pointHandleLabelPersistent}
           handleLabelDisabled={pointHandleLabelDisabled}
           renderDateLabel={renderDateLabel}

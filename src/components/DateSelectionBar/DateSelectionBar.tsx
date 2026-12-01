@@ -149,6 +149,8 @@ export const DateSelectionBar = memo(function DateSelectionBar({
               behavior={{
                 scrollable: true,
                 handleLabelDisabled: false,
+                handleLabelVisibleOnInteraction: true,
+                handleLabelPersistDuration: 0,
                 resizeObservationEnabled: !collapsed,
               }}
               renderProps={{

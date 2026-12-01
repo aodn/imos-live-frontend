@@ -118,7 +118,7 @@ body {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(40px);
     z-index: -1;
-    border-radius: 8px;
+    border-radius: inherit;
   }
 
   /* For `.frosted` segments joined into one bar: drops the outer drop shadow (it

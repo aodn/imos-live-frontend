@@ -9,6 +9,7 @@ export const DateLabel = memo(function DateLabel({
   label,
   visible = true,
   immediateDisappear,
+  persistDuration,
   handleLabelPersistent,
   handleLabelDisabled,
   renderDateLabel,
@@ -19,6 +20,7 @@ export const DateLabel = memo(function DateLabel({
     immediateDisappear || false,
     label,
     handleLabelPersistent || false,
+    persistDuration,
   );
 
   if (
