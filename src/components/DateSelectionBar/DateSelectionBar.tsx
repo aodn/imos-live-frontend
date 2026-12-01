@@ -72,7 +72,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
   }, []);
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-fit md:w-full">
       {/* Collapsed: small button at the left that brings the bar back */}
       {collapsed && (
         <CollapseToggle
