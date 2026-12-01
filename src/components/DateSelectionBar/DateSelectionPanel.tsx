@@ -70,7 +70,7 @@ export function DateSelectionPanel({
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('backward', 'point')}
         disabled={isAtMin}
-        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className="hover:bg-surface-muted rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Previous date"
       >
         <ChevronLeftIcon className="w-4 h-4 text-ink" />
@@ -92,7 +92,7 @@ export function DateSelectionPanel({
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('forward', 'point')}
         disabled={isAtMax}
-        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className="hover:bg-surface-muted rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Next date"
       >
         <ChevronRightIcon className="w-4 h-4 text-ink" />

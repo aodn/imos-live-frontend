@@ -46,10 +46,10 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
         position="top"
         closeOnMouseLeave
         maxHeight="160px"
-        dropdownClassName="frosted-glass border-ink/70 overflow-hidden min-w-24 mb-0 left-1/2 -translate-x-1/2"
+        dropdownClassName="rounded-xl shadow-lg border-none overflow-hidden min-w-24 mb-2 left-1/2 -translate-x-1/2"
         showSelectedCheck={false}
-        optionClassName="justify-center capitalize text-sm font-semibold text-ink bg-transparent hover:bg-white/30"
-        selectedOptionClassName="bg-white/40"
+        optionClassName="justify-center capitalize text-sm font-semibold text-ink bg-transparent hover:bg-surface-muted"
+        selectedOptionClassName="bg-primary/10"
         renderTrigger={({ open, toggle, isOpen }) => (
           <Button
             variant="ghost"

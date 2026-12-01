@@ -63,16 +63,16 @@ export type DatePickerClassNames = {
 };
 
 const DEFAULTS = {
-  trigger: 'p-1 hover:bg-white/30 rounded',
-  popover: 'frosted-glass rounded-lg border border-ink/70 p-2 w-64 text-ink',
+  trigger: 'p-1 hover:bg-surface-muted rounded',
+  popover: 'bg-white rounded-xl shadow-lg p-2 w-64 text-ink',
   header: 'mb-2',
-  navButton: 'p-1 hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed',
+  navButton: 'p-1 hover:bg-surface-muted rounded disabled:opacity-40 disabled:cursor-not-allowed',
   select:
-    'bg-transparent text-ink text-sm font-semibold rounded px-1 py-0.5 cursor-pointer hover:bg-white/30 focus-visible:outline focus-visible:outline-offset-1',
+    'bg-transparent text-ink text-sm font-semibold rounded px-1 py-0.5 cursor-pointer hover:bg-surface-muted focus-visible:outline focus-visible:outline-offset-1',
   weekday: 'text-center text-[10px] font-semibold uppercase tracking-wide text-ink/60',
-  day: 'h-8 rounded text-sm transition-colors hover:bg-white/30 focus-visible:outline focus-visible:outline-offset-1',
+  day: 'h-8 rounded text-sm transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-offset-1',
   dayOutsideMonth: 'text-ink/35',
-  daySelected: 'bg-primary/60 font-semibold hover:bg-primary/60',
+  daySelected: 'bg-primary text-white font-semibold hover:bg-primary',
   dayDisabled: 'opacity-30 cursor-not-allowed hover:bg-transparent',
 } as const;
 
@@ -239,7 +239,7 @@ type HeaderSelectProps = {
 };
 
 /**
- * Frosted month/year selector built on the shared Dropdown. Rendered inline (no
+ * Month/year selector built on the shared Dropdown. Rendered inline (no
  * portal) so its menu lives inside the DatePicker popover — clicks within it
  * then count as "inside" and don't trip the popover's outside-click close.
  */
@@ -253,9 +253,9 @@ function HeaderSelect({ options, value, onChange, ariaLabel, className }: Header
       position="auto"
       maxHeight="200px"
       showSelectedCheck={false}
-      dropdownClassName="bg-white/90 backdrop-blur-md shadow-lg border border-ink/70 rounded-md overflow-hidden z-50 min-w-[80px] w-fit"
-      optionClassName="text-sm text-ink hover:bg-ink/10"
-      selectedOptionClassName="bg-primary/40 font-semibold"
+      dropdownClassName="bg-white shadow-lg border-line rounded-md overflow-hidden z-50 min-w-[80px] w-fit"
+      optionClassName="text-sm text-ink hover:bg-surface-muted"
+      selectedOptionClassName="bg-primary/10 font-semibold"
       renderTrigger={({ toggle, isOpen }) => (
         <Button
           type="button"
@@ -285,7 +285,7 @@ function HeaderSelect({ options, value, onChange, ariaLabel, className }: Header
  * themeable via `classNames` / `className` while structural classes (portal
  * positioning, grid layout) stay internal. The popover is portaled to
  * `document.body` so an ancestor's `overflow-hidden` can't clip it. Defaults
- * match the DateSlider bar's frosted look.
+ * match the DateSelectionBar's white cards.
  */
 export function DatePicker({
   value,
