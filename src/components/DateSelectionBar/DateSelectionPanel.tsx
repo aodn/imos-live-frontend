@@ -17,7 +17,7 @@ dayjs.extend(utc);
 /** Rendered width (px) of the selection panel. */
 export const SELECTION_PANEL_WIDTH = 172;
 
-const LABEL_FORMAT = 'DD MMM YYYY';
+const LABEL_FORMAT = 'D MMM YYYY';
 
 type DateSelectionPanelProps = {
   /** Store the slider publishes its live selected date to. */
@@ -61,7 +61,7 @@ export function DateSelectionPanel({
     <div
       style={{ width: SELECTION_PANEL_WIDTH }}
       className={cn(
-        'flex items-center gap-0.5 frosted frosted-flat rounded-2xl md:rounded-r-none h-14 px-1.5 py-1.5 shrink-0 overflow-hidden md:border-r border-ink/20',
+        'flex items-center gap-0.5 bg-white rounded-xl shadow-md h-11 px-1 shrink-0 overflow-hidden',
         className,
       )}
     >
@@ -70,7 +70,7 @@ export function DateSelectionPanel({
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('backward', 'point')}
         disabled={isAtMin}
-        className="p-1 hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Previous date"
       >
         <ChevronLeftIcon className="w-4 h-4 text-ink" />
@@ -92,7 +92,7 @@ export function DateSelectionPanel({
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('forward', 'point')}
         disabled={isAtMax}
-        className="p-1 hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
         aria-label="Next date"
       >
         <ChevronRightIcon className="w-4 h-4 text-ink" />

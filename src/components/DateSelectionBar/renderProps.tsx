@@ -12,14 +12,16 @@ function isFirstOfYear(date: Date) {
   return date.getUTCMonth() === 0 && date.getUTCDate() === 1;
 }
 
-function isFirstOfMonth(date: Date) {
-  return date.getUTCDate() === 1;
+function isMonday(date: Date) {
+  return date.getUTCDay() === 1;
 }
 
 export const dateFormat: DateFormat = {
   label: () => 'DD MMM YYYY',
   scale: (({ date, unit }) => {
-    if (unit === 'day' && isFirstOfMonth(date)) return 'MMM YYYY';
+    // Weekly labels; Jan's first Monday also shows the year
+    if (unit === 'day' && isMonday(date))
+      return date.getUTCMonth() === 0 && date.getUTCDate() <= 7 ? 'MMM DD, YYYY' : 'MMM DD';
     if (unit === 'month' && isFirstOfYear(date)) return 'YYYY';
     return '';
   }) satisfies DateFormatFn,

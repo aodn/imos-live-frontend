@@ -1,5 +1,5 @@
 import { type RefObject } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { ChevronDownIcon } from 'lucide-react';
 import { Button } from '../Button';
 import { Dropdown, type DropdownOption } from '../Dropdown';
 import {
@@ -19,19 +19,15 @@ type TimeUnitSelectorProps = {
 };
 
 /**
- * The right cap of the DateSelectionBar: a dropdown + prev/next steppers for the
- * slider's time unit. Rendered as a sibling of the slider; reads the active unit
+ * The right card of the DateSelectionBar: a dropdown for the slider's time
+ * unit. Rendered as a sibling of the slider; reads the active unit
  * and month validity from the slider's {@link DateSliderStore} and commits
  * changes through the imperative handle (which resets scroll + re-centres).
  */
 export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
   const { timeUnit, isMonthValid } = useDateSliderState(store);
 
-  const index = Math.max(0, ALLOWED_TIME_UNITS.indexOf(timeUnit));
-  const currentUnit = ALLOWED_TIME_UNITS[index];
-  const isPrevDisabled = index === 0;
-  const nextUnit = ALLOWED_TIME_UNITS[index + 1];
-  const isNextDisabled = !nextUnit || (nextUnit === 'month' && !isMonthValid);
+  const currentUnit = ALLOWED_TIME_UNITS.includes(timeUnit) ? timeUnit : ALLOWED_TIME_UNITS[0];
 
   const selectTimeUnit = (unit: TimeUnit) => sliderRef.current?.setTimeUnit(unit);
 
@@ -42,7 +38,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
   }));
 
   return (
-    <div className="flex flex-col items-center justify-between frosted frosted-flat px-3 border-l border-r border-ink/20 w-20 shrink-0">
+    <div className="flex items-center justify-center bg-white rounded-xl shadow-md h-11 px-2 w-28 shrink-0">
       <Dropdown
         options={timeUnitOptions}
         value={currentUnit}
@@ -50,45 +46,24 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
         position="top"
         closeOnMouseLeave
         maxHeight="160px"
-        dropdownClassName="frosted-glass border-ink/70 overflow-hidden min-w-20 mb-0 left-1/2 -translate-x-1/2"
+        dropdownClassName="frosted-glass border-ink/70 overflow-hidden min-w-24 mb-0 left-1/2 -translate-x-1/2"
         showSelectedCheck={false}
-        optionClassName="justify-center uppercase text-xs font-bold tracking-wide text-ink bg-transparent hover:bg-white/30"
+        optionClassName="justify-center capitalize text-sm font-semibold text-ink bg-transparent hover:bg-white/30"
         selectedOptionClassName="bg-white/40"
         renderTrigger={({ open, toggle, isOpen }) => (
           <Button
             variant="ghost"
-            size="icon"
-            onMouseEnter={open}
             onClick={toggle}
+            onMouseEnter={open}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
-            className="text-xs font-bold text-ink uppercase tracking-wide select-none"
+            className="gap-2 text-sm font-semibold text-ink capitalize select-none"
           >
             {currentUnit}
+            <ChevronDownIcon className="w-4 h-4 text-ink/60" />
           </Button>
         )}
       />
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => selectTimeUnit(ALLOWED_TIME_UNITS[index - 1])}
-        disabled={isPrevDisabled}
-        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
-        aria-label="Previous time unit"
-      >
-        <ChevronLeftIcon className="w-4 h-4 text-ink rotate-90" />
-      </Button>
-
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => nextUnit && selectTimeUnit(nextUnit)}
-        disabled={isNextDisabled}
-        className="hover:bg-white/30 rounded disabled:opacity-40 disabled:cursor-not-allowed"
-        aria-label="Next time unit"
-      >
-        <ChevronRightIcon className="w-4 h-4 text-ink rotate-90" />
-      </Button>
     </div>
   );
 }

@@ -21,14 +21,12 @@ import { dateFormat, renderDateLabel } from './renderProps';
 
 type DateSelectionBarProps = {
   className?: string;
-  dragHandleClassName?: string;
   collapsed: boolean;
   onToggleCollapsed: () => void;
 };
 
 export const DateSelectionBar = memo(function DateSelectionBar({
   className,
-  dragHandleClassName,
   collapsed,
   onToggleCollapsed,
 }: DateSelectionBarProps) {
@@ -80,7 +78,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
   }, [onToggleCollapsed]);
 
   return (
-    <div className={cn('flex rounded-2xl shadow-xl', className)}>
+    <div className={cn('flex gap-2 p-1 frosted rounded-2xl', className)}>
       {/* Left cap — stays visible while the slider collapses */}
       <DateSelectionPanel
         store={sliderStore}
@@ -88,7 +86,6 @@ export const DateSelectionBar = memo(function DateSelectionBar({
         fallbackDate={date}
         min={startDate}
         max={endDate}
-        className={dragHandleClassName}
       />
 
       {/* Collapsible region — the slider track and the time unit selector */}
@@ -98,7 +95,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
           if (e.propertyName === 'width') setCollapseAnimating(false);
         }}
         className={cn(
-          'hidden md:flex min-w-0 transition-[width] duration-300 ease-in-out',
+          'hidden md:flex min-w-0 gap-2 transition-[width] duration-300 ease-in-out',
           collapsed ? 'overflow-hidden' : 'overflow-visible flex-1',
         )}
       >
@@ -115,25 +112,34 @@ export const DateSelectionBar = memo(function DateSelectionBar({
             initialTimeUnit="day"
             dateFormat={dateFormat}
             icons={{
-              point: <TriangleIcon size="lg" className="text-ink! text-shadow" />,
+              point: (
+                <TriangleIcon
+                  size="base"
+                  color="white"
+                  className="stroke-ink drop-shadow"
+                  strokeWidth={70}
+                  strokeLinejoin="round"
+                />
+              ),
             }}
             classNames={{
-              slider: 'frosted frosted-flat',
               sliderContainer: 'rounded-none',
               trackActive: 'hidden',
-              trackInactive: 'top-0 h-3 bg-primary/80',
-              scaleMark: 'bg-ink',
-              scaleLabel: 'text-ink text-sm font-semibold ml-2',
+              trackInactive: 'top-0 h-3 bg-sky-500/90 border-t-2 border-ink/70',
+              handlePoint: 'top-0',
+              scaleMark: 'bg-ink/70',
+              scaleLabel:
+                'normal-case shadow-none text-ink-muted text-xs font-medium -translate-x-1/2',
               cursorLine: 'bg-primary/60',
             }}
             onChange={handleSelect}
             layout={{
               width: 'fill',
-              height: 56,
+              height: 44,
               scaleUnitConfig: {
                 gap: 12,
-                width: { short: 1, medium: 2, long: 2 },
-                height: { short: 12, medium: 24, long: 54 },
+                width: { short: 1, medium: 1, long: 2 },
+                height: { short: 8, medium: 16, long: 16 },
               },
               showEndLabel: false,
               trackPaddingX: 24,
