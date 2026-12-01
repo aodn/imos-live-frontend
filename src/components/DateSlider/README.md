@@ -161,8 +161,7 @@ sibling components via the state store (below).
 ### External state store (`useDateSliderStore` / `useDateSliderState`)
 
 The slider owns its state but publishes it outward so controls rendered as
-**siblings** — a date panel, a time-unit selector — can read it live (e.g. to
-keep the date panel pinned while the slider collapses). The slider stays the
+**siblings** — a date panel, a time-unit selector — can read it live. The slider stays the
 source of truth; siblings read via the store and write back via the imperative
 handle.
 

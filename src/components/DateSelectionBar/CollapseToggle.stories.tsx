@@ -10,7 +10,7 @@ const meta: Meta<typeof CollapseToggle> = {
     docs: {
       description: {
         component:
-          'Toggle button for collapsing/expanding the DateSelectionBar. Shows a left double-chevron when expanded and a right double-chevron when collapsed.',
+          'Toggle button for collapsing/expanding the DateSelectionBar. Shows a left double-chevron when expanded and a right double-chevron when collapsed. When collapsed, the bar shrinks away and this button remains at the left edge to restore it.',
       },
     },
   },

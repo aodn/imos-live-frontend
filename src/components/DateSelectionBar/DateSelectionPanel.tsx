@@ -36,7 +36,7 @@ type DateSelectionPanelProps = {
 /**
  * The left cap of the DateSelectionBar: the current date label, a date picker,
  * and prev/next steppers. Rendered as a sibling of the slider (not inside it) so
- * it stays visible while the slider collapses. Reads the live selected date from
+ * it can read and drive the slider through its store and imperative handle. Reads the live selected date from
  * the slider's {@link DateSliderStore} and drives it via the imperative handle.
  */
 export function DateSelectionPanel({

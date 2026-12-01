@@ -12,7 +12,7 @@ const meta: Meta<typeof DateSelectionPanel> = {
     docs: {
       description: {
         component:
-          "The left cap of the DateSelectionBar: current-date label, date picker, and prev/next steppers. It reads the live selected date from the slider's state store and steps via the imperative handle, so it can live outside the slider and stay visible while the slider collapses.",
+          "The left cap of the DateSelectionBar: current-date label, date picker, and prev/next steppers. It reads the live selected date from the slider's state store and steps via the imperative handle, so it can live outside the slider.",
       },
     },
   },

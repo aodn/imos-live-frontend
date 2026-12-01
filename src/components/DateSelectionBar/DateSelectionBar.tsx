@@ -98,7 +98,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
           max={endDate}
         />
 
-        {/* Slider track and the time unit selector */}
+        {/* Slider track and the time unit selector (desktop only) */}
         <div className="hidden md:flex min-w-0 gap-2 flex-1">
           <div className="flex-1 min-w-0">
             <DateSlider
@@ -157,7 +157,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
             />
           </div>
 
-          {/* Right cap — hides with the slider on collapse */}
+          {/* Right cap — time unit selector */}
           <TimeUnitSelector store={sliderStore} sliderRef={imperativeHandlerRef} />
         </div>
         <CollapseToggle
