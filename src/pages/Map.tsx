@@ -103,7 +103,7 @@ export function Map() {
           <div className="absolute bottom-2 inset-x-2 flex justify-start pointer-events-none">
             <DateSelectionBar
               className="pointer-events-auto md:w-full"
-              collapsed={dateBarCollapsed}
+              collapsed={dateBarCollapsed && !isSmallScreen}
               onToggleCollapsed={toggleDateBarCollapsed}
             />
           </div>

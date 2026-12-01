@@ -17,7 +17,9 @@ test.describe('Date selection bar', () => {
     // Only the restore button remains, stuck to the left edge of the map area.
     const restore = page.getByRole('button', { name: 'Expand date slider' });
     await expect(restore).toBeVisible();
-    await expect(nextDate).toBeHidden();
+    // Inert: the hidden controls can't take focus.
+    await nextDate.focus();
+    await expect(nextDate).not.toBeFocused();
     await expect(slider).toBeHidden();
     await waitForStable(restore);
     const buttonBox = await restore.boundingBox();

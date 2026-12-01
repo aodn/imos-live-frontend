@@ -78,15 +78,15 @@ export const DateSelectionBar = memo(function DateSelectionBar({
         <CollapseToggle
           collapsed
           onToggle={onToggleCollapsed}
-          className="hidden md:flex absolute bottom-0 -left-2 pointer-events-auto h-11 self-auto rounded-l-none"
+          className="flex absolute bottom-0 -left-2 pointer-events-auto h-11 self-auto rounded-l-none"
         />
       )}
       {/* Bar stays mounted when collapsed so the slider keeps its state; it shrinks to the left */}
       <div
-        aria-hidden={collapsed}
+        inert={collapsed} // removes it from tab order and the accessibility tree
         className={cn(
           'flex gap-2 p-1 frosted rounded-2xl origin-left transition-[transform,opacity] duration-300 ease-in-out',
-          collapsed && 'md:scale-x-0 md:opacity-0 md:pointer-events-none',
+          collapsed && 'scale-x-0 opacity-0 pointer-events-none',
           className,
         )}
       >
