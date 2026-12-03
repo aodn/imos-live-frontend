@@ -2,8 +2,14 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { generateScales, getTotalScales } from '../utils';
-import { dateFormat } from '../../DateSelectionBar/renderProps';
+import type { DateFormat } from '../type';
 import { ScalesUnitLabels } from './ScalesUnitLabels';
+
+// Label only Jan 1 with the year, like the month view of DateSelectionBar
+const dateFormat: Required<DateFormat> = {
+  label: () => 'DD MMM YYYY',
+  scale: ({ date }) => (date.getUTCMonth() === 0 && date.getUTCDate() === 1 ? 'YYYY' : ''),
+};
 
 describe('ScalesUnitLabels', () => {
   afterEach(cleanup);
@@ -20,6 +26,7 @@ describe('ScalesUnitLabels', () => {
         withEndLabel={false}
         dateFormat={dateFormat}
         timeUnit="month"
+        locale="en"
       />,
     );
 
@@ -40,6 +47,7 @@ describe('ScalesUnitLabels', () => {
         trackWidth={100}
         dateFormat={dateFormat}
         timeUnit="month"
+        locale="en"
       />,
     );
 
