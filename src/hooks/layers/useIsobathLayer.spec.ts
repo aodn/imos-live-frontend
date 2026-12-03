@@ -147,10 +147,10 @@ describe('useIsobathLayer', () => {
     expect(labelSource!.setData).toHaveBeenCalledTimes(writes);
 
     // View changed: labels are re-placed.
-    fake.map.queryRenderedFeatures.mockReturnValue([contour(200, 200), contour(600, 300)]);
+    fake.map.queryRenderedFeatures.mockReturnValue([contour(200, 200), contour(500, 300)]);
     await fake.emit('idle');
     expect(labelSource!.setData).toHaveBeenCalledTimes(writes + 1);
-    expect(labelData(labelSource)?.features.map(f => f.properties?.depth)).toEqual([200, 600]);
+    expect(labelData(labelSource)?.features.map(f => f.properties?.depth)).toEqual([200, 500]);
   });
 
   it('re-writes labels after a style switch even when the view is unchanged', async () => {
