@@ -93,7 +93,7 @@ export {
 export type { SiteLayerConfig } from './layers';
 
 // Render-order registry
-export { LAYERS_ORDER, BASEMAP_WATER_LABEL_LAYER_IDS } from './layers';
+export { LAYERS_ORDER } from './layers';
 
 // Initial map state + map-related numeric thresholds
 export {
