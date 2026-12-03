@@ -11,7 +11,7 @@ export function restackLayers(map: mapboxgl.Map) {
     if (map.getLayer(id)) map.moveLayer(id);
   });
 
-  // Basemap labels = symbol layers the app doesn't own, except ocean/sea labels.
+  // Basemap labels = symbol layers the app doesn't own.
   // They stay below the site/measure layers.
   const ordered: readonly string[] = LAYERS_ORDER;
   const labelIds = (map.getStyle()?.layers ?? [])
