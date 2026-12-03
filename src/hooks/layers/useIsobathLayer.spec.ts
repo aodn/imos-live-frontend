@@ -37,6 +37,7 @@ function createFakeMap() {
       visibility.set(layer.id, layer.layout?.visibility);
     }),
     moveLayer: vi.fn(),
+    getStyle: () => ({ layers: [] }),
     setLayoutProperty: vi.fn((id: string, _prop: string, value: unknown) =>
       visibility.set(id, value),
     ),

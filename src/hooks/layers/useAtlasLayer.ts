@@ -5,10 +5,14 @@ import {
   PRODUCTLEGENDS,
   PRODUCTS,
   COLOR_OPTIONS,
-  LAYERS_ORDER,
   LOD_ZOOM_THRESHOLDS,
 } from '@/constants';
-import { buildProductPalette, getLegendRange, validateCategoricalManifest } from '@/helpers';
+import {
+  buildProductPalette,
+  getLegendRange,
+  restackLayers,
+  validateCategoricalManifest,
+} from '@/helpers';
 import type { AtlasLayerHandle, ScalarAtlasLayerOptions } from '@/AtlasRenderingSystem';
 import {
   useMapUIStore,
@@ -114,9 +118,7 @@ export function useAtlasLayer<H extends AtlasLayerHandle>({
       lodZoomThresholds: LOD_ZOOM_THRESHOLDS[product],
     });
 
-    LAYERS_ORDER.forEach(id => {
-      if (map.current?.getLayer(id)) map.current.moveLayer(id);
-    });
+    restackLayers(map.current!);
 
     if (enabled) await loadData();
   }, [map, layerId, legendRange, product, enabled, loadData, createLayer]);
