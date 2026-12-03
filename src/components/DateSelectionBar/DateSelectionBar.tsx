@@ -118,7 +118,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
                 handlePoint: 'top-0',
                 scaleMark: 'bg-ink/70',
                 scaleLabel:
-                  'normal-case shadow-none text-ink-muted text-xs font-medium -translate-x-1/2',
+                  'normal-case shadow-none text-ink-muted text-sm font-medium -translate-x-1/2',
                 cursorLine: 'bg-primary/60',
               }}
               onChange={handleSelect}

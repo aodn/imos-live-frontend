@@ -25,8 +25,11 @@ export const ScalesUnitLabels = memo(function ScalesUnitLabels({
       if (!formatDate({ date: label.date, format: dateFormat, locale, variant: 'scale', timeUnit }))
         continue;
       const pos = i === 0 && firstHidden ? 0 : label.position;
+      // Skip duplicate dates (e.g. the synthetic end entry repeating Jan 1 in month view)
+      if (visible.length && visible[visible.length - 1].date.getTime() === label.date.getTime())
+        continue;
 
-      if ((pos - lastPos) * trackWidth >= minDistance) {
+      if (((pos - lastPos) / 100) * trackWidth >= minDistance) {
         visible.push({ ...label, position: pos });
         lastPos = pos;
       } else if (visible.length > 0) {
@@ -35,7 +38,10 @@ export const ScalesUnitLabels = memo(function ScalesUnitLabels({
       }
     }
 
-    return withEndLabel ? visible : visible.slice(0, -1);
+    if (withEndLabel || !visible.length) return visible;
+    // Only drop the last label when it sits at the track's end
+    const endPos = visible[visible.length - 1].position;
+    return ((100 - endPos) / 100) * trackWidth < minDistance ? visible.slice(0, -1) : visible;
   }, [scales, trackWidth, minDistance, withEndLabel, dateFormat, locale, timeUnit]);
 
   const visibleScaleLabels = useMemo(() => getVisibleScaleLabels(), [getVisibleScaleLabels]);
