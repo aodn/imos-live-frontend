@@ -1,4 +1,4 @@
-import { BASEMAP_WATER_LABEL_LAYER_IDS, LAYERS_ORDER, SITE_CLUSTER_LAYER_ID } from '@/constants';
+import { LAYERS_ORDER, SITE_CLUSTER_LAYER_ID } from '@/constants';
 import type {
   ParticlesAtlasLayerInterface,
   HeatmapAtlasLayerInterface,
@@ -11,12 +11,11 @@ export function restackLayers(map: mapboxgl.Map) {
     if (map.getLayer(id)) map.moveLayer(id);
   });
 
-  // Basemap labels = symbol layers the app doesn't own, except ocean/sea labels.
+  // Basemap labels = symbol layers the app doesn't own.
   // They stay below the site/measure layers.
   const ordered: readonly string[] = LAYERS_ORDER;
-  const waterLabels: readonly string[] = BASEMAP_WATER_LABEL_LAYER_IDS;
   const labelIds = (map.getStyle()?.layers ?? [])
-    .filter(l => l.type === 'symbol' && !ordered.includes(l.id) && !waterLabels.includes(l.id))
+    .filter(l => l.type === 'symbol' && !ordered.includes(l.id))
     .map(l => l.id);
   const beforeId = ordered
     .slice(ordered.indexOf(SITE_CLUSTER_LAYER_ID))

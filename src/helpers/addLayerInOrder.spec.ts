@@ -56,7 +56,7 @@ describe('restackLayers', () => {
     expect(moveLayer).toHaveBeenCalledWith('country-label', undefined);
   });
 
-  it('skips non-symbol layers, app-owned symbol layers and ocean/sea labels', () => {
+  it('skips non-symbol layers and app-owned symbol layers, and lifts ocean/sea labels', () => {
     const appLabel = LAYERS_ORDER.find(id => id.includes('label'))!;
     const { map, moveLayer } = createMap(
       [
@@ -71,8 +71,8 @@ describe('restackLayers', () => {
     restackLayers(map);
     const moved = moveLayer.mock.calls.map(c => c[0]);
     expect(moved).not.toContain('water');
-    expect(moved).not.toContain('water-point-label');
-    expect(moved).not.toContain('water-line-label');
+    expect(moveLayer).toHaveBeenCalledWith('water-point-label', SITE_CLUSTER_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('water-line-label', SITE_CLUSTER_LAYER_ID);
     expect(moveLayer).toHaveBeenCalledWith('country-label', SITE_CLUSTER_LAYER_ID);
     expect(moveLayer).not.toHaveBeenCalledWith(appLabel, expect.anything());
   });

@@ -49,9 +49,6 @@ export const ISOBATH_LINE_LAYER_ID = 'isobath-line-layer';
 export const ISOBATH_LABEL_LAYER_ID = 'isobath-label-layer';
 export const ISOBATH_LABEL_SOURCE_ID = 'isobath-label-source';
 
-// Basemap ocean/sea label layers (Mapbox Dark). Left in place, not lifted above the rasters.
-export const BASEMAP_WATER_LABEL_LAYER_IDS = ['water-point-label', 'water-line-label'] as const;
-
 // ---------- Layer specs ----------
 // Site marker config. Its `type` decides circle or symbol.
 export type SiteLayerConfig =
