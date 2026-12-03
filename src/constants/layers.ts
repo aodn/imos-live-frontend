@@ -292,11 +292,12 @@ export const WORLD_LAND_FILL_CONFIG: Partial<FillLayerSpecification> = {
 } as const;
 
 // Isobaths from `mapbox-bathymetry-v2`: polygons are nested (min_depth N = area deeper than N), so each outline is the N m contour.
-// Shelf and slope only: skip the coastline (0 m) and noisy abyssal bands (>= 3000 m).
+// Shelf and slope only: skip the coastline (0 m), the 600 m line and noisy abyssal bands (>= 3000 m).
 const ISOBATH_FILTER: LineLayerSpecification['filter'] = [
   'all',
   ['>', ['get', 'min_depth'], 0],
   ['<', ['get', 'min_depth'], 3000],
+  ['!=', ['get', 'min_depth'], 600],
 ];
 
 export const ISOBATH_LINE_CONFIG: Partial<LineLayerSpecification> = {

@@ -68,7 +68,7 @@ export function LinearColorScaleBar({
           }}
         />
 
-        <div className="relative mx-2 h-2">{scaleLabels}</div>
+        <div className="relative mx-2 mt-1 h-2">{scaleLabels}</div>
       </div>
 
       {label && (

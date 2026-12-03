@@ -90,7 +90,7 @@ export function SymLogColorScaleBar({
           }}
         />
 
-        <div className="relative h-2 mx-2">{scaleLabels}</div>
+        <div className="relative h-2 mx-2 mt-1">{scaleLabels}</div>
       </div>
 
       {label && (

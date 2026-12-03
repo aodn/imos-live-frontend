@@ -36,7 +36,7 @@ export function CategoryColorScaleBar({
           ))}
         </div>
 
-        <div className="flex">
+        <div className="flex mt-1">
           {segments.map(({ displayLabel }, i) => (
             <div key={`label-${i}`} className="flex-1 flex justify-center">
               <span className="text-xs text-ink font-medium">{displayLabel}</span>
