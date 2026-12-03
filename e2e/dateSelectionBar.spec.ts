@@ -7,24 +7,29 @@ test.describe('Date selection bar', () => {
     await page.goto(NO_PRODUCTS_URL);
   });
 
-  test('User can collapse the bar to a small button and bring it back', async ({ page }) => {
+  test('User can collapse the slider, keep the date panel, and expand it again', async ({
+    page,
+  }) => {
     const slider = page.getByRole('slider', { name: 'point handle' });
     const nextDate = page.getByRole('button', { name: 'Next date' });
+    const prevDate = page.getByRole('button', { name: 'Previous date' });
     await expect(slider).toBeVisible();
 
     await page.getByRole('button', { name: 'Shrink date slider' }).click();
 
-    // Only the restore button remains, stuck to the left edge of the map area.
+    // The slider is hidden, but the date panel stays visible and usable.
     const restore = page.getByRole('button', { name: 'Expand date slider' });
     await expect(restore).toBeVisible();
-    // Inert: the hidden controls can't take focus.
-    await nextDate.focus();
-    await expect(nextDate).not.toBeFocused();
     await expect(slider).toBeHidden();
-    await waitForStable(restore);
-    const buttonBox = await restore.boundingBox();
+    await expect(prevDate).toBeVisible();
+    await nextDate.focus();
+    await expect(nextDate).toBeFocused();
+
+    // Panel and toggle sit together at the left edge of the map area.
+    await waitForStable(prevDate);
+    const panelBox = await prevDate.boundingBox();
     const mapBox = await page.locator('.mapboxgl-map').boundingBox();
-    expect(buttonBox?.x).toBeCloseTo(mapBox!.x, 0);
+    expect(panelBox!.x - mapBox!.x).toBeLessThan(40);
 
     await restore.click();
     await expect(nextDate).toBeVisible();

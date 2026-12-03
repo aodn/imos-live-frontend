@@ -72,24 +72,9 @@ export const DateSelectionBar = memo(function DateSelectionBar({
   }, []);
 
   return (
-    <div className="relative w-fit md:w-full">
-      {/* Collapsed: small button at the left that brings the bar back */}
-      {collapsed && (
-        <CollapseToggle
-          collapsed
-          onToggle={onToggleCollapsed}
-          className="flex absolute bottom-0 -left-2 pointer-events-auto h-11 self-auto rounded-l-none"
-        />
-      )}
-      {/* Bar stays mounted when collapsed so the slider keeps its state; it shrinks to the left */}
-      <div
-        inert={collapsed} // removes it from tab order and the accessibility tree
-        className={cn(
-          'flex gap-2 p-1 frosted rounded-2xl origin-left transition-[transform,opacity] duration-300 ease-in-out',
-          collapsed && 'scale-x-0 opacity-0 pointer-events-none',
-          className,
-        )}
-      >
+    <div className={cn('relative w-fit', !collapsed && 'md:w-full')}>
+      {/* Panel and toggle stay visible when collapsed; the slider stays mounted to keep its state */}
+      <div className={cn('flex gap-2 p-1 frosted rounded-2xl', className, collapsed && 'md:w-fit')}>
         <DateSelectionPanel
           store={sliderStore}
           sliderRef={imperativeHandlerRef}
@@ -99,7 +84,10 @@ export const DateSelectionBar = memo(function DateSelectionBar({
         />
 
         {/* Slider track and the time unit selector (desktop only) */}
-        <div className="hidden md:flex min-w-0 gap-2 flex-1">
+        <div
+          inert={collapsed} // removes it from tab order and the accessibility tree
+          className={cn('hidden md:flex min-w-0 gap-2 flex-1', collapsed && 'md:hidden')}
+        >
           <div className="flex-1 min-w-0">
             <DateSlider
               imperativeRef={imperativeHandlerRef}
@@ -163,7 +151,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
           <TimeUnitSelector store={sliderStore} sliderRef={imperativeHandlerRef} />
         </div>
         <CollapseToggle
-          collapsed={false}
+          collapsed={collapsed}
           onToggle={onToggleCollapsed}
           className="hidden md:block"
         />
