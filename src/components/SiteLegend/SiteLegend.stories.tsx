@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react';
-import { SITE_GROUP } from '@/constants';
+import { PRODUCT, SITE_GROUP } from '@/constants';
 import { setProductEnabledByProduct } from '@/store';
 import { SiteLegend } from './SiteLegend';
 
@@ -26,4 +26,17 @@ export const Default: Story = {};
 
 export const Collapsed: Story = {
   args: { defaultCollapsed: true },
+};
+
+// Only circle-marker products on, so the no-data entry shows a single grey circle.
+export const CirclesOnly: Story = {
+  decorators: [
+    Story => {
+      setProductEnabledByProduct(
+        PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC,
+        false,
+      );
+      return <Story />;
+    },
+  ],
 };

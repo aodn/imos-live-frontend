@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../Button';
 import { TriangleIcon } from '../Icons';
+import { Tooltip } from '../Tooltip';
 
 type MarkerShape = 'circle' | 'triangle';
 
@@ -39,6 +40,9 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   const enabledSites = SITE_GROUP.filter(product => productEnabled[product]);
   if (enabledSites.length === 0) return null;
 
+  // One grey marker per shape in use, since the no-data grey is shared by all site products
+  const noDataShapes = [...new Set(enabledSites.map(product => SITE_LEGEND_ITEMS[product].shape))];
+
   // Collapsed: only the toggle is left, hanging from the top edge at the same horizontal position.
   return (
     <div
@@ -60,6 +64,18 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
             </li>
           );
         })}
+        <li className="pl-4 border-l border-line">
+          <Tooltip
+            content="No data for the selected date"
+            align="end"
+            className="items-center gap-1.5 whitespace-nowrap"
+          >
+            {noDataShapes.map(shape => (
+              <LegendMarker key={shape} shape={shape} color={THEME_COLORS.dataSiteNoData} />
+            ))}
+            No data
+          </Tooltip>
+        </li>
       </ul>
 
       <Button

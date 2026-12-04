@@ -91,7 +91,7 @@ export const UNCLUSTERED_WAVE_BUOYS_LAYER_CONFIG: SiteLayerConfig = {
       '#ffffff', // selected: white fill
       ['boolean', ['get', 'hasDataForDate'], true],
       THEME_COLORS.dataWaveBuoy, // active: blue
-      '#aaaaaa', // inactive: gray
+      THEME_COLORS.dataSiteNoData, // inactive: no data for date
     ],
     'circle-opacity': [
       'case',
@@ -151,7 +151,7 @@ export const UNCLUSTERED_MOORING_LAYER_CONFIG: SiteLayerConfig = {
       '#ffffff', // selected: white fill
       ['boolean', ['get', 'hasDataForDate'], true],
       THEME_COLORS.dataMooring, // active: amber (distinct from wave-buoy blue)
-      '#aaaaaa', // inactive: gray
+      THEME_COLORS.dataSiteNoData, // inactive: no data for date
     ],
     'circle-opacity': 1,
     'circle-radius': [
@@ -199,7 +199,7 @@ export const UNCLUSTERED_ESTUARINE_MOORING_LAYER_CONFIG: SiteLayerConfig = {
       '#ffffff', // selected: white fill
       ['boolean', ['get', 'hasDataForDate'], true],
       THEME_COLORS.dataEstuarineMooring, // active
-      '#aaaaaa', // inactive: gray
+      THEME_COLORS.dataSiteNoData, // inactive: no data for date
     ],
     'icon-opacity': 1,
     'icon-halo-color': '#000000',
@@ -233,7 +233,7 @@ export const ZOOM_LIMIT_TEMPPOINT_LAYER_PARTIAL: Partial<CircleLayerSpecificatio
         THEME_COLORS.dataEstuarineMooring,
         THEME_COLORS.dataWaveBuoy, // wave buoys (default): blue
       ],
-      '#aaaaaa', // inactive: gray
+      THEME_COLORS.dataSiteNoData, // inactive: no data for date
     ],
     'circle-radius': 8,
     'circle-stroke-width': 1,

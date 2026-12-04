@@ -24,3 +24,4 @@ export * from './ColorScaleBar';
 export * from './Slider';
 export * from './MapScaleBar';
 export * from './ExportPanel';
+export * from './Tooltip';
