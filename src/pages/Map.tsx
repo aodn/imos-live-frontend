@@ -13,6 +13,7 @@ import {
   Header as MapHeader,
   MapsIcon,
   Sidebar,
+  SiteLegend,
   ThermometerIcon,
   WaterSurfaceIcon,
   WaveBuoyIcon,
@@ -108,10 +109,12 @@ export function Map() {
             />
           </div>
 
+          <SiteLegend className="hidden md:flex absolute top-2 right-2 z-10" />
+
           <DragWrapper
             boundary="parent"
             dragHandleClassName={FEATURES_PANEL_DRAG_HANDLE}
-            initialPosition={{ x: 10, y: 20 }}
+            initialPosition={{ x: 10, y: 60 }}
             relative="topRight"
           >
             <CollapsibleComponent

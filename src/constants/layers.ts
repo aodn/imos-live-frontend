@@ -182,8 +182,6 @@ export const UNCLUSTERED_MOORING_LAYER_CONFIG: SiteLayerConfig = {
 
 // Estuarine moorings use violet triangles, to stand out from the other site products.
 // These symbol layers use the triangle image via `icon-image`.
-const ESTUARINE_MOORING_COLOR = '#8b5cf6';
-
 // Halo draws the outline. Selection can't resize icons, so it changes fill and outline.
 export const UNCLUSTERED_ESTUARINE_MOORING_LAYER_CONFIG: SiteLayerConfig = {
   type: 'symbol',
@@ -200,7 +198,7 @@ export const UNCLUSTERED_ESTUARINE_MOORING_LAYER_CONFIG: SiteLayerConfig = {
       ['boolean', ['feature-state', 'selected'], false],
       '#ffffff', // selected: white fill
       ['boolean', ['get', 'hasDataForDate'], true],
-      ESTUARINE_MOORING_COLOR, // active
+      THEME_COLORS.dataEstuarineMooring, // active
       '#aaaaaa', // inactive: gray
     ],
     'icon-opacity': 1,
@@ -232,7 +230,7 @@ export const ZOOM_LIMIT_TEMPPOINT_LAYER_PARTIAL: Partial<CircleLayerSpecificatio
         PRODUCT.MOORING_TIMESERIES_REALTIME,
         THEME_COLORS.dataMooring, // timeseries mooring: amber
         PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC,
-        ESTUARINE_MOORING_COLOR,
+        THEME_COLORS.dataEstuarineMooring,
         THEME_COLORS.dataWaveBuoy, // wave buoys (default): blue
       ],
       '#aaaaaa', // inactive: gray

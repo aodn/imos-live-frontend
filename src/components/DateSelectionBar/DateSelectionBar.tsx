@@ -114,7 +114,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
               classNames={{
                 sliderContainer: 'rounded-none',
                 trackActive: 'hidden',
-                trackInactive: 'top-0 h-3 bg-sky-500/90 border-t-2 border-ink/70',
+                trackInactive: 'top-0 h-3 bg-sky-500/90 border-t-2 border-primary',
                 handlePoint: 'top-0',
                 scaleMark: 'bg-ink/70',
                 scaleLabel:
