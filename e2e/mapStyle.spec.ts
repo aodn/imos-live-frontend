@@ -10,9 +10,7 @@ test.describe('Style switching', () => {
     await mapComponent.waitUntilLayerLoaded(page, WAVE_BUOYS_LAYER_ID);
 
     await page.getByRole('menuitem', { name: 'Maps' }).click();
-    // The trigger shows the current style as its accessible name ("Streets" by default).
-    await page.getByRole('button', { name: 'Streets' }).click();
-    await page.getByRole('button', { name: 'Dark' }).click();
+    await page.getByRole('radio', { name: 'Dark map' }).check();
 
     await mapComponent.waitUntilIdle(page);
     await mapComponent.waitUntilLayerLoaded(page, WAVE_BUOYS_LAYER_ID);

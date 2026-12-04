@@ -54,6 +54,7 @@ export function Dropdown({
   onSearch,
   emptyMessage = 'No options found',
   label,
+  labelClassName,
   required = false,
   usePortal = false,
 }: DropdownProps) {
@@ -178,7 +179,7 @@ export function Dropdown({
       onMouseLeave={closeOnMouseLeave ? close : undefined}
     >
       {label && (
-        <label className="block text-sm font-medium text-ink-muted mb-1">
+        <label className={cn('block text-sm font-medium text-ink-muted mb-1', labelClassName)}>
           {label}
           {required && <span className="text-danger ml-1">*</span>}
         </label>

@@ -23,7 +23,7 @@ import ImageError from './image_error.svg?react';
 import Loader from './loader.svg?react';
 import Loader2 from './loader_2.svg?react';
 import Check from './check.svg?react';
-import { Thermometer } from 'lucide-react';
+import { ClockFading, Earth, RulerDimensionLine, Thermometer } from 'lucide-react';
 import ZoomReset from './zoom-reset.svg?react';
 import Plus from './plus.svg?react';
 import Minus from './minus.svg?react';
@@ -63,6 +63,9 @@ export const LoaderIcon = withIcon(Loader);
 export const Loader2Icon = withIcon(Loader2);
 export const CheckIcon = withIcon(Check);
 export const ThermometerIcon = withIcon(Thermometer);
+export const GlobeIcon = withIcon(Earth);
+export const RulerIcon = withIcon(RulerDimensionLine);
+export const ClockIcon = withIcon(ClockFading);
 export const ZoomResetIcon = withIcon(ZoomReset);
 export const PlusIcon = withIcon(Plus);
 export const MinusIcon = withIcon(Minus);
@@ -99,6 +102,9 @@ export const icons = {
   CheckIcon,
   DownloadIcon,
   CalendarIcon,
+  GlobeIcon,
+  RulerIcon,
+  ClockIcon,
 };
 
 export * from './withIcon';

@@ -12,6 +12,7 @@ const twMerge = extendTailwindMerge({
         'text-title-lg',
         'text-title-md',
         'text-title-sm',
+        'text-title-xs',
       ],
     },
   },

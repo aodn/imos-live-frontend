@@ -63,6 +63,7 @@ export type DropdownProps = {
   onSearch?: (query: string) => void;
   emptyMessage?: string;
   label?: string;
+  labelClassName?: string;
   required?: boolean;
   usePortal?: boolean;
 };

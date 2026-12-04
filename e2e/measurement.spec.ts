@@ -5,8 +5,7 @@ import { mapComponent } from './utils/mapComponent';
 test.describe('Measurement', () => {
   test('User can measure distance', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('menuitem', { name: 'Options' }).click();
-    await page.getByTestId('switch-distancemeasurementEnabled').click();
+    await page.getByRole('menuitemcheckbox', { name: 'Measure distance' }).click();
 
     await mapComponent.waitUntilLayerLoaded(page, MEASURE_POINTS_LAYER_ID);
 
@@ -32,8 +31,7 @@ test.describe('Measurement', () => {
 
   test('User can close the measure panel', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('menuitem', { name: 'Options' }).click();
-    const measureSwitch = page.getByTestId('switch-distancemeasurementEnabled');
+    const measureSwitch = page.getByRole('menuitemcheckbox', { name: 'Measure distance' });
     await measureSwitch.click();
 
     const measurementPopup = page.getByLabel('Distance measurement', { exact: true });

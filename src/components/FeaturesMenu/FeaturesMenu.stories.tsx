@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { LayersIcon, MapsIcon } from '../Icons';
+import { ClockIcon, GlobeIcon, LayersIcon, RulerIcon } from '../Icons';
 import { FeaturesMenu } from './FeaturesMenu';
 
 const meta = {
@@ -8,6 +8,13 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
   },
+  decorators: [
+    Story => (
+      <div className="relative h-96 bg-ink-muted">
+        <Story />
+      </div>
+    ),
+  ],
   tags: ['autodocs'],
 } satisfies Meta<typeof FeaturesMenu>;
 
@@ -16,9 +23,19 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
+    className: 'absolute top-2 right-2',
     features: [
       { icon: LayersIcon, label: 'Options' },
-      { icon: MapsIcon, label: 'Maps' },
+      { icon: GlobeIcon, label: 'Maps' },
+      { icon: RulerIcon, label: 'Measure distance' },
+      { icon: ClockIcon, label: 'Timezone' },
     ],
+  },
+};
+
+export const Compact: Story = {
+  args: {
+    ...Primary.args,
+    iconSize: 'lg',
   },
 };
