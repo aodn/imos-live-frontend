@@ -1,14 +1,13 @@
 import { useMapUIStore, setStyle } from '@/store';
 import type { StyleTitle } from '@/styles';
+import { styles } from '@/styles';
 import type { RadioOption } from './RadioOptions';
 import { RadioOptions } from './RadioOptions';
 
-// Display order and labels of the base map styles.
-const STYLE_OPTIONS: RadioOption<StyleTitle>[] = [
-  { value: 'Streets', label: 'Street map' },
-  { value: 'ESRIWorldImagery', label: 'World Imagery' },
-  { value: 'Dark', label: 'Dark map' },
-];
+const STYLE_OPTIONS: RadioOption<StyleTitle>[] = styles.map(s => ({
+  value: s.title as StyleTitle,
+  label: s.label,
+}));
 
 export function MapsSection() {
   const style = useMapUIStore(s => s.style);
