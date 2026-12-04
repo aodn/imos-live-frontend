@@ -47,7 +47,7 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   return (
     <div
       className={cn(
-        'flex items-center gap-4 w-fit pl-4 pr-1.5 rounded-full',
+        'flex items-center gap-4 w-fit pl-4 pr-1.5 rounded-xl',
         className,
         collapsed ? 'top-0 items-start pointer-events-none' : 'py-1.5 bg-white shadow-md',
       )}
