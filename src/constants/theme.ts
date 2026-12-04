@@ -17,6 +17,7 @@ export const THEME_COLORS = {
   dataWaveBuoy: '#11b4da',
   dataMooring: '#f97316',
   dataEstuarineMooring: '#8b5cf6',
+  dataSiteNoData: '#aaaaaa',
 } as const;
 
 // Site cluster fills (small to large); light enough for the dark cluster labels
