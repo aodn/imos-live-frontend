@@ -57,8 +57,7 @@ test.describe('Isobaths', () => {
     await expectIsobathsVisible(page);
 
     await page.getByRole('menuitem', { name: 'Maps' }).click();
-    await page.getByRole('button', { name: 'Streets' }).click();
-    await page.getByRole('button', { name: 'Dark' }).click();
+    await page.getByRole('radio', { name: 'Dark map' }).check();
 
     await mapComponent.waitUntilIdle(page);
     await expectIsobathsVisible(page);

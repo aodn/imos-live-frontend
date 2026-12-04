@@ -1,17 +1,16 @@
 import { Helmet } from 'react-helmet-async';
 import logImage from '@/assets/imos_logo_with_title.webp';
 import {
-  CollapsibleComponent,
-  CollapsibleTrigger,
   DateSelectionBar,
-  DragWrapper,
   Drawer,
   FeaturesMenu,
+  ClockIcon,
+  GlobeIcon,
   LayersIcon,
   LayersIndicator,
   MainSidebarContent,
   Header as MapHeader,
-  MapsIcon,
+  RulerIcon,
   Sidebar,
   SiteLegend,
   ThermometerIcon,
@@ -33,8 +32,6 @@ const MODE_TITLE_PREFIX: Record<string, string> = {
   development: '[DEV] ',
   edge: '[EDGE] ',
 };
-
-const FEATURES_PANEL_DRAG_HANDLE = 'features-panel-drag-handle';
 
 export function Map() {
   const { isSmallScreen } = useViewportSize();
@@ -111,32 +108,16 @@ export function Map() {
 
           <SiteLegend className="hidden md:flex absolute top-2 right-2 z-10" />
 
-          <DragWrapper
-            boundary="parent"
-            dragHandleClassName={FEATURES_PANEL_DRAG_HANDLE}
-            initialPosition={{ x: 10, y: 60 }}
-            relative="topRight"
-          >
-            <CollapsibleComponent
-              defaultOpen={!isSmallScreen}
-              wrapperClassName="w-14 md:min-w-72 bg-primary-soft rounded-xl"
-              trigger={({ open, toggle, toggleIconHidden }) => (
-                <CollapsibleTrigger
-                  open={open}
-                  toggle={toggle}
-                  toggleIconHidden={toggleIconHidden}
-                  dragHandleClass={FEATURES_PANEL_DRAG_HANDLE}
-                />
-              )}
-            >
-              <FeaturesMenu
-                features={[
-                  { icon: LayersIcon, label: 'Options' },
-                  { icon: MapsIcon, label: 'Maps' },
-                ]}
-              />
-            </CollapsibleComponent>
-          </DragWrapper>
+          <FeaturesMenu
+            className="absolute top-2 md:top-14 right-2 z-10"
+            iconSize="lg"
+            features={[
+              { icon: LayersIcon, label: 'Options' },
+              { icon: GlobeIcon, label: 'Maps' },
+              { icon: ClockIcon, label: 'Timezone' },
+              { icon: RulerIcon, label: 'Measure distance' },
+            ]}
+          />
         </div>
       </div>
     ),

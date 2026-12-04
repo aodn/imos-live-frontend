@@ -1,23 +1,17 @@
 import { Dropdown } from '../Dropdown';
 import { Switch } from '../Switch';
 import { LabeledSlider } from '../Slider';
-import type { TIMEZONE } from '@/store';
 import {
   useMapUIStore,
   setWorldBoundariesEnabled,
   setIsobathsEnabled,
   setParticleConfig,
-  setDistanceMeasurementEnabled,
-  setTimezone,
 } from '@/store';
 import { useShallow } from 'zustand/shallow';
+import { cn } from '@/utils';
+import { ITEM_LABEL_CLASS, ITEM_HINT_CLASS } from './styles';
 import type { ParticleConfig } from '@/AtlasRenderingSystem';
 import { FADE_OPACITY_RANGE, POINT_SIZE_RANGE, SPEED_FACTOR_RANGE } from '@/AtlasRenderingSystem';
-
-const TIMEZONE_OPTIONS: { label: string; value: TIMEZONE }[] = [
-  { label: 'UTC', value: 'UTC' },
-  { label: 'LOCAL', value: 'LOCAL' },
-];
 
 // Particle configuration options
 const NUM_PARTICLES_OPTIONS = [10000, 30000, 60000, 100000].map(num => ({
@@ -41,19 +35,11 @@ const SPEED_FACTOR_OPTIONS = {
 };
 
 export function OptionsSection() {
-  const {
-    distanceMeasurementEnabled,
-    worldBoundariesEnabled,
-    isobathsEnabled,
-    particleConfig,
-    timezone,
-  } = useMapUIStore(
+  const { worldBoundariesEnabled, isobathsEnabled, particleConfig } = useMapUIStore(
     useShallow(s => ({
-      distanceMeasurementEnabled: s.distanceMeasurementEnabled,
       worldBoundariesEnabled: s.worldBoundariesEnabled,
       isobathsEnabled: s.isobathsEnabled,
       particleConfig: s.particleConfig,
-      timezone: s.timezone,
     })),
   );
 
@@ -62,17 +48,14 @@ export function OptionsSection() {
       setParticleConfig({ [key]: value as number });
     };
 
-  const handleTimezoneChange = (value: string | number | (string | number)[]) => {
-    setTimezone(value as TIMEZONE);
-  };
-
   return (
-    <div className="w-full flex flex-col items-start divide-y divide-line">
+    <div className="w-full px-4 py-3 flex flex-col items-start divide-y divide-line">
       {/* Particle Controls */}
       <div className="w-full pb-3">
         <div className="flex flex-col gap-y-2">
           <Dropdown
             label="Number of particles"
+            labelClassName={ITEM_LABEL_CLASS}
             className="w-full"
             onChange={handleParticleConfigChange('nParticles')}
             options={NUM_PARTICLES_OPTIONS}
@@ -87,7 +70,8 @@ export function OptionsSection() {
             value={particleConfig.pointSize}
             min={POINT_SIZE_OPTIONS.min}
             max={POINT_SIZE_OPTIONS.max}
-            labelClassName="w-12"
+            labelClassName={cn(ITEM_LABEL_CLASS, 'w-12')}
+            valueClassName={ITEM_HINT_CLASS}
           />
 
           <LabeledSlider
@@ -98,7 +82,8 @@ export function OptionsSection() {
             max={FADE_OPACITY_OPTIONS.max}
             step={0.005}
             decimals={3}
-            labelClassName="w-12"
+            labelClassName={cn(ITEM_LABEL_CLASS, 'w-12')}
+            valueClassName={ITEM_HINT_CLASS}
           />
 
           <LabeledSlider
@@ -107,25 +92,19 @@ export function OptionsSection() {
             value={particleConfig.speedFactor}
             min={SPEED_FACTOR_OPTIONS.min}
             max={SPEED_FACTOR_OPTIONS.max}
-            labelClassName="w-12"
+            labelClassName={cn(ITEM_LABEL_CLASS, 'w-12')}
+            valueClassName={ITEM_HINT_CLASS}
           />
         </div>
       </div>
 
       {/* Map Controls */}
-      <div className="w-full py-3">
+      <div className="w-full pt-3">
         <div className="flex flex-col justify-self-start gap-y-2">
-          <Switch
-            label="Measure distance"
-            labelPosition="left"
-            checked={distanceMeasurementEnabled}
-            onChange={setDistanceMeasurementEnabled}
-            dataTestId="switch-distancemeasurementEnabled"
-          />
-
           <Switch
             label="World boundaries"
             labelPosition="left"
+            labelClassName={ITEM_LABEL_CLASS}
             initialValue={worldBoundariesEnabled}
             onChange={setWorldBoundariesEnabled}
           />
@@ -133,24 +112,10 @@ export function OptionsSection() {
           <Switch
             label="Isobaths"
             labelPosition="left"
+            labelClassName={ITEM_LABEL_CLASS}
             initialValue={isobathsEnabled}
             onChange={setIsobathsEnabled}
             dataTestId="switch-isobathsEnabled"
-          />
-        </div>
-      </div>
-
-      {/* General */}
-      <div className="w-full pt-3">
-        <div className="flex flex-col gap-y-2">
-          <Dropdown
-            label="Timezone selection"
-            className="w-full"
-            onChange={handleTimezoneChange}
-            options={TIMEZONE_OPTIONS}
-            initialValue={timezone || TIMEZONE_OPTIONS[0].value}
-            position="auto"
-            usePortal
           />
         </div>
       </div>

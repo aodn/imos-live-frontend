@@ -1,35 +1,25 @@
-import { Dropdown } from '../Dropdown';
 import { useMapUIStore, setStyle } from '@/store';
-import { useShallow } from 'zustand/shallow';
 import type { StyleTitle } from '@/styles';
-import { styles } from '@/styles';
+import type { RadioOption } from './RadioOptions';
+import { RadioOptions } from './RadioOptions';
 
-const STYLE_OPTIONS = styles.map(s => ({
-  label: s.title,
-  value: s.title,
-}));
+// Display order and labels of the base map styles.
+const STYLE_OPTIONS: RadioOption<StyleTitle>[] = [
+  { value: 'Streets', label: 'Street map' },
+  { value: 'ESRIWorldImagery', label: 'World Imagery' },
+  { value: 'Dark', label: 'Dark map' },
+];
 
 export function MapsSection() {
-  const { style } = useMapUIStore(
-    useShallow(s => ({
-      style: s.style,
-    })),
-  );
-
-  const handleStyleChange = (value: string | number | (string | number)[]) => {
-    setStyle(value as StyleTitle);
-  };
+  const style = useMapUIStore(s => s.style);
 
   return (
-    <div className="w-full flex flex-col gap-3">
-      <Dropdown
-        label="Map style"
-        onChange={handleStyleChange}
-        options={STYLE_OPTIONS}
-        initialValue={style || STYLE_OPTIONS[0].value}
-        position="auto"
-        usePortal
-      />
-    </div>
+    <RadioOptions
+      name="map-base-layer"
+      legend="Map base layer"
+      options={STYLE_OPTIONS}
+      value={style}
+      onChange={setStyle}
+    />
   );
 }

@@ -1,11 +1,20 @@
 import { useState } from 'react';
 import type { IconProps } from '../Icons';
+import { CloseIcon } from '../Icons';
 import { Button } from '../Button';
 import { cn } from '@/utils';
+import { setDistanceMeasurementEnabled, useMapUIStore } from '@/store';
 import { OptionsSection } from './OptionsSection';
 import { MapsSection } from './MapsSection';
+import { TimezoneSection } from './TimezoneSection';
+import { PANEL_TITLE_CLASS } from './styles';
 
-export type Label = 'Options' | 'Maps';
+// Items that open a panel next to the toolbar.
+type PanelLabel = 'Options' | 'Maps' | 'Timezone';
+// Items that toggle a map tool directly.
+type ToggleLabel = 'Measure distance';
+
+export type Label = PanelLabel | ToggleLabel;
 
 export type MenuItem = {
   icon: React.FC<IconProps>;
@@ -16,62 +25,114 @@ export type MenuItem = {
 export type FeaturesMenuProps = {
   features: MenuItem[];
   className?: string;
-  selectionClassName?: string;
   iconSize?: IconProps['size'];
 };
 
-export function FeaturesMenu({
-  features,
-  className,
-  selectionClassName,
-  iconSize,
-}: FeaturesMenuProps) {
-  const [activeItem, setActiveItem] = useState<Label>();
+const PANELS: Record<PanelLabel, { title: string; Content: React.FC }> = {
+  Options: { title: 'Map Options', Content: OptionsSection },
+  Maps: { title: 'Map Base Layers', Content: MapsSection },
+  Timezone: { title: 'Timezone', Content: TimezoneSection },
+};
 
-  const isActive = (label: Label) => activeItem === label;
+const PANEL_ID = 'features-menu-panel';
+const PANEL_TITLE_ID = 'features-menu-panel-title';
 
-  const handleItemClick = (label: Label, fn?: () => void) => () => {
-    setActiveItem(label);
-    if (fn) {
-      fn();
-    }
+function isPanelLabel(label: Label): label is PanelLabel {
+  return label in PANELS;
+}
+
+export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesMenuProps) {
+  const [activePanel, setActivePanel] = useState<PanelLabel>();
+  const distanceMeasurementEnabled = useMapUIStore(s => s.distanceMeasurementEnabled);
+
+  const toggles: Record<ToggleLabel, { active: boolean; toggle: () => void }> = {
+    'Measure distance': {
+      active: distanceMeasurementEnabled,
+      toggle: () => setDistanceMeasurementEnabled(!distanceMeasurementEnabled),
+    },
   };
+
+  // Clicking the open panel's item again closes it.
+  const handleItemClick = (label: Label, fn?: () => void) => () => {
+    if (isPanelLabel(label)) {
+      setActivePanel(prev => (prev === label ? undefined : label));
+    } else {
+      toggles[label].toggle();
+    }
+    fn?.();
+  };
+
+  const panel = activePanel && PANELS[activePanel];
 
   return (
     <aside
-      className={cn('bg-white shadow-lg py-2 w-72 md:w-full', className)}
+      className={cn('flex items-start gap-2', className)}
       aria-label="Map features configuration menu"
     >
-      <div className="w-full">
-        <ul className="outline-none flex justify-between gap-x-1" role="menu" tabIndex={0}>
-          {features.map(({ icon: Icon, label, fn }) => (
-            <li key={label} role="none" className="flex-1">
-              <Button
-                variant="ghost"
-                onClick={handleItemClick(label, fn)}
-                role="menuitem"
-                aria-current={isActive(label) ? 'true' : undefined}
-                isActive={isActive(label)}
-                className={cn(
-                  'flex justify-start items-center gap-x-3 w-full py-4 text-sm rounded-xs transition',
-                  selectionClassName,
-                )}
-                aria-label={label}
-              >
-                <Icon size={iconSize} aria-hidden="true" />
-                <span className="hidden md:block">{label}</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {!!activeItem && (
-        <div className="md:mt-2 px-4 py-2 w-full">
-          {activeItem === 'Options' && <OptionsSection />}
-          {activeItem === 'Maps' && <MapsSection />}
+      {panel && (
+        <div
+          id={PANEL_ID}
+          role="dialog"
+          aria-labelledby={PANEL_TITLE_ID}
+          className="w-64 md:w-72 bg-white rounded-xl shadow-lg overflow-hidden"
+        >
+          <header className="relative flex items-center justify-center h-11 px-10 bg-primary-soft">
+            <h2 id={PANEL_TITLE_ID} className={cn(PANEL_TITLE_CLASS, 'truncate')}>
+              {panel.title}
+            </h2>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setActivePanel(undefined)}
+              aria-label={`Close ${panel.title}`}
+              className="absolute right-2 p-1 rounded-full hover:bg-white/50"
+            >
+              <CloseIcon color="ink-muted" size="lg" aria-hidden="true" />
+            </Button>
+          </header>
+          <div className="max-h-[70vh] overflow-y-auto">
+            <panel.Content />
+          </div>
         </div>
       )}
+
+      <ul
+        className="flex flex-col gap-1 py-1 px-0.5 bg-white rounded-lg shadow-lg outline-none"
+        role="menu"
+        aria-orientation="vertical"
+        tabIndex={0}
+      >
+        {features.map(({ icon: Icon, label, fn }) => {
+          const isPanel = isPanelLabel(label);
+          const isActive = isPanel ? activePanel === label : toggles[label].active;
+          const a11yProps = isPanel
+            ? {
+                role: 'menuitem',
+                'aria-expanded': isActive,
+                'aria-controls': isActive ? PANEL_ID : undefined,
+              }
+            : { role: 'menuitemcheckbox', 'aria-checked': isActive };
+
+          return (
+            <li key={label} role="none">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleItemClick(label, fn)}
+                aria-label={label}
+                title={isPanel ? PANELS[label].title : label}
+                {...a11yProps}
+                className={cn(
+                  'p-2 rounded-md transition-colors',
+                  isActive ? 'bg-primary hover:opacity-100' : 'hover:bg-surface-muted',
+                )}
+              >
+                <Icon size={iconSize} color={isActive ? 'white' : 'ink'} aria-hidden="true" />
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
     </aside>
   );
 }
