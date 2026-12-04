@@ -1,6 +1,7 @@
 import type { ColorOptionKey } from './colors';
 import { CATEGORY_PRODUCT_COLOR_OPTIONS } from './colors';
-import { PRODUCT, type TilesProduct, MAX_VECTOR_SPEED } from './products';
+import { PRODUCT, type SiteProduct, type TilesProduct, MAX_VECTOR_SPEED } from './products';
+import { THEME_COLORS } from './theme';
 
 const ALL_CATEGORY_COLOR_KEYS = Object.keys(CATEGORY_PRODUCT_COLOR_OPTIONS) as ColorOptionKey[];
 
@@ -74,3 +75,23 @@ export const PRODUCTLEGENDS = {
     scale: 'category',
   },
 } as const satisfies Record<TilesProduct, LegendArgs>;
+
+export type SiteMarkerShape = 'circle' | 'triangle';
+
+// Site marker label, color and shape. The label is shared by the site legend and the hover popup.
+export const SITE_LEGEND_ITEMS: Record<
+  SiteProduct,
+  { label: string; color: string; shape: SiteMarkerShape }
+> = {
+  [PRODUCT.WAVE_BUOYS]: { label: 'Wave Buoy', color: THEME_COLORS.dataWaveBuoy, shape: 'circle' },
+  [PRODUCT.MOORING_TIMESERIES_REALTIME]: {
+    label: 'NRS Mooring',
+    color: THEME_COLORS.dataMooring,
+    shape: 'circle',
+  },
+  [PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC]: {
+    label: 'Estuarine Mooring',
+    color: THEME_COLORS.dataEstuarineMooring,
+    shape: 'triangle',
+  },
+};
