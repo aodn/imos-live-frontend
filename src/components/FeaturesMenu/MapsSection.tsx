@@ -5,7 +5,7 @@ import type { RadioOption } from './RadioOptions';
 import { RadioOptions } from './RadioOptions';
 
 const STYLE_OPTIONS: RadioOption<StyleTitle>[] = styles.map(s => ({
-  value: s.title as StyleTitle,
+  value: s.title,
   label: s.label,
 }));
 
