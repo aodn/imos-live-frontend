@@ -4,7 +4,8 @@ import { THEME_COLORS } from '@/constants/theme';
 import { useMapUIStore } from '@/store';
 import { cn } from '@/utils';
 import { useState } from 'react';
-import { CollapseToggle } from '../DateSelectionBar/CollapseToggle';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Button } from '../Button';
 import { TriangleIcon } from '../Icons';
 
 type MarkerShape = 'circle' | 'triangle';
@@ -12,7 +13,7 @@ type MarkerShape = 'circle' | 'triangle';
 // Short legend labels and marker styles, matching the unclustered site layers in `layers.ts`.
 const SITE_LEGEND_ITEMS: Record<SiteProduct, { label: string; color: string; shape: MarkerShape }> =
   {
-    [PRODUCT.WAVE_BUOYS]: { label: 'Wave buoy', color: THEME_COLORS.dataWaveBuoy, shape: 'circle' },
+    [PRODUCT.WAVE_BUOYS]: { label: 'Wave Buoy', color: THEME_COLORS.dataWaveBuoy, shape: 'circle' },
     [PRODUCT.MOORING_TIMESERIES_REALTIME]: {
       label: 'NRS Mooring',
       color: THEME_COLORS.dataMooring,
@@ -38,37 +39,46 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   const enabledSites = SITE_GROUP.filter(product => productEnabled[product]);
   if (enabledSites.length === 0) return null;
 
-  // Positioning goes on the wrapper: `.frosted` forces `position: relative`.
+  // Collapsed: only the toggle is left, hanging from the top edge at the same horizontal position.
   return (
-    <div className={cn('flex', className)}>
-      <div
-        className="flex items-stretch gap-1 p-1 frosted rounded-2xl w-fit"
-        aria-label="Site legends"
-      >
-        <span className="flex items-center px-4 rounded-xl bg-surface-muted text-ink font-medium">
-          Legends
-        </span>
+    <div
+      className={cn(
+        'flex items-center gap-4 w-fit pl-4 pr-1.5 rounded-full',
+        className,
+        collapsed ? 'top-0 items-start pointer-events-none' : 'py-1.5 bg-white shadow-md',
+      )}
+      aria-label="Site legends"
+    >
+      {/* Hidden (not removed) when collapsed, to keep its width */}
+      <ul className={cn('flex items-center gap-4 text-sm text-ink', { invisible: collapsed })}>
+        {enabledSites.map(product => {
+          const { label, color, shape } = SITE_LEGEND_ITEMS[product];
+          return (
+            <li key={product} className="flex items-center gap-1.5 whitespace-nowrap">
+              <LegendMarker shape={shape} color={color} />
+              {label}
+            </li>
+          );
+        })}
+      </ul>
 
-        {!collapsed && (
-          <ul className="flex items-center gap-6 px-4 rounded-xl bg-white">
-            {enabledSites.map(product => {
-              const { label, color, shape } = SITE_LEGEND_ITEMS[product];
-              return (
-                <li key={product} className="flex items-center gap-2 text-ink whitespace-nowrap">
-                  <LegendMarker shape={shape} color={color} />
-                  {label}
-                </li>
-              );
-            })}
-          </ul>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => setCollapsed(prev => !prev)}
+        aria-label={collapsed ? 'Expand legends' : 'Shrink legends'}
+        aria-expanded={!collapsed}
+        className={cn(
+          'w-8 h-6 pointer-events-auto rounded-full hover:bg-surface-muted',
+          collapsed && 'h-5 rounded-t-none rounded-b-lg bg-white shadow-md hover:bg-white',
         )}
-
-        <CollapseToggle
-          collapsed={collapsed}
-          onToggle={() => setCollapsed(prev => !prev)}
-          label="legends"
-        />
-      </div>
+      >
+        {collapsed ? (
+          <ChevronDown className="size-4 text-ink" />
+        ) : (
+          <ChevronUp className="size-4 text-ink" />
+        )}
+      </Button>
     </div>
   );
 }
@@ -88,7 +98,7 @@ function LegendMarker({ shape, color }: { shape: MarkerShape; color: string }) {
   }
   return (
     <span
-      className="size-4 rounded-full border-2 border-ink"
+      className="size-4 rounded-full border-[1.5px] border-ink"
       style={{ backgroundColor: color }}
       aria-hidden
     />
