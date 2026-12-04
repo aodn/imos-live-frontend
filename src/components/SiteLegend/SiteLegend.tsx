@@ -1,5 +1,4 @@
-import type { SiteProduct } from '@/constants';
-import { PRODUCT, SITE_GROUP } from '@/constants';
+import { SITE_GROUP, SITE_LEGEND_ITEMS, type SiteMarkerShape } from '@/constants';
 import { THEME_COLORS } from '@/constants/theme';
 import { useMapUIStore } from '@/store';
 import { cn } from '@/utils';
@@ -8,24 +7,6 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../Button';
 import { TriangleIcon } from '../Icons';
 import { Tooltip } from '../Tooltip';
-
-type MarkerShape = 'circle' | 'triangle';
-
-// Short legend labels and marker styles, matching the unclustered site layers in `layers.ts`.
-const SITE_LEGEND_ITEMS: Record<SiteProduct, { label: string; color: string; shape: MarkerShape }> =
-  {
-    [PRODUCT.WAVE_BUOYS]: { label: 'Wave Buoy', color: THEME_COLORS.dataWaveBuoy, shape: 'circle' },
-    [PRODUCT.MOORING_TIMESERIES_REALTIME]: {
-      label: 'NRS Mooring',
-      color: THEME_COLORS.dataMooring,
-      shape: 'circle',
-    },
-    [PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC]: {
-      label: 'Estuarine Mooring',
-      color: THEME_COLORS.dataEstuarineMooring,
-      shape: 'triangle',
-    },
-  };
 
 type SiteLegendProps = {
   className?: string;
@@ -47,7 +28,7 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   return (
     <div
       className={cn(
-        'flex items-center gap-4 w-fit pl-4 pr-1.5 rounded-full',
+        'flex items-center gap-4 w-fit pl-4 pr-1.5 rounded-xl',
         className,
         collapsed ? 'top-0 items-start pointer-events-none' : 'py-1.5 bg-white shadow-md',
       )}
@@ -66,14 +47,14 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
         })}
         <li className="pl-4 border-l border-line">
           <Tooltip
-            content="No data for the selected date"
+            content="No recent data for the selected date"
             align="end"
             className="items-center gap-1.5 whitespace-nowrap"
           >
             {noDataShapes.map(shape => (
               <LegendMarker key={shape} shape={shape} color={THEME_COLORS.dataSiteNoData} />
             ))}
-            No data
+            No recent data
           </Tooltip>
         </li>
       </ul>
@@ -99,7 +80,7 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   );
 }
 
-function LegendMarker({ shape, color }: { shape: MarkerShape; color: string }) {
+function LegendMarker({ shape, color }: { shape: SiteMarkerShape; color: string }) {
   if (shape === 'triangle') {
     return (
       <TriangleIcon

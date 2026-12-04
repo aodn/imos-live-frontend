@@ -29,8 +29,8 @@ export type {
 } from './products';
 
 // Legends
-export { PRODUCTLEGENDS } from './legends';
-export type { LegendArgs } from './legends';
+export { PRODUCTLEGENDS, SITE_LEGEND_ITEMS } from './legends';
+export type { LegendArgs, SiteMarkerShape } from './legends';
 
 // LOD zoom-activation thresholds
 export { LOD_ZOOM_THRESHOLDS } from './products';

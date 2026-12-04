@@ -1,6 +1,6 @@
 import { createMapEventPriority } from '@/helpers';
 import { useDrawerStore } from '@/store';
-import { PRODUCT, SITE_CLUSTER_SOURCE_ID, type SiteProduct } from '@/constants';
+import { SITE_CLUSTER_SOURCE_ID, SITE_LEGEND_ITEMS, type SiteProduct } from '@/constants';
 import type { SiteFeature } from '@/types';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -16,13 +16,6 @@ type SiteUnclusteredLayerEventConfig = {
   enabled: boolean;
   distanceMeasurementEnabled: boolean;
   unclusteredLayerId: string;
-};
-
-// Hover popup site-row label per site product.
-const SITE_HOVER_LABEL: Record<SiteProduct, string> = {
-  [PRODUCT.WAVE_BUOYS]: 'Wave Buoy',
-  [PRODUCT.MOORING_TIMESERIES_REALTIME]: 'NRS Mooring',
-  [PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC]: 'Estuarine Mooring',
 };
 
 /**
@@ -67,7 +60,7 @@ export function useSiteUnclusteredLayerEventHandler(
     unclusteredLayerId,
   );
 
-  useSiteHover(map, enabled, unclusteredLayerId, SITE_HOVER_LABEL[product], product);
+  useSiteHover(map, enabled, unclusteredLayerId, SITE_LEGEND_ITEMS[product].label, product);
 
   useSiteZoomLimitClick(map, enabled, shouldHandleMapClick, setClickedPointData, product);
 
