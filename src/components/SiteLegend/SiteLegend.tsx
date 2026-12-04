@@ -66,14 +66,14 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
         })}
         <li className="pl-4 border-l border-line">
           <Tooltip
-            content="No data for the selected date"
+            content="No recent data for the selected date"
             align="end"
             className="items-center gap-1.5 whitespace-nowrap"
           >
             {noDataShapes.map(shape => (
               <LegendMarker key={shape} shape={shape} color={THEME_COLORS.dataSiteNoData} />
             ))}
-            No data
+            No recent data
           </Tooltip>
         </li>
       </ul>
