@@ -13,6 +13,7 @@ import {
   Header as MapHeader,
   MapsIcon,
   Sidebar,
+  SiteLegend,
   ThermometerIcon,
   WaterSurfaceIcon,
   WaveBuoyIcon,
@@ -107,6 +108,8 @@ export function Map() {
               onToggleCollapsed={toggleDateBarCollapsed}
             />
           </div>
+
+          <SiteLegend className="hidden md:flex absolute top-2 left-16 z-10" />
 
           <DragWrapper
             boundary="parent"

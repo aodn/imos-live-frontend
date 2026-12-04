@@ -16,6 +16,7 @@ export const THEME_COLORS = {
   success: '#2e7d32',
   dataWaveBuoy: '#11b4da',
   dataMooring: '#f97316',
+  dataEstuarineMooring: '#8b5cf6',
 } as const;
 
 // Site cluster fills (small to large); light enough for the dark cluster labels
@@ -26,7 +27,7 @@ export const SERIES_COLORS = [
   THEME_COLORS.primary,
   THEME_COLORS.dataWaveBuoy,
   THEME_COLORS.dataMooring,
-  '#8b5cf6',
+  THEME_COLORS.dataEstuarineMooring,
   THEME_COLORS.success,
   THEME_COLORS.danger,
   THEME_COLORS.accentSky,
