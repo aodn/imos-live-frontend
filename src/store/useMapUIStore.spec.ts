@@ -186,6 +186,14 @@ describe('URL sync carries only non-default state', () => {
     expect(new URLSearchParams(location.search).has('zoom')).toBe(false);
   });
 
+  it('writes timezone only when it is not the default', () => {
+    useMapUIStore.getState().setTimezone('LOCAL');
+    expect(new URLSearchParams(location.search).get('timezone')).toBe('LOCAL');
+
+    useMapUIStore.getState().setTimezone('UTC');
+    expect(new URLSearchParams(location.search).has('timezone')).toBe(false);
+  });
+
   it('always keeps date in the URL, even when it equals the initial date', () => {
     // date is exempt from default-omit: its absence means "jump to latest", so a
     // shared link must carry it even when it happens to equal INITIAL_DATE.

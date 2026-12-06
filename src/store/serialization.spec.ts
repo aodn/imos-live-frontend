@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRODUCT } from '@/constants';
+import { INITIAL_TIMEZONE, PRODUCT } from '@/constants';
 import { deserialize, serialize } from './serialization';
 
 describe('per-key round-trip', () => {
@@ -9,6 +9,8 @@ describe('per-key round-trip', () => {
     { key: 'zoom', value: 5.5 },
     { key: 'style', value: 'Streets' },
     { key: 'date', value: '2026-05-31' },
+    { key: 'timezone', value: 'UTC' },
+    { key: 'timezone', value: 'LOCAL' },
     { key: 'worldBoundariesEnabled', value: true },
     { key: 'worldBoundariesEnabled', value: false },
     { key: 'isobathsEnabled', value: true },
@@ -92,5 +94,11 @@ describe('compact output format (no type tags, no JSON noise)', () => {
       [PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC]: false,
     };
     expect(serialize(enabled, 'productEnabled')).toBe('11000100');
+  });
+});
+
+describe('timezone decoding', () => {
+  it('falls back to the initial timezone for an unknown value', () => {
+    expect(deserialize('Mars', 'timezone')).toBe(INITIAL_TIMEZONE);
   });
 });

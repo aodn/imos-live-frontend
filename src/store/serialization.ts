@@ -4,6 +4,7 @@
  *   center         → `<lng>*<lat>`            e.g. `133.775*-25.274` (3 dp, truncated)
  *   zoom           → `<number>`               e.g. `3.172` (3 dp, truncated)
  *   style / date   → `<string>`               e.g. `Streets`, `2026-05-31`
+ *   timezone       → `UTC` | `LOCAL`          anything else falls back to the initial timezone
  *   *Enabled flags → `1` | `0`
  *   particleConfig → `<n1>*<n2>*…`            values in `PARTICLE_FIELDS` order
  *   productEnabled → `1101…`                  one bit per product, `PRODUCT` order
@@ -11,7 +12,8 @@
  * `*` is the structural separator because `URLSearchParams` leaves only
  * `* - . _` and alphanumerics un-escaped, and our values already use `-`/`.`/`_`.
  */
-import { INITIAL_PARTICLE_CONFIG, PRODUCT } from '@/constants';
+import { INITIAL_PARTICLE_CONFIG, INITIAL_TIMEZONE, PRODUCT } from '@/constants';
+import type { TIMEZONE } from './useMapUIStore';
 import type { ParticleConfig } from '@/AtlasRenderingSystem';
 
 type Encoded = string;
@@ -42,6 +44,11 @@ function truncateDecimals(n: number): string {
 
 const strCodec: KeyCodec = { encode: v => String(v), decode: s => s };
 const boolCodec: KeyCodec = { encode: v => (v ? '1' : '0'), decode: s => s === '1' };
+const TIMEZONES: readonly TIMEZONE[] = ['UTC', 'LOCAL'];
+const timezoneCodec: KeyCodec = {
+  encode: v => String(v),
+  decode: s => (TIMEZONES.includes(s as TIMEZONE) ? s : INITIAL_TIMEZONE),
+};
 const zoomCodec: KeyCodec = { encode: v => truncateDecimals(v as number), decode: s => Number(s) };
 
 const centerCodec: KeyCodec = {
@@ -89,6 +96,7 @@ const KEY_CODECS: Record<string, KeyCodec> = {
   zoom: zoomCodec,
   style: strCodec,
   date: strCodec,
+  timezone: timezoneCodec,
   worldBoundariesEnabled: boolCodec,
   isobathsEnabled: boolCodec,
   particleConfig: particleCodec,
