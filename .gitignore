@@ -81,3 +81,5 @@ build/
 .claude
 .mcp.json
 dist-e2e
+
+.agents
