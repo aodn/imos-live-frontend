@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { IconProps } from '../Icons';
 import { CloseIcon } from '../Icons';
 import { Button } from '../Button';
+import { Tooltip } from '../Tooltip';
 import { cn } from '@/utils';
 import { setDistanceMeasurementEnabled, useMapUIStore } from '@/store';
 import { OptionsSection } from './OptionsSection';
@@ -115,20 +116,25 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
 
           return (
             <li key={label} role="none">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleItemClick(label, fn)}
-                aria-label={label}
-                title={isPanel ? PANELS[label].title : label}
-                {...a11yProps}
-                className={cn(
-                  'p-2 rounded-md transition-colors',
-                  isActive ? 'bg-primary hover:opacity-100' : 'hover:bg-surface-muted',
-                )}
+              <Tooltip
+                content={isPanel ? PANELS[label].title : label}
+                side="left"
+                disabled={isActive}
               >
-                <Icon size={iconSize} color={isActive ? 'white' : 'ink'} aria-hidden="true" />
-              </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleItemClick(label, fn)}
+                  aria-label={label}
+                  {...a11yProps}
+                  className={cn(
+                    'p-2 rounded-md transition-colors',
+                    isActive ? 'bg-primary hover:opacity-100' : 'hover:bg-surface-muted',
+                  )}
+                >
+                  <Icon size={iconSize} color={isActive ? 'white' : 'ink'} aria-hidden="true" />
+                </Button>
+              </Tooltip>
             </li>
           );
         })}
