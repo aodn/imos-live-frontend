@@ -13,7 +13,7 @@ const meta = {
     children: <Button variant="outline">Hover me</Button>,
   },
   argTypes: {
-    side: { control: 'inline-radio', options: ['top', 'bottom'] },
+    side: { control: 'inline-radio', options: ['top', 'bottom', 'left'] },
     align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
   },
   tags: ['autodocs'],
@@ -26,4 +26,8 @@ export const Default: Story = {};
 
 export const TopEnd: Story = {
   args: { side: 'top', align: 'end' },
+};
+
+export const Left: Story = {
+  args: { side: 'left' },
 };
