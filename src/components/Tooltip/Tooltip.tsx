@@ -2,22 +2,26 @@ import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { cn } from '@/utils';
 
-type TooltipSide = 'top' | 'bottom';
+type TooltipSide = 'top' | 'bottom' | 'left' | 'right';
 type TooltipAlign = 'start' | 'center' | 'end';
 
 type TooltipProps = {
   content: ReactNode;
   children: ReactNode;
   side?: TooltipSide;
-  // Use `end`/`start` near a screen edge so the tooltip doesn't overflow
+  // Use `end`/`start` near a screen edge so the tooltip doesn't overflow. Ignored for `left`/`right`.
   align?: TooltipAlign;
   className?: string;
   contentClassName?: string;
+  // When true, the tooltip is never shown.
+  disabled?: boolean;
 };
 
 const SIDE_CLASSES: Record<TooltipSide, string> = {
   top: 'bottom-full mb-1.5',
   bottom: 'top-full mt-1.5',
+  left: 'right-full mr-1.5 top-1/2 -translate-y-1/2',
+  right: 'left-full ml-1.5 top-1/2 -translate-y-1/2',
 };
 
 const ALIGN_CLASSES: Record<TooltipAlign, string> = {
@@ -34,8 +38,13 @@ export function Tooltip({
   align = 'center',
   className,
   contentClassName,
+  disabled = false,
 }: TooltipProps) {
   const id = useId();
+
+  if (disabled) {
+    return <span className={cn('relative inline-flex', className)}>{children}</span>;
+  }
 
   return (
     <span className={cn('group relative inline-flex', className)} aria-describedby={id}>
@@ -49,7 +58,7 @@ export function Tooltip({
           'group-hover:visible group-hover:opacity-100 group-hover:delay-200',
           'group-focus-within:visible group-focus-within:opacity-100',
           SIDE_CLASSES[side],
-          ALIGN_CLASSES[align],
+          (side === 'top' || side === 'bottom') && ALIGN_CLASSES[align],
           contentClassName,
         )}
       >
