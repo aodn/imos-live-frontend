@@ -18,7 +18,16 @@ const meta = {
   argTypes: {
     variant: {
       control: { type: 'select' },
-      options: ['default', 'destructive', 'outline', 'secondary', 'ghost', 'link', 'floating'],
+      options: [
+        'default',
+        'destructive',
+        'outline',
+        'secondary',
+        'ghost',
+        'link',
+        'floating',
+        'glass',
+      ],
       description: 'The visual style variant of the button',
     },
     size: {
@@ -104,6 +113,23 @@ export const Floating: Story = {
   },
 };
 
+// Frosted map button; needs a colourful backdrop to show the blur
+export const Glass: Story = {
+  args: {
+    variant: 'glass',
+    size: 'icon',
+    className: 'p-2',
+    children: <Plus />,
+  },
+  decorators: [
+    Story => (
+      <div className="bg-linear-to-br from-sky-500 to-emerald-400 p-8">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 const VARIANTS = [
   'default',
   'destructive',
@@ -112,6 +138,7 @@ const VARIANTS = [
   'ghost',
   'link',
   'floating',
+  'glass',
 ] as const;
 
 // Every variant at rest and with isActive, for reviewing the theme

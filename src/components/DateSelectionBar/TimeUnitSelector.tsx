@@ -57,6 +57,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
           onMouseEnter={open}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
+          data-testid="time-unit-trigger"
           // Fixed size: Dropdown wraps the trigger in a shrink-to-fit span, so w-full would collapse
           className="h-11 w-24 gap-2 rounded-xl bg-white/60 hover:bg-white/90 text-sm font-semibold text-ink capitalize select-none"
         >
