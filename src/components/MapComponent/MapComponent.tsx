@@ -1,7 +1,6 @@
 import {
   useDistanceMeasurementLayers,
   useDistanceMeasurementLayersEventHandler,
-  useMapCoordinateScale,
   useMapInitialization,
   useMapImages,
   useMapResize,
@@ -32,7 +31,7 @@ import { lazy, memo, Suspense, useEffect } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { DistanceMeasurement } from '../DistanceMeasurement';
 import { MapControlPanel } from '../MapControlPanel';
-import { MapCoordinateScale } from '../MapCoordinateScale';
+import { MapCoordinateScaleOverlay } from '../MapCoordinateScale';
 import {
   PRODUCT,
   UNCLUSTERED_ESTUARINE_MOORING_LAYER_ID,
@@ -231,9 +230,6 @@ export const MapComponent = memo(function MapComponent() {
   //5. enable map resize when its parent div size udpate.
   useMapResize(map, mapContainer);
 
-  //6. cursor coordinates and scale bar.
-  const coordinateScale = useMapCoordinateScale(map);
-
   return (
     <>
       <div ref={mapContainer} className={cn('w-full h-full')} />
@@ -246,8 +242,8 @@ export const MapComponent = memo(function MapComponent() {
       )}
 
       <MapControlPanel ref={map} className="absolute top-2 left-2 z-10 hidden md:flex" />
-      <MapCoordinateScale
-        {...coordinateScale}
+      <MapCoordinateScaleOverlay
+        mapRef={map}
         className="absolute bottom-20 right-2 hidden md:block"
       />
     </>

@@ -23,7 +23,16 @@ export function useMapCoordinateScale(
 
   if (mapRef.current !== map) setMap(mapRef.current);
 
-  const updateCursor = useCallback((lat: number, lng: number) => setCursor({ lat, lng }), []);
+  // Skip updates when the displayed (2 dp) value is unchanged, to avoid needless renders.
+  const updateCursor = useCallback(
+    (lat: number, lng: number) =>
+      setCursor(prev =>
+        prev && prev.lat.toFixed(2) === lat.toFixed(2) && prev.lng.toFixed(2) === lng.toFixed(2)
+          ? prev
+          : { lat, lng },
+      ),
+    [],
+  );
   const scheduleCursor = useRAFDFn(updateCursor);
 
   useEffect(() => {
@@ -35,7 +44,11 @@ export function useMapCoordinateScale(
         (EARTH_CIRCUMFERENCE_M * Math.cos((lat * Math.PI) / 180)) /
         (TILE_SIZE * Math.pow(2, map.getZoom()));
       const { label, widthPx } = getScaleBar(metersPerPixel, MAX_BAR_WIDTH_PX);
-      setScale({ scaleLabel: label, barWidthPx: widthPx });
+      setScale(prev =>
+        prev.scaleLabel === label && prev.barWidthPx === widthPx
+          ? prev
+          : { scaleLabel: label, barWidthPx: widthPx },
+      );
     };
     const onMouseMove = (e: mapboxgl.MapMouseEvent) => scheduleCursor(e.lngLat.lat, e.lngLat.lng);
 
