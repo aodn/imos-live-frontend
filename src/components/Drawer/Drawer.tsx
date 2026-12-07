@@ -392,7 +392,7 @@ export function Drawer({
             onClick={handleClose}
             aria-label="close drawer"
           >
-            <CloseIcon onClick={handleClose} />
+            <CloseIcon onClick={handleClose} className="text-current" />
           </Button>
         )}
 

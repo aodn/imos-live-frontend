@@ -12,7 +12,7 @@ createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <ReactQueryDevtools initialIsOpen={false} buttonPosition="top-left" />
+        <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
         <BrowserRouter>
           <App />
         </BrowserRouter>

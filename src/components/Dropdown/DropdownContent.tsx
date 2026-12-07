@@ -47,7 +47,7 @@ export function OptionItem({
         {
           'opacity-50 cursor-not-allowed': option.disabled,
           'hover:bg-surface-muted': !option.disabled,
-          'bg-primary/10 text-primary-dark': isSelected,
+          'bg-primary/10 text-primary': isSelected,
           'text-ink': !isSelected,
         },
         className,

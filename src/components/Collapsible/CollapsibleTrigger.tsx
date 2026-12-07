@@ -33,19 +33,17 @@ export function CollapsibleTrigger({
         <Button
           variant="ghost"
           size="icon"
-          className="hover:bg-transparent hidden md:block"
+          className="hidden md:block"
           onClick={toggle}
           aria-label="toggle collapsible"
         >
           {FirstIcon ? (
             <FirstIcon
-              color="ink-muted"
-              className={cn('transition-transform duration-300', open && 'rotate-180')}
+              className={cn('text-current transition-transform duration-300', open && 'rotate-180')}
             />
           ) : (
             <ArrowIcon
-              color="ink-muted"
-              className={cn('transition-transform duration-300', open && 'rotate-180')}
+              className={cn('text-current transition-transform duration-300', open && 'rotate-180')}
             />
           )}
         </Button>

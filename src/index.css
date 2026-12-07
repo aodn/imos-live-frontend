@@ -2,16 +2,12 @@
 @import 'tw-animate-css';
 
 /* Tailwind v4 native theme configuration.
-   Single source of truth for UI colors. JS consumers (Mapbox, Highcharts, SVG)
-   read the mirrored values in src/constants/theme.ts — keep both in sync. */
+   Source of truth for UI colors. JS consumers (Mapbox, Highcharts, SVG) read the
+   mirrored THEME_COLORS in src/constants/theme.ts. JS-only colors live there too. */
 @theme {
   /* Brand */
   --color-primary: #3b6e8f;
-  --color-primary-dark: #2f566f;
   --color-primary-soft: #c5d8e7;
-  --color-accent-mint: #a7f3d8;
-  --color-accent-aqua: #a7e9f3;
-  --color-accent-sky: #7fb6d1;
 
   /* Text */
   --color-ink: #1a2a3a;
@@ -26,16 +22,9 @@
 
   /* Status */
   --color-danger: #d32f2f;
-  --color-danger-dark: #b71c1c;
   --color-warning: #f59e0b;
   --color-warning-dark: #8a5a00;
   --color-success: #2e7d32;
-
-  /* Map data (sites) */
-  --color-data-wave-buoy: #11b4da;
-  --color-data-mooring: #f97316;
-  --color-data-estuarine-mooring: #8b5cf6;
-  --color-data-site-no-data: #aaaaaa;
 }
 
 html,
@@ -126,16 +115,6 @@ body {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(40px);
     z-index: -1;
-    border-radius: inherit;
-  }
-
-  /* For `.frosted` segments joined into one bar: drops the outer drop shadow (it
-     bleeds onto neighbouring segments) and makes the halo follow the element's corners. */
-  .frosted-flat {
-    box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.25);
-  }
-
-  .frosted-flat::before {
     border-radius: inherit;
   }
 

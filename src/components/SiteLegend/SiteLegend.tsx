@@ -1,12 +1,11 @@
 import { SITE_GROUP, SITE_LEGEND_ITEMS, type SiteMarkerShape } from '@/constants';
-import { THEME_COLORS } from '@/constants/theme';
+import { DATA_COLORS } from '@/constants/theme';
 import { useMapUIStore } from '@/store';
 import { cn } from '@/utils';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../Button';
 import { TriangleIcon } from '../Icons';
-import { Tooltip } from '../Tooltip';
 
 type SiteLegendProps = {
   className?: string;
@@ -28,9 +27,9 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   return (
     <div
       className={cn(
-        'flex items-center gap-4 w-fit pl-4 pr-1.5 rounded-xl',
+        'flex items-center gap-4 w-fit pl-4 rounded-lg',
         className,
-        collapsed ? 'top-0 items-start pointer-events-none' : 'py-1.5 bg-white shadow-md',
+        collapsed ? 'top-0 items-start pointer-events-none' : 'py-1 bg-white shadow-md',
       )}
       aria-label="Site legends"
     >
@@ -45,36 +44,26 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
             </li>
           );
         })}
-        <li className="pl-4 border-l border-line">
-          <Tooltip
-            content="No recent data for the selected date"
-            align="end"
-            className="items-center gap-1.5 whitespace-nowrap"
-          >
-            {noDataShapes.map(shape => (
-              <LegendMarker key={shape} shape={shape} color={THEME_COLORS.dataSiteNoData} />
-            ))}
-            No recent data
-          </Tooltip>
+        <li className="flex items-center gap-1.5 whitespace-nowrap pl-4 border-l border-line">
+          {noDataShapes.map(shape => (
+            <LegendMarker key={shape} shape={shape} color={DATA_COLORS.siteNoData} />
+          ))}
+          No recent data
         </li>
       </ul>
 
       <Button
-        variant="ghost"
+        variant={collapsed ? 'floating' : 'ghost'}
         size="icon"
         onClick={() => setCollapsed(prev => !prev)}
         aria-label={collapsed ? 'Expand legends' : 'Shrink legends'}
         aria-expanded={!collapsed}
         className={cn(
-          'w-8 h-6 pointer-events-auto rounded-full hover:bg-surface-muted',
-          collapsed && 'h-5 rounded-t-none rounded-b-lg bg-white shadow-md hover:bg-white',
+          'w-8 h-6 pointer-events-auto rounded-full',
+          collapsed && 'h-5 rounded-t-none rounded-b-lg',
         )}
       >
-        {collapsed ? (
-          <ChevronDown className="size-4 text-ink" />
-        ) : (
-          <ChevronUp className="size-4 text-ink" />
-        )}
+        {collapsed ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
       </Button>
     </div>
   );

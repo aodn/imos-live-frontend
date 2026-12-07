@@ -56,15 +56,8 @@ export function Tooltip({
         id={id}
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute z-20 w-max max-w-60 rounded-md bg-ink px-2 py-1 text-xs text-white shadow-md',
-          'transition-[opacity,visibility] duration-150',
-          open
-            ? 'visible opacity-100'
-            : [
-                'invisible opacity-0',
-                'group-hover:visible group-hover:opacity-100 group-hover:delay-200',
-                'group-focus-within:visible group-focus-within:opacity-100',
-              ],
+          'pointer-events-none absolute z-20 w-max max-w-60 rounded-md bg-white px-2 py-1 text-sm text-ink shadow-md ring-1 ring-primary-soft',
+          open ? 'visible' : 'invisible group-hover:visible group-has-focus-visible:visible',
           SIDE_CLASSES[side],
           (side === 'top' || side === 'bottom') && ALIGN_CLASSES[align],
           contentClassName,

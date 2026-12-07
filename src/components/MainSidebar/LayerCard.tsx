@@ -6,7 +6,7 @@ import {
   PRODUCTLEGENDS,
   TIMEZONE_LABELS,
 } from '@/constants';
-import { cn } from '@/utils';
+import { cn, naiveToDateOnly } from '@/utils';
 import type { ReactNode } from 'react';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
@@ -80,28 +80,28 @@ export function LayerCard({
           <div className="flex flex-col md:flex-row gap-2">
             <Button
               onClick={handleClick}
-              variant={(visible && 'default') || 'outline'}
+              variant="secondary"
+              isActive={visible}
               className={cn('text-btn-mobile md:text-btn', {
-                'text-ink-muted': !visible,
-                'text-white bg-primary': visible,
                 'relative z-10': isError && visible,
               })}
             >
               {visible ? 'Remove from map' : 'Add to map'}
-              {visible ? <MinusCircleIcon color="white" /> : <AddCircleIcon />}
+              {/* text-current keeps the icon legible on hover */}
+              {visible ? (
+                <MinusCircleIcon className="text-current" />
+              ) : (
+                <AddCircleIcon className="text-current" />
+              )}
             </Button>
 
             <LatestDateButton product={product} />
           </div>
 
-          <Button
-            variant="outline"
-            asChild
-            className="text-btn-mobile md:text-btn text-ink-muted relative z-10"
-          >
+          <Button variant="secondary" asChild className="text-btn-mobile md:text-btn relative z-10">
             <a href={portalLink} target="_blank" rel="noopener noreferrer">
               More details
-              <VectorIcon color="ink-muted" size="xs" />
+              <VectorIcon size="xs" className="text-current" />
             </a>
           </Button>
         </div>
@@ -143,18 +143,22 @@ function useLatestDate(product: ProductType) {
 
 function LatestDateButton({ product }: { product: ProductType }) {
   const { date, isLoading, jumpToLatest, timezone } = useLatestDate(product);
+  const selectedDate = useMapUIStore(s => s.date);
+  // The store keeps day granularity only
+  const isLatestSelected = !!date && naiveToDateOnly(date) === naiveToDateOnly(selectedDate);
   // date is already in the selected timezone
   const tooltip = date && `${dayjs(date).format('D MMM YYYY')} (${TIMEZONE_LABELS[timezone]})`;
   return (
     // side="top": the card's overflow-hidden would clip a tooltip below the last row
     <Tooltip content={tooltip} side="top" align="start" disabled={!date} className="relative z-10">
       <Button
-        variant="outline"
+        variant="secondary"
+        isActive={isLatestSelected}
         onClick={jumpToLatest}
         disabled={isLoading || !date}
-        className="text-btn-mobile md:text-btn text-ink-muted w-fit"
+        className="text-btn-mobile md:text-btn w-fit"
       >
-        Latest Date
+        Latest date
       </Button>
     </Tooltip>
   );
@@ -243,17 +247,14 @@ function CardTrigger({
         <Button
           variant="ghost"
           size="icon"
-          className={cn('hover:bg-transparent focus:ring-2 focus:ring-white/20', {
-            'relative z-10': isError,
-          })}
+          className={cn({ 'relative z-10': isError })}
           onClick={toggle}
           aria-expanded={open}
           aria-label={`${open ? 'Collapse' : 'Expand'} content`}
         >
           <ArrowIcon
-            color="ink-muted"
             className={cn(
-              'transition-transform duration-300 ease-in-out',
+              'text-current transition-transform duration-300 ease-in-out',
               shouldRotate && 'rotate-180',
             )}
           />

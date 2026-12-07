@@ -3,16 +3,27 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/utils';
 
 const buttonVariants = cva(
-  "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-btn transition-all disabled:pointer-events-none disabled:opacity-70 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:w-4 [&_svg:not([class*='size-'])]:h-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-primary focus-visible:ring-primary/50 focus-visible:ring-4 [&[aria-invalid='true']]:ring-red-500/20 [&[aria-invalid='true']]:border-red-500 hover:opacity-90",
+  "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-btn transition-none disabled:pointer-events-none disabled:opacity-70 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:w-4 [&_svg:not([class*='size-'])]:h-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-primary focus-visible:ring-primary/50 focus-visible:ring-4 [&[aria-invalid='true']]:ring-red-500/20 [&[aria-invalid='true']]:border-red-500",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-white shadow-sm',
-        destructive: 'bg-danger text-white shadow-sm focus-visible:ring-danger/20',
-        outline: 'border border-line bg-white shadow-sm ',
-        secondary: 'bg-surface-muted text-ink shadow-sm ',
-        ghost: '',
+        // Main call to action: solid primary
+        default:
+          'border border-primary bg-primary text-white shadow-sm hover:border-[color-mix(in_srgb,var(--color-primary),black_15%)] hover:bg-[color-mix(in_srgb,var(--color-primary),black_15%)]',
+        destructive:
+          'bg-danger text-white shadow-sm hover:bg-[color-mix(in_srgb,var(--color-danger),black_15%)] focus-visible:ring-danger/20',
+        // Neutral bordered button on a white surface
+        outline:
+          'border border-line bg-white text-ink-muted shadow-sm hover:bg-primary-soft hover:text-primary',
+        // White with primary text; primary on hover, keyboard focus or when selected.
+        // The ring is inset so overflow-hidden parents don't clip it.
+        secondary:
+          'bg-white text-primary shadow-sm inset-ring inset-ring-primary/30 hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white',
+        // No background of its own; takes the colour of the surface it sits on
+        ghost: 'text-ink-muted hover:bg-primary-soft hover:text-primary',
         link: 'text-primary underline-offset-4 hover:underline',
+        // White button with a shadow, placed directly on the map
+        floating: 'bg-white text-ink-muted shadow-md hover:bg-primary-soft hover:text-primary',
       },
       size: {
         default: 'h-9 px-3 py-[2px] [&:has(>svg)]:px-3',
@@ -28,13 +39,23 @@ const buttonVariants = cva(
   },
 );
 
-const activeBgByVariant: Record<string, string> = {
-  default: 'bg-primary-dark',
-  destructive: 'bg-danger-dark',
-  outline: 'bg-surface-muted',
-  secondary: 'bg-surface-sunken',
-  ghost: 'bg-surface-muted',
+type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
+
+// isActive = selected/toggled on; selected buttons darken on hover so hover stays visible
+const SELECTED =
+  'bg-primary text-white hover:bg-[color-mix(in_srgb,var(--color-primary),black_15%)] hover:text-white';
+const activeBgByVariant: Record<ButtonVariant, string> = {
+  // Already primary, so selected darkens it
+  default:
+    'border-[color-mix(in_srgb,var(--color-primary),black_15%)] bg-[color-mix(in_srgb,var(--color-primary),black_15%)] hover:bg-[color-mix(in_srgb,var(--color-primary),black_15%)]',
+  // Darken danger without a dedicated token
+  destructive:
+    'bg-[color-mix(in_srgb,var(--color-danger),black_15%)] hover:bg-[color-mix(in_srgb,var(--color-danger),black_30%)]',
+  outline: `border-primary ${SELECTED}`,
+  secondary: SELECTED,
+  ghost: SELECTED,
   link: '',
+  floating: SELECTED,
 };
 
 export function Button({

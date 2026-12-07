@@ -142,7 +142,7 @@ function Toast({ toast }: { toast: ToastData }) {
       case 'warning':
         return 'bg-warning/10 border-warning/30 text-warning-dark';
       case 'info':
-        return 'bg-primary/10 border-primary/30 text-primary-dark';
+        return 'bg-primary/10 border-primary/30 text-primary';
       default:
         return 'bg-surface-muted border-line text-ink';
     }
@@ -246,7 +246,7 @@ function Toast({ toast }: { toast: ToastData }) {
           }}
           className={clsx(
             'shrink-0 p-1 rounded-md transition-colors',
-            'hover:bg-ink/10 focus:outline-none focus:ring-2 focus:ring-offset-2',
+            'hover:bg-current/10 focus:outline-none focus:ring-2 focus:ring-offset-2',
             getIconColorClass(),
             toast.closeButtonClassName,
           )}

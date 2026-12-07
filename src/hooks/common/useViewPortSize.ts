@@ -1,15 +1,13 @@
-import { BREAKPOINT } from '@/constants';
+import { isSmallScreen as getIsSmallScreen, SMALL_SCREEN_QUERY } from '@/utils/isSmallScreen';
 import { useEffect, useState } from 'react';
 
 export function useViewportSize() {
   const [isSmallScreen, setIsSmallScreen] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia(`(max-width: ${BREAKPOINT}px)`).matches
-      : false,
+    typeof window !== 'undefined' ? getIsSmallScreen() : false,
   );
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia(`(max-width: ${BREAKPOINT}px)`);
+    const mediaQuery = window.matchMedia(SMALL_SCREEN_QUERY);
 
     const handler = (e: MediaQueryListEvent) => setIsSmallScreen(e.matches);
 

@@ -18,21 +18,14 @@ export function CollapseToggle({
 }: CollapseToggleProps) {
   return (
     <Button
-      variant="ghost"
+      variant="floating"
       size="icon"
       onClick={onToggle}
       aria-label={collapsed ? `Expand ${label}` : `Shrink ${label}`}
       aria-expanded={!collapsed}
-      className={cn(
-        'bg-white h-11 w-fit self-stretch rounded-xl shadow-md hover:bg-white/80 hover:opacity-100',
-        className,
-      )}
+      className={cn('h-11 w-fit self-stretch rounded-xl', className)}
     >
-      {collapsed ? (
-        <ChevronsRight className="size-5 text-ink" />
-      ) : (
-        <ChevronsLeft className="size-5 text-ink" />
-      )}
+      {collapsed ? <ChevronsRight className="size-5" /> : <ChevronsLeft className="size-5" />}
     </Button>
   );
 }

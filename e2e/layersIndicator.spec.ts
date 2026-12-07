@@ -1,4 +1,4 @@
-import { PRODUCT } from '@/constants';
+import { PRODUCT, PRODUCTS } from '@/constants';
 import { expect, test } from './fixtures';
 import { productEnabledURL } from './utils/constants';
 
@@ -14,7 +14,10 @@ test.describe('Layers indicator', () => {
     await page.getByRole('button', { name: `select${PRODUCT_ID}` }).click();
     const closeButton = page.getByRole('button', { name: `close${PRODUCT_ID}` });
     await expect(closeButton).toBeVisible();
-    await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveCount(1);
+    // Other tooltips (e.g. the slider date label) can be visible too, so match by product name.
+    await expect(
+      page.getByRole('tooltip').filter({ hasText: PRODUCTS[PRODUCT_ID].name }),
+    ).toBeVisible();
 
     await closeButton.click();
     await expect(page.getByRole('button', { name: new RegExp(`${PRODUCT_ID}$`) })).toHaveCount(0);
