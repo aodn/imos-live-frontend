@@ -11,11 +11,13 @@ import {
   type SliderExposedMethod,
 } from '../DateSlider';
 import { cn } from '@/utils';
+import { TIMEZONE_LABELS } from '@/constants';
+import { useMapUIStore } from '@/store';
 
 dayjs.extend(utc);
 
 /** Rendered width (px) of the selection panel. */
-export const SELECTION_PANEL_WIDTH = 172;
+export const SELECTION_PANEL_WIDTH = 192;
 
 const LABEL_FORMAT = 'D MMM YYYY';
 
@@ -50,6 +52,7 @@ export function DateSelectionPanel({
   const { pointDate } = useDateSliderState(store);
   const date = pointDate ?? fallbackDate;
   const dateLabel = useMemo(() => dayjs.utc(date).format(LABEL_FORMAT), [date]);
+  const timezone = useMapUIStore(s => s.timezone);
   // `max` is exclusive, so the last selectable day is one day before it.
   const isAtMin = !dayjs.utc(date).startOf('day').isAfter(dayjs.utc(min).startOf('day'));
   const isAtMax = !dayjs
@@ -84,7 +87,7 @@ export function DateSelectionPanel({
         onChange={picked => sliderRef.current?.setDateTime(picked)}
       />
       <span className="text-sm font-semibold text-ink flex-1 text-center whitespace-nowrap tabular-nums">
-        {dateLabel}
+        {dateLabel} <span className="text-xs text-ink-subtle">{TIMEZONE_LABELS[timezone]}</span>
       </span>
 
       <Button
