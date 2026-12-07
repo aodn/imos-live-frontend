@@ -43,7 +43,9 @@ export function useMapCoordinateScale(
       const metersPerPixel =
         (EARTH_CIRCUMFERENCE_M * Math.cos((lat * Math.PI) / 180)) /
         (TILE_SIZE * Math.pow(2, map.getZoom()));
-      const { label, widthPx } = getScaleBar(metersPerPixel, MAX_BAR_WIDTH_PX);
+      const { label, widthPx: rawWidthPx } = getScaleBar(metersPerPixel, MAX_BAR_WIDTH_PX);
+      // Whole pixels, so the equality check below skips sub-pixel changes.
+      const widthPx = Math.round(rawWidthPx);
       setScale(prev =>
         prev.scaleLabel === label && prev.barWidthPx === widthPx
           ? prev
