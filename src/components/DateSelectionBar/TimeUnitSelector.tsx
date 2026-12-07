@@ -58,7 +58,7 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           // Fixed size: Dropdown wraps the trigger in a shrink-to-fit span, so w-full would collapse
-          className="h-11 w-24 gap-2 rounded-xl text-sm font-semibold text-ink capitalize select-none"
+          className="h-11 w-24 gap-2 rounded-xl bg-white/60 hover:bg-white/90 text-sm font-semibold text-ink capitalize select-none"
         >
           {currentUnit}
           <ChevronDownIcon className="w-4 h-4 text-current" />

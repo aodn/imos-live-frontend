@@ -80,7 +80,13 @@ export const DateSelectionBar = memo(function DateSelectionBar({
   return (
     <div className={cn('relative w-fit', !collapsed && 'md:w-full')}>
       {/* Panel and toggle stay visible when collapsed; the slider stays mounted to keep its state */}
-      <div className={cn('flex gap-2 p-1 frosted rounded-2xl', className, collapsed && 'md:w-fit')}>
+      <div
+        className={cn(
+          'flex gap-2 p-1 frosted-panel shadow-md rounded-2xl',
+          className,
+          collapsed && 'md:w-fit',
+        )}
+      >
         <DateSelectionPanel
           store={sliderStore}
           sliderRef={imperativeHandlerRef}

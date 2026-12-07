@@ -59,7 +59,7 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
         aria-label={collapsed ? 'Expand legends' : 'Shrink legends'}
         aria-expanded={!collapsed}
         className={cn(
-          'w-8 h-6 pointer-events-auto rounded-full',
+          'w-8 h-6 pointer-events-auto rounded-full text-ink',
           collapsed && 'h-5 rounded-t-none rounded-b-lg border-t-0!',
         )}
       >

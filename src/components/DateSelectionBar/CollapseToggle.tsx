@@ -23,7 +23,7 @@ export function CollapseToggle({
       onClick={onToggle}
       aria-label={collapsed ? `Expand ${label}` : `Shrink ${label}`}
       aria-expanded={!collapsed}
-      className={cn('h-11 w-fit self-stretch rounded-xl', className)}
+      className={cn('h-11 w-fit self-stretch rounded-xl bg-white/60 hover:bg-white/90', className)}
     >
       {collapsed ? <ChevronsRight className="size-5" /> : <ChevronsLeft className="size-5" />}
     </Button>

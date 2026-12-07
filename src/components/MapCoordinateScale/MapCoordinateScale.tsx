@@ -20,7 +20,7 @@ export function MapCoordinateScale({
   return (
     <div
       className={cn(
-        'frosted-glass w-40 rounded-lg text-xs text-ink tabular-nums select-none',
+        'frosted-panel shadow-md w-40 rounded-lg text-xs text-ink tabular-nums select-none',
         className,
       )}
     >

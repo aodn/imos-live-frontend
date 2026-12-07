@@ -240,7 +240,9 @@ export function Dropdown({
               />
             )}
             <ArrowIcon
-              className={cn('text-ink-subtle transition-transform duration-200', {
+              className={cn('transition-transform duration-200', {
+                'text-ink-subtle': variant !== 'glass',
+                'text-ink-muted': variant === 'glass',
                 'rotate-180': isOpen,
               })}
             />

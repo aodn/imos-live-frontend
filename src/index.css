@@ -99,43 +99,9 @@ body {
     }
   }
 
-  /* Frosted-glass family (all share the same blur look):
-     .frosted        light glass, with halo (DateSelectionBar)
-     .frosted-glass  light glass, no positioning side effects (popovers)
-     .frosted-panel  denser glass for text-heavy panels, legends and map buttons */
-  .frosted {
-    position: relative;
-    background-color: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(20px);
-    box-shadow:
-      inset 0 0 15px rgba(255, 255, 255, 0.25),
-      0 4px 30px rgba(0, 0, 0, 0.15);
-  }
-
-  .frosted::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(40px);
-    z-index: -1;
-    border-radius: inherit;
-  }
-
-  /* Same frosted look as `.frosted`, but without `position: relative` and the
-     positioned `::before` halo — safe to drop onto elements that set their own
-     positioning (absolute/fixed popovers, dropdown menus, etc.). */
-  .frosted-glass {
-    background-color: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(20px);
-    box-shadow:
-      inset 0 0 15px rgba(255, 255, 255, 0.25),
-      0 4px 30px rgba(0, 0, 0, 0.15);
-  }
-
-  /* Dense enough that dark text stays readable over the busy map. */
+  /* Frosted glass for panels, legends and map buttons; dense enough to keep dark text readable. */
   .frosted-panel {
-    @apply border border-white/60 bg-white/70 backdrop-blur-xl backdrop-saturate-150;
+    @apply border border-white/80 bg-linear-to-br from-white/85 to-white/55 inset-shadow-xs inset-shadow-white backdrop-blur-xl backdrop-brightness-110 backdrop-saturate-200;
   }
 }
 
