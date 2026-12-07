@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Map } from 'mapbox-gl';
-import { LAYERS_ORDER, SITE_CLUSTER_LAYER_ID, UNCLUSTERED_WAVE_BUOYS_LAYER_ID } from '@/constants';
+import {
+  LAYERS_ORDER,
+  MEASURE_LINES_LAYER_ID,
+  MEASURE_POINTS_LAYER_ID,
+  SITE_CLUSTER_LAYER_ID,
+} from '@/constants';
 import { restackLayers } from './addLayerInOrder';
 
 type StyleLayer = { id: string; type: string };
@@ -24,30 +29,30 @@ describe('restackLayers', () => {
     expect(moveLayer).toHaveBeenCalledWith(SITE_CLUSTER_LAYER_ID);
   });
 
-  it('lifts basemap symbol layers below the first site layer, keeping style order', () => {
+  it('lifts basemap symbol layers below the first measure layer, keeping style order', () => {
     const { map, moveLayer } = createMap(
       [
         { id: 'country-label', type: 'symbol' },
         { id: 'settlement-major-label', type: 'symbol' },
       ],
-      [SITE_CLUSTER_LAYER_ID, UNCLUSTERED_WAVE_BUOYS_LAYER_ID],
+      [SITE_CLUSTER_LAYER_ID, MEASURE_LINES_LAYER_ID],
     );
     restackLayers(map);
-    expect(moveLayer).toHaveBeenCalledWith('country-label', SITE_CLUSTER_LAYER_ID);
-    expect(moveLayer).toHaveBeenCalledWith('settlement-major-label', SITE_CLUSTER_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('country-label', MEASURE_LINES_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('settlement-major-label', MEASURE_LINES_LAYER_ID);
     expect(moveLayer.mock.calls.map(c => c[0]).slice(-2)).toEqual([
       'country-label',
       'settlement-major-label',
     ]);
   });
 
-  it('anchors below the first existing site-or-later layer when the cluster layer is absent', () => {
+  it('anchors below the first existing measure layer when the lines layer is absent', () => {
     const { map, moveLayer } = createMap(
       [{ id: 'country-label', type: 'symbol' }],
-      [UNCLUSTERED_WAVE_BUOYS_LAYER_ID],
+      [MEASURE_POINTS_LAYER_ID],
     );
     restackLayers(map);
-    expect(moveLayer).toHaveBeenCalledWith('country-label', UNCLUSTERED_WAVE_BUOYS_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('country-label', MEASURE_POINTS_LAYER_ID);
   });
 
   it('moves labels to the top when no anchor layer exists', () => {
@@ -66,14 +71,14 @@ describe('restackLayers', () => {
         { id: 'water-line-label', type: 'symbol' },
         { id: 'country-label', type: 'symbol' },
       ],
-      [SITE_CLUSTER_LAYER_ID],
+      [MEASURE_LINES_LAYER_ID],
     );
     restackLayers(map);
     const moved = moveLayer.mock.calls.map(c => c[0]);
     expect(moved).not.toContain('water');
-    expect(moveLayer).toHaveBeenCalledWith('water-point-label', SITE_CLUSTER_LAYER_ID);
-    expect(moveLayer).toHaveBeenCalledWith('water-line-label', SITE_CLUSTER_LAYER_ID);
-    expect(moveLayer).toHaveBeenCalledWith('country-label', SITE_CLUSTER_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('water-point-label', MEASURE_LINES_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('water-line-label', MEASURE_LINES_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('country-label', MEASURE_LINES_LAYER_ID);
     expect(moveLayer).not.toHaveBeenCalledWith(appLabel, expect.anything());
   });
 });
