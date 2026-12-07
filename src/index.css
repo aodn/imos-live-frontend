@@ -127,6 +127,10 @@ body {
   @apply border-t-white;
 }
 
+.custom-popup-glass .mapboxgl-popup-tip {
+  display: none;
+}
+
 /* Highcharts navigator cursor override */
 .highcharts-navigator-mask-inside {
   cursor: grab !important;

@@ -11,7 +11,7 @@ export type SiteHoverPopupContentProps = {
 export function SiteHoverPopupContent({ site, date, label = 'Buoy' }: SiteHoverPopupContentProps) {
   return (
     <div
-      className="w-40 min-h-10 relative bg-white rounded-lg shadow-lg overflow-hidden p-2"
+      className="w-40 min-h-10 relative frosted-panel text-ink rounded-lg shadow-lg overflow-hidden p-2"
       aria-label={`Current ${label.toLowerCase()} information`}
     >
       {/* {onClose && (

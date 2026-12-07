@@ -127,10 +127,10 @@ export function ClickedMapPopupContent({ onClose, lngLat }: ClickedMapPopupConte
 
   return (
     <div
-      className="w-50 md:w-90 min-h-25 flex flex-col bg-white rounded-lg shadow-lg overflow-hidden"
+      className="w-50 md:w-90 min-h-25 flex flex-col frosted-panel rounded-lg shadow-lg overflow-hidden"
       aria-label="Current value from coordinates"
     >
-      <div className="relative bg-primary-soft text-ink p-2 flex justify-between items-center">
+      <div className="relative bg-primary-soft/60 border-b border-white/60 text-ink p-2 flex justify-between items-center">
         <h4 className="text-base text-center w-full">
           ({lat}, {lng})
         </h4>

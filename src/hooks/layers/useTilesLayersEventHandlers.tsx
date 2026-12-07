@@ -57,6 +57,7 @@ export function useTilesLayersEventHandlers({
       showPopup({
         map,
         lngLat,
+        glass: true,
         PopupContent: (closeFn: ClosePopupFn) => (
           // Normalise lng to [-180, 180] for the point query.
           <ClickedMapPopupContent lngLat={lngLat.wrap()} onClose={closeFn} />
