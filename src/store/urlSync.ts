@@ -5,6 +5,7 @@ import {
   INITIAL_STYLE,
   INITIAL_WORLD_BOUNDARIES_ENABLED,
   INITIAL_ISOBATHS_ENABLED,
+  INITIAL_TIMEZONE,
 } from '@/constants';
 import type { StateStorage } from 'zustand/middleware';
 import { createJSONStorage } from 'zustand/middleware';
@@ -19,6 +20,7 @@ export const URL_SYNCED_KEYS = [
   'worldBoundariesEnabled',
   'isobathsEnabled',
   'date',
+  'timezone',
   'productEnabled',
 ] as const satisfies readonly (keyof MapUIState)[];
 
@@ -32,6 +34,7 @@ const INITIAL_URL_STATE = {
   worldBoundariesEnabled: INITIAL_WORLD_BOUNDARIES_ENABLED,
   isobathsEnabled: INITIAL_ISOBATHS_ENABLED,
   date: INITIAL_DATE,
+  timezone: INITIAL_TIMEZONE,
   productEnabled: INITIAL_PRODUCT_ENABLED,
 } satisfies Record<(typeof URL_SYNCED_KEYS)[number], unknown>;
 
