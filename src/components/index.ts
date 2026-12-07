@@ -25,3 +25,4 @@ export * from './MapScaleBar';
 export * from './MapCoordinateScale';
 export * from './ExportPanel';
 export * from './Tooltip';
+export * from './Skeleton';

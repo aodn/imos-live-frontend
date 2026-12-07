@@ -17,8 +17,8 @@ import {
   WaterSurfaceIcon,
   WaveBuoyIcon,
   WaveIcon,
+  Skeleton,
 } from '@/components';
-import { Skeleton } from '@/components/Skeleton';
 import { PRODUCT } from '@/constants';
 import { useViewportSize } from '@/hooks';
 import { useDrawerStore, closeLeftDrawer, openLeftDrawer } from '@/store';

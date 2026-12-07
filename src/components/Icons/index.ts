@@ -31,7 +31,6 @@ import {
   Maximize2,
   RulerDimensionLine,
   Ruler,
-  Sparkles,
   Thermometer,
   Waves,
 } from 'lucide-react';
@@ -47,6 +46,7 @@ import Download from './download.svg?react';
 import Calendar from './calender.svg?react';
 import GlobeFilled from './globe_filled.svg?react';
 import Options from './options.svg?react';
+import Particles from './particles.svg?react';
 
 export const VectorIcon = withIcon(Vector);
 export const DownloadIcon = withIcon(Download);
@@ -81,7 +81,7 @@ export const RulerIcon = withIcon(RulerDimensionLine);
 export const ClockIcon = withIcon(ClockFading);
 export const OptionsIcon = withIcon(Options);
 export const GlobeFilledIcon = withIcon(GlobeFilled);
-export const ParticlesIcon = withIcon(Sparkles);
+export const ParticlesIcon = withIcon(Particles);
 export const SizeIcon = withIcon(Maximize2);
 export const LengthIcon = withIcon(Ruler);
 export const SpeedIcon = withIcon(Gauge);
