@@ -29,7 +29,6 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { lazy, memo, Suspense, useEffect } from 'react';
 import { useShallow } from 'zustand/shallow';
-import { DistanceMeasurement } from '../DistanceMeasurement';
 import { MapControlPanel } from '../MapControlPanel';
 import { MapCoordinateScaleOverlay } from '../MapCoordinateScale';
 import {
@@ -89,7 +88,7 @@ export const MapComponent = memo(function MapComponent() {
   useMapImages(map);
 
   //2. create layer, set data to layer and add layer to map.
-  const { measurePointsGeojson, setMeasurePointsGeojson } = useDistanceMeasurementLayers(map);
+  const { measurePointsGeojson } = useDistanceMeasurementLayers(map);
   useWorldLandLayer(map);
   useIsobathLayer(map);
   useParticleAtlasLayer({
@@ -176,12 +175,7 @@ export const MapComponent = memo(function MapComponent() {
     distanceMeasurementEnabled,
   });
 
-  const { distance, setDistance } = useDistanceMeasurementLayersEventHandler(
-    map,
-    distanceMeasurementEnabled,
-    measurePointsGeojson,
-    setMeasurePointsGeojson,
-  );
+  useDistanceMeasurementLayersEventHandler(map, distanceMeasurementEnabled, measurePointsGeojson);
 
   useEffect(() => {
     if (waveBuoysClickedPointData) {
@@ -233,13 +227,6 @@ export const MapComponent = memo(function MapComponent() {
   return (
     <>
       <div ref={mapContainer} className={cn('w-full h-full')} />
-      {distanceMeasurementEnabled && (
-        <DistanceMeasurement
-          distance={distance}
-          setDistance={setDistance}
-          setMeasurePointsGeojson={setMeasurePointsGeojson}
-        />
-      )}
 
       <MapControlPanel ref={map} className="absolute top-2 left-2 z-10 hidden md:flex" />
       <MapCoordinateScaleOverlay

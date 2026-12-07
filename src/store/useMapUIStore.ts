@@ -16,6 +16,7 @@ import type { LegendArgs, ProductType, TilesProduct } from '@/constants';
 import type { StyleTitle } from '@/styles';
 import { isNaiveDateString } from '@/utils';
 import { type LngLat } from 'mapbox-gl';
+import type { FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { storageOptions } from './urlSync';
@@ -34,6 +35,11 @@ export type JumpToDate = {
 
 export type TIMEZONE = 'UTC' | 'LOCAL';
 
+const EMPTY_MEASURE_GEOJSON: FeatureCollection<Geometry, GeoJsonProperties> = {
+  type: 'FeatureCollection',
+  features: [],
+};
+
 export type MapUIState = {
   timezone: TIMEZONE;
   // null = default view (fitted to Australia), not stored in the URL
@@ -42,6 +48,8 @@ export type MapUIState = {
   style: StyleTitle;
   particleConfig: ParticleConfig;
   distanceMeasurementEnabled: boolean;
+  measurePointsGeojson: FeatureCollection<Geometry, GeoJsonProperties>;
+  measureDistance: string;
   worldBoundariesEnabled: boolean;
   isobathsEnabled: boolean;
   date: string;
@@ -56,6 +64,9 @@ export type MapUIState = {
   setStyle: (style: StyleTitle) => void;
   setParticleConfig: (config: Partial<ParticleConfig>) => void;
   setDistanceMeasurementEnabled: (v: boolean) => void;
+  setMeasurePointsGeojson: (v: FeatureCollection<Geometry, GeoJsonProperties>) => void;
+  setMeasureDistance: (v: string) => void;
+  clearMeasurements: () => void;
   setWorldBoundariesEnabled: (v: boolean) => void;
   setIsobathsEnabled: (v: boolean) => void;
   setDate: (d: string) => void;
@@ -76,6 +87,8 @@ export const useMapUIStore = create(
       style: INITIAL_STYLE,
       particleConfig: INITIAL_PARTICLE_CONFIG,
       distanceMeasurementEnabled: INITIAL_DISTANCE_MEASUREMENT_ENABLED,
+      measurePointsGeojson: EMPTY_MEASURE_GEOJSON,
+      measureDistance: '',
       worldBoundariesEnabled: INITIAL_WORLD_BOUNDARIES_ENABLED,
       isobathsEnabled: INITIAL_ISOBATHS_ENABLED,
       date: INITIAL_DATE,
@@ -96,6 +109,10 @@ export const useMapUIStore = create(
         })),
       setDistanceMeasurementEnabled: distanceMeasurementEnabled =>
         set({ distanceMeasurementEnabled }),
+      setMeasurePointsGeojson: measurePointsGeojson => set({ measurePointsGeojson }),
+      setMeasureDistance: measureDistance => set({ measureDistance }),
+      clearMeasurements: () =>
+        set({ measurePointsGeojson: EMPTY_MEASURE_GEOJSON, measureDistance: '' }),
       setWorldBoundariesEnabled: worldBoundariesEnabled => set({ worldBoundariesEnabled }),
       setIsobathsEnabled: isobathsEnabled => set({ isobathsEnabled }),
       setDate: date => {
@@ -152,6 +169,9 @@ export const {
   setCenter,
   setDate,
   setDistanceMeasurementEnabled,
+  setMeasurePointsGeojson,
+  setMeasureDistance,
+  clearMeasurements,
   setParticleConfig,
   setStyle,
   setWorldBoundariesEnabled,
