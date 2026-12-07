@@ -26,7 +26,7 @@ export function RadioOptions<T extends string>({
         <label
           key={option.value}
           className={cn(
-            'flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-surface-muted',
+            'flex items-center gap-3 px-4 py-2 cursor-pointer transition-colors hover:bg-white/50 has-[:checked]:bg-primary/10',
             ITEM_LABEL_CLASS,
           )}
         >
@@ -36,7 +36,11 @@ export function RadioOptions<T extends string>({
             value={option.value}
             checked={value === option.value}
             onChange={() => onChange(option.value)}
-            className="size-5 accent-primary cursor-pointer"
+            className={cn(
+              'size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-line-strong bg-white/70 transition-colors',
+              'hover:border-primary checked:border-primary checked:bg-primary checked:shadow-[inset_0_0_0_3px_white]',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
+            )}
           />
           {option.label}
         </label>

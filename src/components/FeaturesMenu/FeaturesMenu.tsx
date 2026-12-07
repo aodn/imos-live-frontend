@@ -82,7 +82,7 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
           role="dialog"
           aria-labelledby={PANEL_TITLE_ID}
           style={{ top: panelTop }}
-          className="absolute right-full mr-2 w-72 md:w-80 bg-white rounded-xl shadow-lg overflow-hidden"
+          className="absolute right-full mr-2 w-72 md:w-80 frosted-panel rounded-xl shadow-lg overflow-hidden"
         >
           <header className="flex items-center gap-2 h-11 pl-4 pr-2 border-b border-line">
             {PanelIcon && (
@@ -108,7 +108,7 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
       )}
 
       <ul
-        className="flex flex-col gap-1 py-1 px-0.5 bg-white rounded-lg shadow-lg outline-none"
+        className="flex flex-col gap-1 py-1 px-0.5 frosted-panel rounded-lg shadow-lg outline-none"
         role="menu"
         aria-orientation="vertical"
         tabIndex={0}

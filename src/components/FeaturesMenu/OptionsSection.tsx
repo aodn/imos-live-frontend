@@ -83,6 +83,7 @@ export function OptionsSection() {
           <Dropdown
             className="w-28"
             size="sm"
+            variant="glass"
             onChange={handleParticleConfigChange('nParticles')}
             options={NUM_PARTICLES_OPTIONS}
             initialValue={particleConfig.nParticles}

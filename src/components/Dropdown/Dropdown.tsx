@@ -19,6 +19,9 @@ const VARIANT_CLASSES = {
     'bg-white border border-line hover:border-line-strong focus:border-primary focus:ring-2 focus:ring-primary/20',
   outline:
     'bg-transparent border-2 border-line hover:border-line-strong focus:border-primary focus:ring-2 focus:ring-primary/20',
+  // Translucent trigger for frosted-glass panels
+  glass:
+    'bg-white/60 border border-white/70 shadow-sm hover:bg-white/85 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/20',
   ghost:
     'bg-transparent border border-transparent hover:bg-surface-muted focus:bg-white focus:border-line focus:ring-2 focus:ring-primary/20',
 } as const;

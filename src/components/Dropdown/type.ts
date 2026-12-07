@@ -44,7 +44,7 @@ export type DropdownProps = {
   loading?: boolean;
   error?: string;
   size?: 'sm' | 'md' | 'lg';
-  variant?: 'default' | 'outline' | 'ghost';
+  variant?: 'default' | 'outline' | 'ghost' | 'glass';
   position?: 'bottom' | 'top' | 'auto';
   maxHeight?: string;
   className?: string;

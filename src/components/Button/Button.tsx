@@ -24,6 +24,8 @@ const buttonVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
         // White button with a shadow, placed directly on the map
         floating: 'bg-white text-ink-muted shadow-md hover:bg-primary-soft hover:text-primary',
+        // Frosted-glass version of `floating`, for buttons over the map
+        glass: 'frosted-panel text-ink-muted shadow-md hover:bg-white/90 hover:text-primary',
       },
       size: {
         default: 'h-9 px-3 py-[2px] [&:has(>svg)]:px-3',
@@ -56,6 +58,7 @@ const activeBgByVariant: Record<ButtonVariant, string> = {
   ghost: SELECTED,
   link: '',
   floating: SELECTED,
+  glass: SELECTED,
 };
 
 export function Button({

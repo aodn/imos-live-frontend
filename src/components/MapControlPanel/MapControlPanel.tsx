@@ -93,7 +93,7 @@ export function MapControlPanel({
   return (
     <div className={cn('flex flex-col gap-y-2 items-center', className)}>
       <Button
-        variant="floating"
+        variant="glass"
         size="icon"
         aria-label={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
         onClick={isSidebarOpen ? handleCloseFullScreen : handleOpenFullScreen}
@@ -107,7 +107,7 @@ export function MapControlPanel({
         )}
       </Button>
       <Button
-        variant="floating"
+        variant="glass"
         size="icon"
         aria-label="Zoom in"
         onClick={handleZoomIn}
@@ -117,7 +117,7 @@ export function MapControlPanel({
         <PlusIcon className="text-current" size="lg" />
       </Button>
       <Button
-        variant="floating"
+        variant="glass"
         size="icon"
         aria-label="Zoom out"
         onClick={handleZoomOut}
@@ -127,7 +127,7 @@ export function MapControlPanel({
         <MinusIcon className="text-current" size="lg" />
       </Button>
       <Button
-        variant="floating"
+        variant="glass"
         size="icon"
         aria-label="Zoom reset"
         onClick={handleResetZoom}
@@ -137,7 +137,7 @@ export function MapControlPanel({
         <RenewIcon className="text-current" size="lg" />
       </Button>
       <Button
-        variant="floating"
+        variant="glass"
         size="icon"
         aria-label="download map"
         onClick={downloadMapImage}
