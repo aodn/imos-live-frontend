@@ -64,6 +64,8 @@ export type DropdownProps = {
   emptyMessage?: string;
   label?: string;
   labelClassName?: string;
+  /** Id of an external element that names the trigger (use when `label` isn't rendered) */
+  ariaLabelledBy?: string;
   required?: boolean;
   usePortal?: boolean;
 };

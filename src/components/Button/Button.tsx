@@ -58,7 +58,8 @@ const activeBgByVariant: Record<ButtonVariant, string> = {
   ghost: SELECTED,
   link: '',
   floating: SELECTED,
-  glass: SELECTED,
+  // bg-none drops the .frosted-panel gradient, which would paint over the background color
+  glass: `bg-none ${SELECTED}`,
 };
 
 export function Button({

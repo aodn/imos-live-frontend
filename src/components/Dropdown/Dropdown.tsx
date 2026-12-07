@@ -58,6 +58,7 @@ export function Dropdown({
   emptyMessage = 'No options found',
   label,
   labelClassName,
+  ariaLabelledBy,
   required = false,
   usePortal = false,
 }: DropdownProps) {
@@ -208,6 +209,9 @@ export function Dropdown({
           onFocus={onFocus}
           onBlur={onBlur}
           disabled={disabled}
+          aria-labelledby={ariaLabelledBy}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
           className={cn(
             'w-full flex items-center justify-between rounded-md transition-colors duration-200',
             SIZE_CLASSES[size],

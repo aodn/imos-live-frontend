@@ -15,6 +15,7 @@ import {
   setIsobathsEnabled,
   setParticleConfig,
 } from '@/store';
+import { useId } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { cn } from '@/utils';
 import { ROW_ICON_CLASS, SECTION_TITLE_CLASS, ROW_LABEL_CLASS, ROW_HINT_CLASS } from './styles';
@@ -48,9 +49,17 @@ function formatTrailLength(value: number) {
   return `${Math.round(((value - min) / (max - min)) * 100)}%`;
 }
 
-function RowLabel({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+function RowLabel({
+  id,
+  icon,
+  children,
+}: {
+  id?: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <span className={cn(ROW_LABEL_CLASS, 'flex items-center gap-2')}>
+    <span id={id} className={cn(ROW_LABEL_CLASS, 'flex items-center gap-2')}>
       {icon}
       {children}
     </span>
@@ -58,6 +67,7 @@ function RowLabel({ icon, children }: { icon: React.ReactNode; children: React.R
 }
 
 export function OptionsSection() {
+  const particleCountLabelId = useId();
   const { worldBoundariesEnabled, isobathsEnabled, particleConfig } = useMapUIStore(
     useShallow(s => ({
       worldBoundariesEnabled: s.worldBoundariesEnabled,
@@ -77,13 +87,17 @@ export function OptionsSection() {
         <h3 className={SECTION_TITLE_CLASS}>Particles</h3>
 
         <div className="flex items-center justify-between gap-3">
-          <RowLabel icon={<ParticlesIcon size="base" className={ROW_ICON_CLASS} aria-hidden />}>
+          <RowLabel
+            id={particleCountLabelId}
+            icon={<ParticlesIcon size="base" className={ROW_ICON_CLASS} aria-hidden />}
+          >
             Number
           </RowLabel>
           <Dropdown
             className="w-28"
             size="sm"
             variant="glass"
+            ariaLabelledBy={particleCountLabelId}
             onChange={handleParticleConfigChange('nParticles')}
             options={NUM_PARTICLES_OPTIONS}
             initialValue={particleConfig.nParticles}
