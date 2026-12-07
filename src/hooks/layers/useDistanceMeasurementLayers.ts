@@ -8,26 +8,19 @@ import {
 import { addLayerInOrder, addOrUpdateGeoJsonSource } from '@/helpers';
 import { circleLayer, lineLayer } from '@/layers';
 import { useMapUIStore } from '@/store';
-import type { FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { useMapboxLayerSetup } from './useMapboxLayerSetup';
 import { useMapboxLayerVisibility } from './useMapboxLayerVisibility';
 import { useDidMountEffect } from '../common';
 
 export function useDistanceMeasurementLayers(map: React.RefObject<mapboxgl.Map | null>) {
-  const { distanceMeasurementEnabled } = useMapUIStore(
+  const { distanceMeasurementEnabled, measurePointsGeojson } = useMapUIStore(
     useShallow(s => ({
       distanceMeasurementEnabled: s.distanceMeasurementEnabled,
+      measurePointsGeojson: s.measurePointsGeojson,
     })),
   );
-
-  const [measurePointsGeojson, setMeasurePointsGeojson] = useState<
-    FeatureCollection<Geometry, GeoJsonProperties>
-  >({
-    type: 'FeatureCollection',
-    features: [],
-  });
 
   const measurePointsLayer = useMemo(
     () =>
@@ -84,5 +77,5 @@ export function useDistanceMeasurementLayers(map: React.RefObject<mapboxgl.Map |
     });
   }, [loadComplete, measurePointsGeojson]);
 
-  return { measurePointsGeojson, setMeasurePointsGeojson };
+  return { measurePointsGeojson };
 }

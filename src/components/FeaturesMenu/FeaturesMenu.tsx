@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { IconProps } from '../Icons';
 import { CloseIcon } from '../Icons';
 import { Button } from '../Button';
@@ -8,14 +8,13 @@ import { setDistanceMeasurementEnabled, useMapUIStore } from '@/store';
 import { OptionsSection } from './OptionsSection';
 import { MapsSection } from './MapsSection';
 import { TimezoneSection } from './TimezoneSection';
+import { DistanceSection } from './DistanceSection';
 import { PANEL_TITLE_CLASS } from './styles';
 
 // Items that open a panel next to the toolbar.
-type PanelLabel = 'Options' | 'Maps' | 'Timezone';
-// Items that toggle a map tool directly.
-type ToggleLabel = 'Measure distance';
+type PanelLabel = 'Options' | 'Maps' | 'Timezone' | 'Measure distance';
 
-export type Label = PanelLabel | ToggleLabel;
+export type Label = PanelLabel;
 
 export type MenuItem = {
   icon: React.FC<IconProps>;
@@ -33,41 +32,47 @@ const PANELS: Record<PanelLabel, { title: string; Content: React.FC }> = {
   Options: { title: 'Map Options', Content: OptionsSection },
   Maps: { title: 'Map Base Layers', Content: MapsSection },
   Timezone: { title: 'Timezone', Content: TimezoneSection },
+  'Measure distance': { title: 'Measure distance', Content: DistanceSection },
 };
 
 const PANEL_ID = 'features-menu-panel';
 const PANEL_TITLE_ID = 'features-menu-panel-title';
 
-function isPanelLabel(label: Label): label is PanelLabel {
-  return label in PANELS;
-}
-
 export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesMenuProps) {
-  const [activePanel, setActivePanel] = useState<PanelLabel>();
+  const [selectedPanel, setSelectedPanel] = useState<PanelLabel>();
   const distanceMeasurementEnabled = useMapUIStore(s => s.distanceMeasurementEnabled);
 
-  const toggles: Record<ToggleLabel, { active: boolean; toggle: () => void }> = {
-    'Measure distance': {
-      active: distanceMeasurementEnabled,
-      toggle: () => setDistanceMeasurementEnabled(!distanceMeasurementEnabled),
-    },
+  // The measure panel is open exactly while the measure tool is enabled.
+  const activePanel = distanceMeasurementEnabled ? 'Measure distance' : selectedPanel;
+
+  const closePanel = () => {
+    setSelectedPanel(undefined);
+    setDistanceMeasurementEnabled(false);
   };
 
-  // Clicking the open panel's item again closes it.
+  // Clicking the open panel's item again closes it; opening one closes the others.
   const handleItemClick = (label: Label, fn?: () => void) => () => {
-    if (isPanelLabel(label)) {
-      setActivePanel(prev => (prev === label ? undefined : label));
+    if (activePanel === label) {
+      closePanel();
     } else {
-      toggles[label].toggle();
+      setDistanceMeasurementEnabled(label === 'Measure distance');
+      setSelectedPanel(label === 'Measure distance' ? undefined : label);
     }
     fn?.();
   };
 
   const panel = activePanel && PANELS[activePanel];
 
+  // Align the panel's top with the active menu item.
+  const itemRefs = useRef<Partial<Record<Label, HTMLLIElement | null>>>({});
+  const [panelTop, setPanelTop] = useState(0);
+  useLayoutEffect(() => {
+    setPanelTop((activePanel && itemRefs.current[activePanel]?.offsetTop) || 0);
+  }, [activePanel]);
+
   return (
     <aside
-      className={cn('flex items-start gap-2', className)}
+      className={cn('flex items-start', className)}
       aria-label="Map features configuration menu"
     >
       {panel && (
@@ -75,7 +80,8 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
           id={PANEL_ID}
           role="dialog"
           aria-labelledby={PANEL_TITLE_ID}
-          className="w-64 md:w-72 bg-white rounded-xl shadow-lg overflow-hidden"
+          style={{ top: panelTop }}
+          className="absolute right-full mr-2 w-64 md:w-72 bg-white rounded-xl shadow-lg overflow-hidden"
         >
           <header className="relative flex items-center justify-center h-11 px-10 bg-primary-soft">
             <h2 id={PANEL_TITLE_ID} className={cn(PANEL_TITLE_CLASS, 'truncate')}>
@@ -84,7 +90,7 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setActivePanel(undefined)}
+              onClick={closePanel}
               aria-label={`Close ${panel.title}`}
               className="absolute right-2 p-1 rounded-full hover:bg-white/60"
             >
@@ -104,30 +110,25 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
         tabIndex={0}
       >
         {features.map(({ icon: Icon, label, fn }) => {
-          const isPanel = isPanelLabel(label);
-          const isActive = isPanel ? activePanel === label : toggles[label].active;
-          const a11yProps = isPanel
-            ? {
-                role: 'menuitem',
-                'aria-expanded': isActive,
-                'aria-controls': isActive ? PANEL_ID : undefined,
-              }
-            : { role: 'menuitemcheckbox', 'aria-checked': isActive };
-
+          const isActive = activePanel === label;
           return (
-            <li key={label} role="none">
-              <Tooltip
-                content={isPanel ? PANELS[label].title : label}
-                side="left"
-                disabled={isActive}
-              >
+            <li
+              key={label}
+              role="none"
+              ref={el => {
+                itemRefs.current[label] = el;
+              }}
+            >
+              <Tooltip content={PANELS[label].title} side="left" disabled={isActive}>
                 <Button
                   variant="ghost"
                   size="icon"
                   isActive={isActive}
                   onClick={handleItemClick(label, fn)}
                   aria-label={label}
-                  {...a11yProps}
+                  role="menuitem"
+                  aria-expanded={isActive}
+                  aria-controls={isActive ? PANEL_ID : undefined}
                   className="p-2 rounded-md"
                 >
                   <Icon size={iconSize} className="text-current" aria-hidden="true" />

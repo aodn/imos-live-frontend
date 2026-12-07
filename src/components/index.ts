@@ -1,6 +1,5 @@
 export * from './PopupContent';
 export * from './Layout';
-export * from './DistanceMeasurement';
 export * from './Button';
 export * from './Collapsible';
 export * from './Sidebar';

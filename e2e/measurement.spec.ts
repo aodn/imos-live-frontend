@@ -5,7 +5,7 @@ import { mapComponent } from './utils/mapComponent';
 test.describe('Measurement', () => {
   test('User can measure distance', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('menuitemcheckbox', { name: 'Measure distance' }).click();
+    await page.getByRole('menuitem', { name: 'Measure distance' }).click();
 
     await mapComponent.waitUntilLayerLoaded(page, MEASURE_POINTS_LAYER_ID);
 
@@ -31,15 +31,15 @@ test.describe('Measurement', () => {
 
   test('User can close the measure panel', async ({ page }) => {
     await page.goto('/');
-    const measureSwitch = page.getByRole('menuitemcheckbox', { name: 'Measure distance' });
+    const measureSwitch = page.getByRole('menuitem', { name: 'Measure distance' });
     await measureSwitch.click();
 
     const measurementPopup = page.getByLabel('Distance measurement', { exact: true });
     await expect(measurementPopup).toBeVisible();
-    await expect(measureSwitch).toHaveAttribute('aria-checked', 'true');
+    await expect(measureSwitch).toHaveAttribute('aria-expanded', 'true');
 
-    await page.getByRole('button', { name: 'Close measure panel' }).click();
+    await page.getByRole('button', { name: 'Close Measure distance' }).click();
     await expect(measurementPopup).not.toBeVisible();
-    await expect(measureSwitch).toHaveAttribute('aria-checked', 'false');
+    await expect(measureSwitch).toHaveAttribute('aria-expanded', 'false');
   });
 });
