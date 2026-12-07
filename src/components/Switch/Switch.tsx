@@ -11,6 +11,8 @@ type SwitchProps = {
   size?: 'sm' | 'md' | 'lg';
   variant?: 'default' | 'success' | 'warning' | 'danger' | 'info';
   label?: string;
+  icon?: React.ReactNode;
+  containerClassName?: string;
   description?: string;
   labelPosition?: 'left' | 'right' | 'top' | 'bottom';
   showIcons?: boolean;
@@ -37,6 +39,8 @@ export function Switch({
   size = 'md',
   variant = 'default',
   label,
+  icon,
+  containerClassName,
   description,
   labelPosition = 'right',
   showIcons = false,
@@ -152,11 +156,14 @@ export function Switch({
   );
 
   const labelElement = label && (
-    <div className="flex flex-col">
-      <span className={cn('text-sm font-medium text-ink-muted', labelClassName)}>{label}</span>
-      {description && (
-        <span className={cn('text-xs text-ink-muted', descriptionClassName)}>{description}</span>
-      )}
+    <div className="flex items-center gap-2">
+      {icon}
+      <div className="flex flex-col">
+        <span className={cn('text-sm font-medium text-ink-muted', labelClassName)}>{label}</span>
+        {description && (
+          <span className={cn('text-xs text-ink-muted', descriptionClassName)}>{description}</span>
+        )}
+      </div>
     </div>
   );
 
@@ -166,11 +173,15 @@ export function Switch({
 
   return (
     <div
-      className={cn('flex items-center gap-4 self-start', {
-        'flex-row-reverse': labelPosition === 'left',
-        'flex-col-reverse items-start': labelPosition === 'top',
-        'flex-col': labelPosition === 'bottom',
-      })}
+      className={cn(
+        'flex items-center gap-4 self-start',
+        {
+          'flex-row-reverse': labelPosition === 'left',
+          'flex-col-reverse items-start': labelPosition === 'top',
+          'flex-col': labelPosition === 'bottom',
+        },
+        containerClassName,
+      )}
     >
       {switchElement}
       {labelElement}

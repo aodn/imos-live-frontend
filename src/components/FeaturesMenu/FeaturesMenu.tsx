@@ -29,8 +29,8 @@ export type FeaturesMenuProps = {
 };
 
 const PANELS: Record<PanelLabel, { title: string; Content: React.FC }> = {
-  Options: { title: 'Map Options', Content: OptionsSection },
-  Maps: { title: 'Map Base Layers', Content: MapsSection },
+  Options: { title: 'Map options', Content: OptionsSection },
+  Maps: { title: 'Map base layers', Content: MapsSection },
   Timezone: { title: 'Timezone', Content: TimezoneSection },
   'Measure distance': { title: 'Measure distance', Content: DistanceSection },
 };
@@ -62,6 +62,7 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
   };
 
   const panel = activePanel && PANELS[activePanel];
+  const PanelIcon = features.find(f => f.label === activePanel)?.icon;
 
   // Align the panel's top with the active menu item.
   const itemRefs = useRef<Partial<Record<Label, HTMLLIElement | null>>>({});
@@ -81,10 +82,13 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
           role="dialog"
           aria-labelledby={PANEL_TITLE_ID}
           style={{ top: panelTop }}
-          className="absolute right-full mr-2 w-64 md:w-72 bg-white rounded-xl shadow-lg overflow-hidden"
+          className="absolute right-full mr-2 w-72 md:w-80 bg-white rounded-xl shadow-lg overflow-hidden"
         >
-          <header className="relative flex items-center justify-center h-11 px-10 bg-primary-soft">
-            <h2 id={PANEL_TITLE_ID} className={cn(PANEL_TITLE_CLASS, 'truncate')}>
+          <header className="flex items-center gap-2 h-11 pl-4 pr-2 border-b border-line">
+            {PanelIcon && (
+              <PanelIcon size="lg" className="text-primary shrink-0" aria-hidden="true" />
+            )}
+            <h2 id={PANEL_TITLE_ID} className={cn(PANEL_TITLE_CLASS, 'flex-1 truncate')}>
               {panel.title}
             </h2>
             <Button
@@ -92,7 +96,7 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
               size="icon"
               onClick={closePanel}
               aria-label={`Close ${panel.title}`}
-              className="absolute right-2 p-1 rounded-full hover:bg-white/60"
+              className="p-1 rounded-full hover:bg-surface-sunken"
             >
               <CloseIcon className="text-current" size="lg" aria-hidden="true" />
             </Button>
@@ -129,7 +133,11 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
                   role="menuitem"
                   aria-expanded={isActive}
                   aria-controls={isActive ? PANEL_ID : undefined}
-                  className="p-2 rounded-md"
+                  className={cn(
+                    'relative p-2 rounded-md',
+                    isActive &&
+                      'bg-primary-soft text-primary hover:bg-primary-soft hover:text-primary',
+                  )}
                 >
                   <Icon size={iconSize} className="text-current" aria-hidden="true" />
                 </Button>

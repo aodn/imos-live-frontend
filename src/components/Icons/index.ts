@@ -23,7 +23,18 @@ import ImageError from './image_error.svg?react';
 import Loader from './loader.svg?react';
 import Loader2 from './loader_2.svg?react';
 import Check from './check.svg?react';
-import { ClockFading, Earth, RulerDimensionLine, Thermometer } from 'lucide-react';
+import {
+  ClockFading,
+  Earth,
+  Gauge,
+  Map as MapOutline,
+  Maximize2,
+  RulerDimensionLine,
+  Ruler,
+  Sparkles,
+  Thermometer,
+  Waves,
+} from 'lucide-react';
 import ZoomReset from './zoom-reset.svg?react';
 import Plus from './plus.svg?react';
 import Minus from './minus.svg?react';
@@ -34,6 +45,8 @@ import WaveBuoy from './wave_buoy.svg?react';
 import Vector from './vector.svg?react';
 import Download from './download.svg?react';
 import Calendar from './calender.svg?react';
+import GlobeFilled from './globe_filled.svg?react';
+import Options from './options.svg?react';
 
 export const VectorIcon = withIcon(Vector);
 export const DownloadIcon = withIcon(Download);
@@ -66,6 +79,14 @@ export const ThermometerIcon = withIcon(Thermometer);
 export const GlobeIcon = withIcon(Earth);
 export const RulerIcon = withIcon(RulerDimensionLine);
 export const ClockIcon = withIcon(ClockFading);
+export const OptionsIcon = withIcon(Options);
+export const GlobeFilledIcon = withIcon(GlobeFilled);
+export const ParticlesIcon = withIcon(Sparkles);
+export const SizeIcon = withIcon(Maximize2);
+export const LengthIcon = withIcon(Ruler);
+export const SpeedIcon = withIcon(Gauge);
+export const BoundariesIcon = withIcon(MapOutline);
+export const IsobathsIcon = withIcon(Waves);
 export const ZoomResetIcon = withIcon(ZoomReset);
 export const PlusIcon = withIcon(Plus);
 export const MinusIcon = withIcon(Minus);
