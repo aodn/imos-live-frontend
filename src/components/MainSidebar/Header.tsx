@@ -25,7 +25,7 @@ export function Header({ image, title, className, onMenuClick }: HeaderProps) {
           onClick={onMenuClick}
           aria-label="open sidebar"
         >
-          <MenuIcon size="xl" />
+          <MenuIcon size="xl" className="text-current" />
         </Button>
         <Image
           src={image.src}

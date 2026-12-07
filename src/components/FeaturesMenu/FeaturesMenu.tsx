@@ -86,9 +86,9 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
               size="icon"
               onClick={() => setActivePanel(undefined)}
               aria-label={`Close ${panel.title}`}
-              className="absolute right-2 p-1 rounded-full hover:bg-white/50"
+              className="absolute right-2 p-1 rounded-full hover:bg-white/60"
             >
-              <CloseIcon color="ink-muted" size="lg" aria-hidden="true" />
+              <CloseIcon className="text-current" size="lg" aria-hidden="true" />
             </Button>
           </header>
           <div className="max-h-[70vh] overflow-y-auto">
@@ -124,15 +124,13 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
                 <Button
                   variant="ghost"
                   size="icon"
+                  isActive={isActive}
                   onClick={handleItemClick(label, fn)}
                   aria-label={label}
                   {...a11yProps}
-                  className={cn(
-                    'p-2 rounded-md transition-colors',
-                    isActive ? 'bg-primary hover:opacity-100' : 'hover:bg-surface-muted',
-                  )}
+                  className="p-2 rounded-md"
                 >
-                  <Icon size={iconSize} color={isActive ? 'white' : 'ink'} aria-hidden="true" />
+                  <Icon size={iconSize} className="text-current" aria-hidden="true" />
                 </Button>
               </Tooltip>
             </li>

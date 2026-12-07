@@ -38,32 +38,32 @@ export function TimeUnitSelector({ store, sliderRef }: TimeUnitSelectorProps) {
   }));
 
   return (
-    <div className="flex items-center justify-center bg-white rounded-xl shadow-md h-11 px-2 w-24 shrink-0">
-      <Dropdown
-        options={timeUnitOptions}
-        value={currentUnit}
-        onChange={value => selectTimeUnit(value as TimeUnit)}
-        position="top"
-        closeOnMouseLeave
-        maxHeight="160px"
-        dropdownClassName="rounded-xl shadow-lg border-none overflow-hidden min-w-24 mb-0 left-1/2 -translate-x-1/2"
-        showSelectedCheck={false}
-        optionClassName="justify-center capitalize text-sm font-semibold text-ink bg-transparent hover:bg-surface-muted"
-        selectedOptionClassName="bg-primary/10"
-        renderTrigger={({ open, toggle, isOpen }) => (
-          <Button
-            variant="ghost"
-            onClick={toggle}
-            onMouseEnter={open}
-            aria-haspopup="listbox"
-            aria-expanded={isOpen}
-            className="gap-2 text-sm font-semibold text-ink capitalize select-none"
-          >
-            {currentUnit}
-            <ChevronDownIcon className="w-4 h-4 text-ink/60" />
-          </Button>
-        )}
-      />
-    </div>
+    <Dropdown
+      className="flex h-11 w-24 shrink-0"
+      options={timeUnitOptions}
+      value={currentUnit}
+      onChange={value => selectTimeUnit(value as TimeUnit)}
+      position="top"
+      closeOnMouseLeave
+      maxHeight="160px"
+      dropdownClassName="rounded-xl shadow-lg border-none overflow-hidden min-w-24 mb-0 left-1/2 -translate-x-1/2"
+      showSelectedCheck={false}
+      optionClassName="justify-center capitalize text-sm font-semibold text-ink bg-white enabled:hover:bg-primary-soft/70"
+      selectedOptionClassName="bg-primary-soft text-ink enabled:hover:bg-primary-soft/70"
+      renderTrigger={({ open, toggle, isOpen }) => (
+        <Button
+          variant="floating"
+          onClick={toggle}
+          onMouseEnter={open}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          // Fixed size: Dropdown wraps the trigger in a shrink-to-fit span, so w-full would collapse
+          className="h-11 w-24 gap-2 rounded-xl text-sm font-semibold text-ink capitalize select-none"
+        >
+          {currentUnit}
+          <ChevronDownIcon className="w-4 h-4 text-current" />
+        </Button>
+      )}
+    />
   );
 }

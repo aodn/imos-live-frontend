@@ -1,4 +1,4 @@
-import { CLUSTER_COLORS, THEME_COLORS } from './theme';
+import { DATA_COLORS, THEME_COLORS } from './theme';
 import type {
   CircleLayerSpecification,
   FillLayerSpecification,
@@ -60,15 +60,7 @@ export const SITE_CLUSTER_LAYER_CONFIG: SiteLayerConfig = {
   type: 'circle',
   filter: ['has', 'point_count'], // Only show clustered points
   paint: {
-    'circle-color': [
-      'step',
-      ['get', 'point_count'],
-      CLUSTER_COLORS[0], // Color for clusters with < 100 points
-      100,
-      CLUSTER_COLORS[1], // Color for clusters with 100-750 points
-      750,
-      CLUSTER_COLORS[2], // Color for clusters with > 750 points
-    ],
+    'circle-color': THEME_COLORS.primarySoft,
     'circle-radius': [
       'step',
       ['get', 'point_count'],
@@ -90,8 +82,8 @@ export const UNCLUSTERED_WAVE_BUOYS_LAYER_CONFIG: SiteLayerConfig = {
       ['boolean', ['feature-state', 'selected'], false],
       '#ffffff', // selected: white fill
       ['boolean', ['get', 'hasDataForDate'], true],
-      THEME_COLORS.dataWaveBuoy, // active: blue
-      THEME_COLORS.dataSiteNoData, // inactive: no data for date
+      DATA_COLORS.waveBuoy, // active: blue
+      DATA_COLORS.siteNoData, // inactive: no data for date
     ],
     'circle-opacity': [
       'case',
@@ -150,8 +142,8 @@ export const UNCLUSTERED_MOORING_LAYER_CONFIG: SiteLayerConfig = {
       ['boolean', ['feature-state', 'selected'], false],
       '#ffffff', // selected: white fill
       ['boolean', ['get', 'hasDataForDate'], true],
-      THEME_COLORS.dataMooring, // active: amber (distinct from wave-buoy blue)
-      THEME_COLORS.dataSiteNoData, // inactive: no data for date
+      DATA_COLORS.mooring, // active: amber (distinct from wave-buoy blue)
+      DATA_COLORS.siteNoData, // inactive: no data for date
     ],
     'circle-opacity': 1,
     'circle-radius': [
@@ -198,8 +190,8 @@ export const UNCLUSTERED_ESTUARINE_MOORING_LAYER_CONFIG: SiteLayerConfig = {
       ['boolean', ['feature-state', 'selected'], false],
       '#ffffff', // selected: white fill
       ['boolean', ['get', 'hasDataForDate'], true],
-      THEME_COLORS.dataEstuarineMooring, // active
-      THEME_COLORS.dataSiteNoData, // inactive: no data for date
+      DATA_COLORS.estuarineMooring, // active
+      DATA_COLORS.siteNoData, // inactive: no data for date
     ],
     'icon-opacity': 1,
     'icon-halo-color': '#000000',
@@ -228,12 +220,12 @@ export const ZOOM_LIMIT_TEMPPOINT_LAYER_PARTIAL: Partial<CircleLayerSpecificatio
         'match',
         ['get', 'product'],
         PRODUCT.MOORING_TIMESERIES_REALTIME,
-        THEME_COLORS.dataMooring, // timeseries mooring: amber
+        DATA_COLORS.mooring, // timeseries mooring: amber
         PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC,
-        THEME_COLORS.dataEstuarineMooring,
-        THEME_COLORS.dataWaveBuoy, // wave buoys (default): blue
+        DATA_COLORS.estuarineMooring,
+        DATA_COLORS.waveBuoy, // wave buoys (default): blue
       ],
-      THEME_COLORS.dataSiteNoData, // inactive: no data for date
+      DATA_COLORS.siteNoData, // inactive: no data for date
     ],
     'circle-radius': 8,
     'circle-stroke-width': 1,
@@ -300,7 +292,7 @@ export const ISOBATH_LINE_CONFIG: Partial<LineLayerSpecification> = {
   'source-layer': 'depth',
   filter: ISOBATH_FILTER,
   paint: {
-    'line-color': THEME_COLORS.primaryDark,
+    'line-color': THEME_COLORS.primary,
     'line-opacity': 0.7,
     'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.5, 10, 1.5],
   },
@@ -316,7 +308,7 @@ export const ISOBATH_LABEL_CONFIG: Partial<SymbolLayerSpecification> = {
     'text-rotation-alignment': 'viewport',
   },
   paint: {
-    'text-color': THEME_COLORS.primaryDark,
+    'text-color': THEME_COLORS.primary,
     'text-halo-color': '#ffffff',
     'text-halo-width': 1,
   },

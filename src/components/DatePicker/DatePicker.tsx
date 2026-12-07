@@ -10,7 +10,7 @@ import {
 import { createPortal } from 'react-dom';
 import dayjs, { type Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
-import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { CalendarDaysIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { cn, utcToDateOnly, naiveToUTCDate } from '@/utils';
 import { Button } from '../Button';
 import { Dropdown, type DropdownOption } from '../Dropdown';
@@ -63,17 +63,19 @@ export type DatePickerClassNames = {
 };
 
 const DEFAULTS = {
-  trigger: 'p-1 hover:bg-surface-muted rounded',
+  // trigger, navButton and select render as ghost Buttons, which supply the hover
+  trigger: 'p-1 rounded',
   popover: 'bg-white rounded-xl shadow-lg p-2 w-64 text-ink',
   header: 'mb-2',
-  navButton: 'p-1 hover:bg-surface-muted rounded disabled:opacity-40 disabled:cursor-not-allowed',
+  navButton: 'p-1 rounded disabled:opacity-40 disabled:cursor-not-allowed',
   select:
-    'bg-transparent text-ink text-sm font-semibold rounded px-1 py-0.5 cursor-pointer hover:bg-surface-muted focus-visible:outline focus-visible:outline-offset-1',
+    'bg-transparent text-ink text-sm font-semibold rounded px-1 py-0.5 cursor-pointer focus-visible:outline focus-visible:outline-offset-1',
   weekday: 'text-center text-[10px] font-semibold uppercase tracking-wide text-ink/60',
-  day: 'h-8 rounded text-sm transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-offset-1',
+  day: 'h-8 rounded text-sm transition-colors enabled:hover:bg-primary/10 enabled:hover:text-primary focus-visible:outline focus-visible:outline-offset-1',
   dayOutsideMonth: 'text-ink/35',
-  daySelected: 'bg-primary text-white font-semibold hover:bg-primary',
-  dayDisabled: 'opacity-30 cursor-not-allowed hover:bg-transparent',
+  daySelected:
+    'bg-primary text-white font-semibold enabled:hover:bg-primary-soft enabled:hover:text-white',
+  dayDisabled: 'opacity-30 cursor-not-allowed',
 } as const;
 
 /** Contiguous range mode — every day within `[min, max)` is selectable. */
@@ -268,7 +270,7 @@ function HeaderSelect({ options, value, onChange, ariaLabel, className }: Header
           className={cn(DEFAULTS.select, 'gap-1', className)}
         >
           {selected?.label}
-          <ChevronDownIcon className="w-3 h-3 text-ink" />
+          <ChevronDownIcon className="w-3 h-3" />
         </Button>
       )}
     />
@@ -428,7 +430,7 @@ export function DatePicker({
         aria-label={triggerAriaLabel}
         className={cn(DEFAULTS.trigger, classNames?.trigger)}
       >
-        {icon ?? <CalendarIcon className="w-4 h-4 text-ink" />}
+        {icon ?? <CalendarDaysIcon className="size-4.5" strokeWidth={1.75} />}
       </Button>
 
       {isOpen &&
@@ -460,7 +462,7 @@ export function DatePicker({
                 className={cn(DEFAULTS.navButton, classNames?.navButton)}
                 aria-label="Previous month"
               >
-                <ChevronLeftIcon className="w-4 h-4 text-ink" />
+                <ChevronLeftIcon className="w-4 h-4" />
               </Button>
               <div className="flex items-center gap-1">
                 <HeaderSelect
@@ -486,7 +488,7 @@ export function DatePicker({
                 className={cn(DEFAULTS.navButton, classNames?.navButton)}
                 aria-label="Next month"
               >
-                <ChevronRightIcon className="w-4 h-4 text-ink" />
+                <ChevronRightIcon className="w-4 h-4" />
               </Button>
             </div>
 

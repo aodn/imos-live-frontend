@@ -1,7 +1,7 @@
 import type { ColorOptionKey } from './colors';
 import { CATEGORY_PRODUCT_COLOR_OPTIONS } from './colors';
 import { PRODUCT, type SiteProduct, type TilesProduct, MAX_VECTOR_SPEED } from './products';
-import { THEME_COLORS } from './theme';
+import { DATA_COLORS } from './theme';
 
 const ALL_CATEGORY_COLOR_KEYS = Object.keys(CATEGORY_PRODUCT_COLOR_OPTIONS) as ColorOptionKey[];
 
@@ -83,15 +83,15 @@ export const SITE_LEGEND_ITEMS: Record<
   SiteProduct,
   { label: string; color: string; shape: SiteMarkerShape }
 > = {
-  [PRODUCT.WAVE_BUOYS]: { label: 'Wave Buoy', color: THEME_COLORS.dataWaveBuoy, shape: 'circle' },
+  [PRODUCT.WAVE_BUOYS]: { label: 'Wave Buoy', color: DATA_COLORS.waveBuoy, shape: 'circle' },
   [PRODUCT.MOORING_TIMESERIES_REALTIME]: {
     label: 'NRS Mooring',
-    color: THEME_COLORS.dataMooring,
+    color: DATA_COLORS.mooring,
     shape: 'circle',
   },
   [PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC]: {
     label: 'Estuarine Mooring',
-    color: THEME_COLORS.dataEstuarineMooring,
+    color: DATA_COLORS.estuarineMooring,
     shape: 'triangle',
   },
 };

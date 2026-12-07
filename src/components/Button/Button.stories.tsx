@@ -18,7 +18,7 @@ const meta = {
   argTypes: {
     variant: {
       control: { type: 'select' },
-      options: ['default', 'destructive', 'outline', 'secondary', 'ghost', 'link'],
+      options: ['default', 'destructive', 'outline', 'secondary', 'ghost', 'link', 'floating'],
       description: 'The visual style variant of the button',
     },
     size: {
@@ -69,6 +69,7 @@ export const Outline: Story = {
   },
 };
 
+// White with primary text at rest; fills with primary on hover, keyboard focus or when selected
 export const Secondary: Story = {
   args: {
     variant: 'secondary',
@@ -88,6 +89,53 @@ export const Link: Story = {
     variant: 'link',
     children: 'Link Button',
   },
+};
+
+// White icon button that sits on the map
+export const Floating: Story = {
+  args: {
+    variant: 'floating',
+    size: 'icon',
+    className: 'p-2',
+    children: <Plus />,
+  },
+  parameters: {
+    backgrounds: { default: 'gray' },
+  },
+};
+
+const VARIANTS = [
+  'default',
+  'destructive',
+  'outline',
+  'secondary',
+  'ghost',
+  'link',
+  'floating',
+] as const;
+
+// Every variant at rest and with isActive, for reviewing the theme
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid grid-cols-[auto_auto_auto] items-center gap-3 bg-surface-muted p-4">
+      <span className="text-caption text-ink-subtle">Variant</span>
+      <span className="text-caption text-ink-subtle">Rest</span>
+      <span className="text-caption text-ink-subtle">Active</span>
+      {VARIANTS.map(variant => (
+        <div key={variant} className="contents">
+          <span className="text-caption text-ink-muted">{variant}</span>
+          <Button variant={variant}>
+            <Settings />
+            Button
+          </Button>
+          <Button variant={variant} isActive>
+            <Settings />
+            Button
+          </Button>
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 // Sizes

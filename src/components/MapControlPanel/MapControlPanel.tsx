@@ -93,54 +93,59 @@ export function MapControlPanel({
   return (
     <div className={cn('flex flex-col gap-y-2 items-center', className)}>
       <Button
+        variant="floating"
         size="icon"
-        aria-label="Zoom in"
+        aria-label={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
         onClick={isSidebarOpen ? handleCloseFullScreen : handleOpenFullScreen}
-        className="bg-white  p-2 hover:[&_svg]:text-ink-muted"
+        className="p-2"
         disabled={isMapOnOperation}
       >
         {isSidebarOpen ? (
-          <FullScreenIcon className="text-ink-muted" size="sm" />
+          <FullScreenIcon className="text-current" size="sm" />
         ) : (
-          <CloseFullScreenIcon className="text-ink-muted" size="sm" />
+          <CloseFullScreenIcon className="text-current" size="sm" />
         )}
       </Button>
       <Button
+        variant="floating"
         size="icon"
         aria-label="Zoom in"
         onClick={handleZoomIn}
-        className="bg-white rounded-full p-1 hover:[&_svg]:text-ink-muted"
+        className="rounded-full p-1"
         disabled={isMapOnOperation}
       >
-        <PlusIcon className="text-ink-muted" size="lg" />
+        <PlusIcon className="text-current" size="lg" />
       </Button>
       <Button
+        variant="floating"
         size="icon"
         aria-label="Zoom out"
         onClick={handleZoomOut}
-        className="bg-white rounded-full p-1 hover:[&_svg]:text-ink-muted"
+        className="rounded-full p-1"
         disabled={isMapOnOperation}
       >
-        <MinusIcon className="text-ink-muted" size="lg" />
+        <MinusIcon className="text-current" size="lg" />
       </Button>
       <Button
+        variant="floating"
         size="icon"
         aria-label="Zoom reset"
         onClick={handleResetZoom}
-        className="bg-white rounded-full p-1 hover:[&_svg]:text-ink-muted"
+        className="rounded-full p-1"
         disabled={isMapOnOperation}
       >
-        <RenewIcon className="text-ink-muted" size="lg" />
+        <RenewIcon className="text-current" size="lg" />
       </Button>
       <Button
+        variant="floating"
         size="icon"
         aria-label="download map"
         onClick={downloadMapImage}
-        className="bg-white rounded-full p-1 hover:[&_svg]:text-ink-muted"
+        className="rounded-full p-1"
         disabled={isMapOnOperation || isMapTooNarrow}
         title={isMapTooNarrow ? 'Widen the map to enable image export' : undefined}
       >
-        <DownloadIcon className="text-ink-muted" size="lg" />
+        <DownloadIcon className="text-current" size="lg" />
       </Button>
     </div>
   );

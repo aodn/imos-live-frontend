@@ -36,7 +36,7 @@ export function DistanceMeasurement({
           aria-label="Close measure panel"
           className="absolute top-2 right-2"
         >
-          <CloseIcon />
+          <CloseIcon className="text-current" />
         </Button>
         <p>Measure distance</p>
         {distance === '' && <small>Click on the map to trace a path you want to measure</small>}
@@ -48,7 +48,7 @@ export function DistanceMeasurement({
                 Total distance: <span>{distance}</span>
               </div>
             </div>
-            <Button onClick={clearMeasurements} size="sm">
+            <Button variant="outline" onClick={clearMeasurements} size="sm">
               clear
             </Button>
           </>
