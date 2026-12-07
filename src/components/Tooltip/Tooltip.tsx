@@ -15,6 +15,8 @@ type TooltipProps = {
   contentClassName?: string;
   // When true, the tooltip is never shown.
   disabled?: boolean;
+  // Forces the tooltip visible (e.g. after a touch, where hover doesn't apply).
+  open?: boolean;
 };
 
 const SIDE_CLASSES: Record<TooltipSide, string> = {
@@ -39,6 +41,7 @@ export function Tooltip({
   className,
   contentClassName,
   disabled = false,
+  open = false,
 }: TooltipProps) {
   const id = useId();
 
@@ -54,9 +57,14 @@ export function Tooltip({
         role="tooltip"
         className={cn(
           'pointer-events-none absolute z-20 w-max max-w-60 rounded-md bg-ink px-2 py-1 text-xs text-white shadow-md',
-          'invisible opacity-0 transition-[opacity,visibility] duration-150',
-          'group-hover:visible group-hover:opacity-100 group-hover:delay-200',
-          'group-focus-within:visible group-focus-within:opacity-100',
+          'transition-[opacity,visibility] duration-150',
+          open
+            ? 'visible opacity-100'
+            : [
+                'invisible opacity-0',
+                'group-hover:visible group-hover:opacity-100 group-hover:delay-200',
+                'group-focus-within:visible group-focus-within:opacity-100',
+              ],
           SIDE_CLASSES[side],
           (side === 'top' || side === 'bottom') && ALIGN_CLASSES[align],
           contentClassName,
