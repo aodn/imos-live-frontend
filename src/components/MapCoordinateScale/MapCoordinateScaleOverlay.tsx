@@ -7,8 +7,6 @@ type MapCoordinateScaleOverlayProps = {
   className?: string;
 };
 
-// Owns the high-frequency cursor/scale state so MapComponent doesn't re-render on map moves.
-// Ignores pointer events so it never blocks clicks on map features beneath it.
 export function MapCoordinateScaleOverlay({ mapRef, className }: MapCoordinateScaleOverlayProps) {
   const coordinateScale = useMapCoordinateScale(mapRef);
   return (
