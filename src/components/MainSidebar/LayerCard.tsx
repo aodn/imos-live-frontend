@@ -1,7 +1,14 @@
 import type { ProductType, TilesProduct } from '@/constants';
-import { COLOR_OPTIONS, isSiteProduct, PRODUCT, PRODUCTLEGENDS } from '@/constants';
+import {
+  COLOR_OPTIONS,
+  isSiteProduct,
+  PRODUCT,
+  PRODUCTLEGENDS,
+  TIMEZONE_LABELS,
+} from '@/constants';
 import { cn } from '@/utils';
 import type { ReactNode } from 'react';
+import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import {
   metaDataManifestQueryOptions,
@@ -15,6 +22,7 @@ import { CollapsibleComponent } from '../Collapsible';
 import { Dropdown } from '../Dropdown';
 import { AddCircleIcon, ArrowIcon, MinusCircleIcon, VectorIcon } from '../Icons';
 import { Image } from '../Image';
+import { Tooltip } from '../Tooltip';
 import { useProductLabels } from '@/hooks';
 import { formatLegendLabel } from '@/helpers';
 import { CategoryColorScaleBar, LinearColorScaleBar, LogColorScaleBar } from '../ColorScaleBar';
@@ -130,20 +138,25 @@ function useLatestDate(product: ProductType) {
     if (date) setJumpToDate(date);
   };
 
-  return { date, isLoading, jumpToLatest };
+  return { date, isLoading, jumpToLatest, timezone };
 }
 
 function LatestDateButton({ product }: { product: ProductType }) {
-  const { date, isLoading, jumpToLatest } = useLatestDate(product);
+  const { date, isLoading, jumpToLatest, timezone } = useLatestDate(product);
+  // date is already in the selected timezone
+  const tooltip = date && `${dayjs(date).format('D MMM YYYY')} (${TIMEZONE_LABELS[timezone]})`;
   return (
-    <Button
-      variant="outline"
-      onClick={jumpToLatest}
-      disabled={isLoading || !date}
-      className="text-btn-mobile md:text-btn text-ink-muted w-fit relative z-10"
-    >
-      Latest Date
-    </Button>
+    // side="top": the card's overflow-hidden would clip a tooltip below the last row
+    <Tooltip content={tooltip} side="top" align="start" disabled={!date} className="relative z-10">
+      <Button
+        variant="outline"
+        onClick={jumpToLatest}
+        disabled={isLoading || !date}
+        className="text-btn-mobile md:text-btn text-ink-muted w-fit"
+      >
+        Latest Date
+      </Button>
+    </Tooltip>
   );
 }
 
