@@ -25,12 +25,14 @@ export function useMapCoordinateScale(
 
   // Skip updates when the displayed (2 dp) value is unchanged, to avoid needless renders.
   const updateCursor = useCallback(
-    (lat: number, lng: number) =>
-      setCursor(prev =>
-        prev && prev.lat.toFixed(2) === lat.toFixed(2) && prev.lng.toFixed(2) === lng.toFixed(2)
-          ? prev
-          : { lat, lng },
-      ),
+    (next: { lat: number; lng: number } | null) =>
+      setCursor(prev => {
+        if (!next || !prev) return next;
+        const same =
+          prev.lat.toFixed(2) === next.lat.toFixed(2) &&
+          prev.lng.toFixed(2) === next.lng.toFixed(2);
+        return same ? prev : next;
+      }),
     [],
   );
   const scheduleCursor = useRAFDFn(updateCursor);
@@ -52,14 +54,19 @@ export function useMapCoordinateScale(
           : { scaleLabel: label, barWidthPx: widthPx },
       );
     };
-    const onMouseMove = (e: mapboxgl.MapMouseEvent) => scheduleCursor(e.lngLat.lat, e.lngLat.lng);
+    const onMouseMove = (e: mapboxgl.MapMouseEvent) =>
+      scheduleCursor({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    // Same scheduler as mousemove, so a pending frame can't re-set the cursor after a clear.
+    const onMouseOut = () => scheduleCursor(null);
 
     updateScale();
     map.on('move', updateScale);
     map.on('mousemove', onMouseMove);
+    map.on('mouseout', onMouseOut);
     return () => {
       map.off('move', updateScale);
       map.off('mousemove', onMouseMove);
+      map.off('mouseout', onMouseOut);
     };
   }, [map, scheduleCursor]);
 
