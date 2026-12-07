@@ -4,7 +4,9 @@ import {
   LAYERS_ORDER,
   MEASURE_LINES_LAYER_ID,
   MEASURE_POINTS_LAYER_ID,
+  SITE_CLUSTER_LABEL_LAYER_ID,
   SITE_CLUSTER_LAYER_ID,
+  UNCLUSTERED_WAVE_BUOYS_LAYER_ID,
 } from '@/constants';
 import { restackLayers } from './addLayerInOrder';
 
@@ -80,5 +82,40 @@ describe('restackLayers', () => {
     expect(moveLayer).toHaveBeenCalledWith('water-line-label', MEASURE_LINES_LAYER_ID);
     expect(moveLayer).toHaveBeenCalledWith('country-label', MEASURE_LINES_LAYER_ID);
     expect(moveLayer).not.toHaveBeenCalledWith(appLabel, expect.anything());
+  });
+
+  it('ends with basemap labels above every site layer and below every measure layer', () => {
+    // Stateful stack, bottom to top. Mimics mapbox moveLayer(id, beforeId).
+    const stack = [
+      'country-label',
+      'water',
+      UNCLUSTERED_WAVE_BUOYS_LAYER_ID,
+      MEASURE_POINTS_LAYER_ID,
+      SITE_CLUSTER_LABEL_LAYER_ID,
+      SITE_CLUSTER_LAYER_ID,
+      MEASURE_LINES_LAYER_ID,
+      'settlement-major-label',
+    ];
+    const map = {
+      getLayer: (id: string) => (stack.includes(id) ? {} : undefined),
+      getStyle: () => ({
+        layers: stack.map(id => ({ id, type: id.endsWith('label') ? 'symbol' : 'other' })),
+      }),
+      moveLayer: (id: string, beforeId?: string) => {
+        stack.splice(stack.indexOf(id), 1);
+        stack.splice(beforeId ? stack.indexOf(beforeId) : stack.length, 0, id);
+      },
+    } as unknown as Map;
+
+    restackLayers(map);
+
+    const pos = (id: string) => stack.indexOf(id);
+    const siteTop = pos(SITE_CLUSTER_LABEL_LAYER_ID);
+    const measureBottom = pos(MEASURE_LINES_LAYER_ID);
+    ['country-label', 'settlement-major-label'].forEach(label => {
+      expect(pos(label)).toBeGreaterThan(siteTop);
+      expect(pos(label)).toBeLessThan(measureBottom);
+    });
+    expect(pos(MEASURE_POINTS_LAYER_ID)).toBeGreaterThan(measureBottom);
   });
 });
