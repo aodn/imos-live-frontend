@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Map } from 'mapbox-gl';
 import {
+  ISOBATH_LINE_LAYER_ID,
   LAYERS_ORDER,
   MEASURE_LINES_LAYER_ID,
   MEASURE_POINTS_LAYER_ID,
@@ -31,7 +32,7 @@ describe('restackLayers', () => {
     expect(moveLayer).toHaveBeenCalledWith(SITE_CLUSTER_LAYER_ID);
   });
 
-  it('lifts basemap symbol layers below the first measure layer, keeping style order', () => {
+  it('lifts basemap symbol layers below the first site layer, keeping style order', () => {
     const { map, moveLayer } = createMap(
       [
         { id: 'country-label', type: 'symbol' },
@@ -40,15 +41,15 @@ describe('restackLayers', () => {
       [SITE_CLUSTER_LAYER_ID, MEASURE_LINES_LAYER_ID],
     );
     restackLayers(map);
-    expect(moveLayer).toHaveBeenCalledWith('country-label', MEASURE_LINES_LAYER_ID);
-    expect(moveLayer).toHaveBeenCalledWith('settlement-major-label', MEASURE_LINES_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('country-label', SITE_CLUSTER_LAYER_ID);
+    expect(moveLayer).toHaveBeenCalledWith('settlement-major-label', SITE_CLUSTER_LAYER_ID);
     expect(moveLayer.mock.calls.map(c => c[0]).slice(-2)).toEqual([
       'country-label',
       'settlement-major-label',
     ]);
   });
 
-  it('anchors below the first existing measure layer when the lines layer is absent', () => {
+  it('falls back to the first existing measure layer when no site layer exists', () => {
     const { map, moveLayer } = createMap(
       [{ id: 'country-label', type: 'symbol' }],
       [MEASURE_POINTS_LAYER_ID],
@@ -84,11 +85,12 @@ describe('restackLayers', () => {
     expect(moveLayer).not.toHaveBeenCalledWith(appLabel, expect.anything());
   });
 
-  it('ends with basemap labels above every site layer and below every measure layer', () => {
+  it('ends with basemap labels above data layers and below every site and measure layer', () => {
     // Stateful stack, bottom to top. Mimics mapbox moveLayer(id, beforeId).
     const stack = [
       'country-label',
       'water',
+      ISOBATH_LINE_LAYER_ID,
       UNCLUSTERED_WAVE_BUOYS_LAYER_ID,
       MEASURE_POINTS_LAYER_ID,
       SITE_CLUSTER_LABEL_LAYER_ID,
@@ -110,12 +112,12 @@ describe('restackLayers', () => {
     restackLayers(map);
 
     const pos = (id: string) => stack.indexOf(id);
-    const siteTop = pos(SITE_CLUSTER_LABEL_LAYER_ID);
-    const measureBottom = pos(MEASURE_LINES_LAYER_ID);
+    const siteBottom = pos(SITE_CLUSTER_LAYER_ID);
     ['country-label', 'settlement-major-label'].forEach(label => {
-      expect(pos(label)).toBeGreaterThan(siteTop);
-      expect(pos(label)).toBeLessThan(measureBottom);
+      expect(pos(label)).toBeGreaterThan(pos(ISOBATH_LINE_LAYER_ID));
+      expect(pos(label)).toBeLessThan(siteBottom);
+      expect(pos(label)).toBeLessThan(pos(UNCLUSTERED_WAVE_BUOYS_LAYER_ID));
     });
-    expect(pos(MEASURE_POINTS_LAYER_ID)).toBeGreaterThan(measureBottom);
+    expect(pos(MEASURE_POINTS_LAYER_ID)).toBeGreaterThan(pos(MEASURE_LINES_LAYER_ID));
   });
 });
