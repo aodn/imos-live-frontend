@@ -40,7 +40,7 @@ test.describe('Date selection bar', () => {
   test('Time unit dropdown stays open while the cursor moves onto its options', async ({
     page,
   }) => {
-    const trigger = page.locator('button[aria-haspopup="listbox"]');
+    const trigger = page.getByTestId('time-unit-trigger');
     await trigger.hover();
     const monthOption = page.getByText('month', { exact: true });
     await expect(monthOption).toBeVisible();

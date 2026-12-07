@@ -64,7 +64,7 @@ export function DateSelectionPanel({
     <div
       style={{ width: SELECTION_PANEL_WIDTH }}
       className={cn(
-        'flex items-center gap-0.5 bg-white rounded-xl shadow-md h-11 px-1 shrink-0 overflow-hidden',
+        'flex items-center gap-0.5 bg-white/60 rounded-xl shadow-md h-11 px-1 shrink-0 overflow-hidden',
         className,
       )}
     >

@@ -29,7 +29,7 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
       className={cn(
         'flex items-center gap-4 w-fit pl-4 rounded-lg',
         className,
-        collapsed ? 'top-0 items-start pointer-events-none' : 'py-1 bg-white shadow-md',
+        collapsed ? 'top-0 items-start pointer-events-none' : 'py-1 frosted-panel shadow-md',
       )}
       aria-label="Site legends"
     >
@@ -53,14 +53,14 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
       </ul>
 
       <Button
-        variant={collapsed ? 'floating' : 'ghost'}
+        variant={collapsed ? 'glass' : 'ghost'}
         size="icon"
         onClick={() => setCollapsed(prev => !prev)}
         aria-label={collapsed ? 'Expand legends' : 'Shrink legends'}
         aria-expanded={!collapsed}
         className={cn(
-          'w-8 h-6 pointer-events-auto rounded-full',
-          collapsed && 'h-5 rounded-t-none rounded-b-lg',
+          'w-8 h-6 pointer-events-auto rounded-full text-ink',
+          collapsed && 'h-5 rounded-t-none rounded-b-lg border-t-0!',
         )}
       >
         {collapsed ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}

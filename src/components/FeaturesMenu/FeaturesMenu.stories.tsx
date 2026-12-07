@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ClockIcon, GlobeIcon, LayersIcon, RulerIcon } from '../Icons';
+import { ClockIcon, GlobeFilledIcon, OptionsIcon, RulerIcon } from '../Icons';
 import { FeaturesMenu } from './FeaturesMenu';
 
 const meta = {
@@ -25,8 +25,8 @@ export const Primary: Story = {
   args: {
     className: 'absolute top-2 right-2',
     features: [
-      { icon: LayersIcon, label: 'Options' },
-      { icon: GlobeIcon, label: 'Maps' },
+      { icon: OptionsIcon, label: 'Options' },
+      { icon: GlobeFilledIcon, label: 'Maps' },
       { icon: RulerIcon, label: 'Measure distance' },
       { icon: ClockIcon, label: 'Timezone' },
     ],

@@ -51,6 +51,7 @@ export function useSiteHover(
       const popup = showPopup({
         map,
         lngLat,
+        glass: true,
         PopupContent: (closeFn: ClosePopupFn) => (
           <SiteHoverPopupContent site={site || ''} date={date} label={label} onClose={closeFn} />
         ),

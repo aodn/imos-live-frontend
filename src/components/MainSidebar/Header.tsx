@@ -13,7 +13,7 @@ export function Header({ image, title, className, onMenuClick }: HeaderProps) {
   return (
     <div
       className={cn(
-        'flex items-center gap-x-4 px-8 py-2 md:py-4 -mx-4 shadow-lg  border-b border-line',
+        'flex items-center gap-x-4 px-8 py-2 md:py-4 -mx-4 border-b border-line',
         className,
       )}
     >

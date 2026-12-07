@@ -1,11 +1,13 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { cn } from '@/utils';
 import type { SliderProps } from './Slider';
 import { Slider } from './Slider';
 
 export type LabeledSliderProps = {
   label: string;
+  icon?: React.ReactNode;
   decimals?: number;
+  formatValue?: (value: number) => string;
   className?: string;
   sliderClassName?: string;
   labelClassName?: string;
@@ -16,8 +18,10 @@ export const LabeledSlider = forwardRef<HTMLInputElement, LabeledSliderProps>(
   function LabeledSlider(
     {
       label,
+      icon,
       value,
-      // decimals = 2,
+      decimals = 2,
+      formatValue,
       className,
       sliderClassName,
       labelClassName,
@@ -26,28 +30,35 @@ export const LabeledSlider = forwardRef<HTMLInputElement, LabeledSliderProps>(
     },
     ref,
   ) {
+    const id = useId();
+
     return (
-      <div className={cn('flex items-center gap-3 w-full', className)} data-testid="labeled-slider">
-        <label
-          className={cn(
-            'text-sm font-medium text-ink-muted  whitespace-nowrap min-w-fit',
-            labelClassName,
-          )}
-        >
-          {label}
-        </label>
+      <div className={cn('flex flex-col gap-1.5 w-full', className)} data-testid="labeled-slider">
+        <div className="flex items-center justify-between gap-2">
+          <label
+            htmlFor={id}
+            className={cn(
+              'flex items-center gap-2 text-sm font-medium text-ink-muted whitespace-nowrap',
+              labelClassName,
+            )}
+          >
+            {icon}
+            {label}
+          </label>
+          <span
+            className={cn('text-sm font-medium text-primary tabular-nums', valueClassName)}
+            data-testid="slider-value"
+          >
+            {formatValue ? formatValue(value) : value.toFixed(decimals)}
+          </span>
+        </div>
         <Slider
           ref={ref}
+          id={id}
           value={value}
-          className={cn('flex-1', sliderClassName)}
+          className={cn('w-full', sliderClassName)}
           {...sliderProps}
         />
-        <span
-          className={cn('text-sm font-medium text-ink-muted min-w-fit', valueClassName)}
-          data-testid="slider-value"
-        >
-          max
-        </span>
       </div>
     );
   },

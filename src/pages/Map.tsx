@@ -5,8 +5,8 @@ import {
   Drawer,
   FeaturesMenu,
   ClockIcon,
-  GlobeIcon,
-  LayersIcon,
+  GlobeFilledIcon,
+  OptionsIcon,
   LayersIndicator,
   MainSidebarContent,
   Header as MapHeader,
@@ -17,8 +17,8 @@ import {
   WaterSurfaceIcon,
   WaveBuoyIcon,
   WaveIcon,
+  Skeleton,
 } from '@/components';
-import { Skeleton } from '@/components/Skeleton';
 import { PRODUCT } from '@/constants';
 import { useViewportSize } from '@/hooks';
 import { useDrawerStore, closeLeftDrawer, openLeftDrawer } from '@/store';
@@ -112,8 +112,8 @@ export function Map() {
             className="absolute top-2 md:top-14 right-2 z-10"
             iconSize="lg"
             features={[
-              { icon: LayersIcon, label: 'Options' },
-              { icon: GlobeIcon, label: 'Maps' },
+              { icon: OptionsIcon, label: 'Options' },
+              { icon: GlobeFilledIcon, label: 'Maps' },
               { icon: ClockIcon, label: 'Timezone' },
               ...(isSmallScreen ? [] : [{ icon: RulerIcon, label: 'Measure distance' as const }]),
             ]}

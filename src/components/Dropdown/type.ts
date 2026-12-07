@@ -44,7 +44,7 @@ export type DropdownProps = {
   loading?: boolean;
   error?: string;
   size?: 'sm' | 'md' | 'lg';
-  variant?: 'default' | 'outline' | 'ghost';
+  variant?: 'default' | 'outline' | 'ghost' | 'glass';
   position?: 'bottom' | 'top' | 'auto';
   maxHeight?: string;
   className?: string;
@@ -64,6 +64,8 @@ export type DropdownProps = {
   emptyMessage?: string;
   label?: string;
   labelClassName?: string;
+  /** Id of an external element that names the trigger (use when `label` isn't rendered) */
+  ariaLabelledBy?: string;
   required?: boolean;
   usePortal?: boolean;
 };

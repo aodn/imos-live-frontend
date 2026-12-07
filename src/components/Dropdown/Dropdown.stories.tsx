@@ -30,7 +30,7 @@ A highly customizable dropdown component with support for:
     },
     variant: {
       control: { type: 'select' },
-      options: ['default', 'outline', 'ghost'],
+      options: ['default', 'outline', 'ghost', 'glass'],
       description: 'Visual variant of the dropdown',
     },
     position: {
@@ -211,6 +211,23 @@ export const GhostVariant: Story = {
     placeholder: 'Ghost variant...',
     label: 'Ghost Style',
   },
+};
+
+// Translucent trigger for frosted-glass panels; shown on a colourful backdrop
+export const GlassVariant: Story = {
+  args: {
+    options: basicOptions,
+    variant: 'glass',
+    placeholder: 'Glass variant...',
+    label: 'Glass Style',
+  },
+  decorators: [
+    Story => (
+      <div className="bg-linear-to-br from-sky-500 to-emerald-400 p-8">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 // States

@@ -19,6 +19,9 @@ const VARIANT_CLASSES = {
     'bg-white border border-line hover:border-line-strong focus:border-primary focus:ring-2 focus:ring-primary/20',
   outline:
     'bg-transparent border-2 border-line hover:border-line-strong focus:border-primary focus:ring-2 focus:ring-primary/20',
+  // Translucent trigger for frosted-glass panels
+  glass:
+    'bg-white/60 border border-white/70 shadow-sm hover:bg-white/85 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/20',
   ghost:
     'bg-transparent border border-transparent hover:bg-surface-muted focus:bg-white focus:border-line focus:ring-2 focus:ring-primary/20',
 } as const;
@@ -55,6 +58,7 @@ export function Dropdown({
   emptyMessage = 'No options found',
   label,
   labelClassName,
+  ariaLabelledBy,
   required = false,
   usePortal = false,
 }: DropdownProps) {
@@ -205,6 +209,9 @@ export function Dropdown({
           onFocus={onFocus}
           onBlur={onBlur}
           disabled={disabled}
+          aria-labelledby={ariaLabelledBy}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
           className={cn(
             'w-full flex items-center justify-between rounded-md transition-colors duration-200',
             SIZE_CLASSES[size],
@@ -237,7 +244,9 @@ export function Dropdown({
               />
             )}
             <ArrowIcon
-              className={cn('text-ink-subtle transition-transform duration-200', {
+              className={cn('transition-transform duration-200', {
+                'text-ink-subtle': variant !== 'glass',
+                'text-ink-muted': variant === 'glass',
                 'rotate-180': isOpen,
               })}
             />

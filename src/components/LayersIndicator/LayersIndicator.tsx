@@ -62,10 +62,10 @@ export function LayersIndicator({ layers, className }: LayersIndicatorProps) {
             className={cn({ hidden: !productEnabled[product] })}
           >
             <Button
-              variant="floating"
+              variant="glass"
               aria-label={(isArmed ? 'close' : 'select') + product}
               className={cn('relative h-10 w-10 rounded flex justify-center items-center', {
-                'bg-danger hover:bg-danger': isArmed,
+                'bg-none bg-danger hover:bg-danger': isArmed,
               })}
               onClick={handleClick(product)}
             >
