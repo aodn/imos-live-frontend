@@ -23,5 +23,6 @@ export * from './Highcharts';
 export * from './ColorScaleBar';
 export * from './Slider';
 export * from './MapScaleBar';
+export * from './MapCoordinateScale';
 export * from './ExportPanel';
 export * from './Tooltip';

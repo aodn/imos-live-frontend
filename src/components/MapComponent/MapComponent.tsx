@@ -31,6 +31,7 @@ import { lazy, memo, Suspense, useEffect } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { DistanceMeasurement } from '../DistanceMeasurement';
 import { MapControlPanel } from '../MapControlPanel';
+import { MapCoordinateScaleOverlay } from '../MapCoordinateScale';
 import {
   PRODUCT,
   UNCLUSTERED_ESTUARINE_MOORING_LAYER_ID,
@@ -241,6 +242,10 @@ export const MapComponent = memo(function MapComponent() {
       )}
 
       <MapControlPanel ref={map} className="absolute top-2 left-2 z-10 hidden md:flex" />
+      <MapCoordinateScaleOverlay
+        mapRef={map}
+        className="absolute bottom-20 right-2 hidden md:block"
+      />
     </>
   );
 });

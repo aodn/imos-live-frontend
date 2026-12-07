@@ -16,3 +16,4 @@ export * from './formatLatLngToDirectional';
 export * from './doubleRAF';
 export * from './roundToTwo';
 export * from './isPointInBounds';
+export * from './getScaleBar';
