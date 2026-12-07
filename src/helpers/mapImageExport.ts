@@ -7,7 +7,7 @@ import { snapdom } from '@zumer/snapdom';
 import { type ProductName } from '@/constants';
 import { queryClient } from '@/api/queryClient';
 import { ExportPanel, MapScaleBar } from '@/components';
-import { doubleRAF } from '@/utils';
+import { doubleRAF, niceDistanceMeters } from '@/utils';
 
 export type ExportProduct = {
   name: ProductName;
@@ -23,6 +23,7 @@ export type MapBounds = {
 
 /** Below this CSS width the compact theme is applied for a better fit. */
 const COMPACT_BREAKPOINT_PX = 800;
+const MIN_SCALE_M = 100;
 
 type CanvasTheme = {
   canvasBg: string;
@@ -116,15 +117,9 @@ const formatCoord = (val: number): string => {
   return Number.isInteger(r) ? String(r) : r.toFixed(1);
 };
 
-const niceScaleKm = (maxKm: number): number => {
-  const candidates = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 250, 500, 1000, 2000, 5000];
-  let result = candidates[0];
-  for (const k of candidates) {
-    if (k <= maxKm) result = k;
-    else break;
-  }
-  return result;
-};
+// Round km value that fits in maxKm, never below 0.1 km (the label is always in km).
+const niceScaleKm = (maxKm: number): number =>
+  Math.max(niceDistanceMeters(maxKm * 1000), MIN_SCALE_M) / 1000;
 
 /** Waits for the export logo to load, then pins its rendered width+height as inline styles.
  *  Prevents snapdom from misresolving `w-auto` and `h-[*]` Tailwind classes. */
