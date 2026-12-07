@@ -11,6 +11,7 @@ import {
   type SliderExposedMethod,
   type PointValue,
   type SelectionResult,
+  type DateLabelRenderProps,
 } from '../DateSlider';
 import { cn, naiveToDateOnly } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
@@ -66,6 +67,11 @@ export const DateSelectionBar = memo(function DateSelectionBar({
     imperativeHandlerRef.current?.setDateTime(jumpDate);
     clearJumpToDate();
   }, [jumpTrigger, jumpDate]);
+
+  const renderLabel = useCallback(
+    ({ label }: DateLabelRenderProps) => renderDateLabel({ label, timezone }),
+    [timezone],
+  );
 
   const handleSelect = useCallback((v: SelectionResult) => {
     setDate(naiveToDateOnly((v as PointValue).point));
@@ -142,7 +148,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
                 resizeObservationEnabled: !collapsed,
               }}
               renderProps={{
-                renderDateLabel,
+                renderDateLabel: renderLabel,
               }}
             />
           </div>

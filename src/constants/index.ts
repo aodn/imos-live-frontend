@@ -112,6 +112,7 @@ export {
   INITIAL_PRODUCT_LOADING,
   INITIAL_PARTICLE_CONFIG,
   INITIAL_TIMEZONE,
+  TIMEZONE_LABELS,
 } from './mapConfig';
 
 // Viewport

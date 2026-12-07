@@ -15,6 +15,7 @@ export const CLUSTER_MAX_ZOOM = 10;
 export const MAX_ZOOM = CLUSTER_MAX_ZOOM;
 
 export const INITIAL_TIMEZONE: TIMEZONE = 'UTC';
+export const TIMEZONE_LABELS: Record<TIMEZONE, string> = { UTC: 'UTC', LOCAL: 'Local' };
 export const INITIAL_STYLE: StyleTitle = 'Streets';
 // Default view: fitted to Australia so it is centered at any viewport size.
 export const DEFAULT_VIEW_BOUNDS: LngLatBoundsLike = [
