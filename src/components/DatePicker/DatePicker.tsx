@@ -74,7 +74,7 @@ const DEFAULTS = {
   day: 'h-8 rounded text-sm transition-colors enabled:hover:bg-primary/10 enabled:hover:text-primary focus-visible:outline focus-visible:outline-offset-1',
   dayOutsideMonth: 'text-ink/35',
   daySelected:
-    'bg-primary text-white font-semibold enabled:hover:bg-primary-soft enabled:hover:text-white',
+    'bg-primary text-white font-semibold enabled:hover:bg-primary-soft enabled:hover:text-ink',
   dayDisabled: 'opacity-30 cursor-not-allowed',
 } as const;
 
