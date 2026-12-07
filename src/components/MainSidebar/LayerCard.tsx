@@ -55,7 +55,7 @@ export function LayerCard({
 
   return (
     <CollapsibleComponent
-      wrapperClassName="md:rounded-lg md:shadow-lg bg-white md:border border-b border-line md:p-4 pb-4"
+      wrapperClassName="md:rounded-xl md:shadow-md bg-white md:border border-b border-line md:p-4 pb-4"
       defaultOpen
       isWidthFixed
       overlayEnabled={isError}

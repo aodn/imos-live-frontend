@@ -65,7 +65,7 @@ export function MainSidebarContent({ className = '' }: MainSidebarProps) {
 function UserFeedback() {
   return (
     <div className="md:px-2 mt-4">
-      <div className="md:rounded-lg md:shadow-lg bg-white md:border border-b border-line p-4 flex items-start gap-2">
+      <div className="md:rounded-xl md:shadow-md bg-white md:border border-b border-line p-4 flex items-start gap-2">
         <span className="text-xs text-ink-muted mb-2">
           Have you identified a bug, or have suggestions for new features? Please submit your
           feedback and help us improve.
