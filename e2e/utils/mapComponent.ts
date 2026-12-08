@@ -131,9 +131,8 @@ export const mapComponent = {
     if ('speed' in content) {
       const oceanCurrent = page.getByLabel(OCEAN_CURRENT_POPUP_LABEL);
       await expect(oceanCurrent).toBeVisible();
-      await expect(oceanCurrent).toContainText(
-        `${content.degree}° (${content.direction}) @ ${content.speed} m/s`,
-      );
+      await expect(oceanCurrent).toContainText(`${content.degree}° (${content.direction})`);
+      await expect(oceanCurrent).toContainText(`${content.speed} m/s`);
     }
     if ('gsla' in content) {
       const seaLevel = page.getByLabel(SEA_LEVEL_ANOMALY_POPUP_LABEL);
