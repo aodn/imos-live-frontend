@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/shallow';
 import type { LngLat } from 'mapbox-gl';
 import type { ClosePopupFn } from '@/helpers';
 import type { ProductType, TilesProduct } from '@/constants';
-import { isSiteProduct, PRODUCT, PRODUCTLEGENDS } from '@/constants';
+import { isSiteProduct, PRODUCTLEGENDS } from '@/constants';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import {
   getPointData,
@@ -11,8 +11,9 @@ import {
   pickDateByTimezone,
   productManifestQueryOptions,
 } from '@/api/tiles';
-import { LoaderIcon } from '@/components/Icons';
-import { isPointInBounds, roundToTwo, velocityToReadable } from '@/utils';
+import { SelectedPointPopup } from './SelectedPointPopup';
+import { POINT_ROW_BUILDERS } from './pointRows';
+import { isPointInBounds, roundToTwo } from '@/utils';
 
 export type ClickedMapPopupContentProps = {
   onClose?: ClosePopupFn;
@@ -53,9 +54,6 @@ export function ClickedMapPopupContent({ onClose, lngLat }: ClickedMapPopupConte
     })),
   });
 
-  const mcsCategoryManifest =
-    manifestResults[enabledProducts.indexOf(PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC)]?.data;
-
   // A product is in-bounds only once its manifest has loaded; until then we hold
   // off on the point fetch rather than guessing.
   const inBounds = enabledProducts.map((_, i) => {
@@ -84,91 +82,21 @@ export function ClickedMapPopupContent({ onClose, lngLat }: ClickedMapPopupConte
   const rows = enabledProducts.flatMap((product, i) => {
     const variables = results[i].data?.variables;
     if (!variables) return [];
-    const label = PRODUCTLEGENDS[product]?.label ?? product;
-
-    // The geostrophic current returns u/v components; derive speed + compass
-    // direction client-side via the shared velocity helper.
-    if (product === PRODUCT.GSLA_OCEAN_GEOSTROPHIC_CURRENT) {
-      const u = variables.UCUR?.value;
-      const v = variables.VCUR?.value;
-      if (u == null || v == null) return [];
-      const { speed, degree, direction } = velocityToReadable(u, v);
-      return [
-        {
-          key: product,
-          label,
-          display: `${Math.round(degree)}° (${direction}) @ ${roundToTwo(speed)?.toFixed(2)} m/s`,
-        },
-      ];
-    }
-
-    return Object.entries(variables)
-      .filter(([, v]) => v.value !== null)
-      .map(([varKey, v]) => {
-        if (product === PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC) {
-          const category = v.value as number;
-          // Label from the manifest's CF flag_values / flag_meanings. The point
-          // fetch is gated on the manifest having loaded, so it's always here.
-          const idx = mcsCategoryManifest?.flagValues?.indexOf(category) ?? -1;
-          const meaning = idx >= 0 ? mcsCategoryManifest?.flagMeanings?.[idx] : undefined;
-          return {
-            key: `${product}:${varKey}`,
-            label,
-            display: category + (meaning ? ' ' + meaning : ''),
-          };
-        }
-        return {
-          key: `${product}:${varKey}`,
-          label,
-          display: `${roundToTwo(v.value as number)?.toFixed(2)} ${v.units ? v.units : ''}`,
-        };
-      });
+    return POINT_ROW_BUILDERS[product]({
+      product,
+      label: PRODUCTLEGENDS[product]?.label ?? product,
+      variables,
+      manifest: manifestResults[i].data,
+    });
   });
 
   return (
-    <div
-      className="w-50 md:w-90 min-h-25 flex flex-col frosted-panel rounded-lg shadow-lg overflow-hidden"
-      aria-label="Current value from coordinates"
-    >
-      <div className="relative bg-primary-soft/60 border-b border-white/60 text-ink p-2 flex justify-between items-center">
-        <h4 className="text-base text-center w-full">
-          ({lat}, {lng})
-        </h4>
-        {onClose && (
-          <button
-            onClick={onClose}
-            aria-label="Close popup"
-            className="absolute top-1 right-1 text-ink rounded hover:bg-primary/10 hover:text-primary text-xl w-6 h-6 flex items-center justify-center cursor-pointer"
-          >
-            ×
-          </button>
-        )}
-      </div>
-
-      <div className="p-2 space-y-2 flex-1 flex flex-col">
-        {isLoading ? (
-          <div className="flex justify-center items-center flex-1">
-            <LoaderIcon className="animate-spin" color="ink-muted" size="lg" />
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="flex justify-center items-center flex-1 text-ink-muted text-sm">
-            No data at this location
-          </div>
-        ) : (
-          <div className="space-y-1">
-            {rows.map(row => (
-              <div
-                key={row.key}
-                className="flex-col md:flex-row flex justify-between md:items-center"
-                aria-label={`${row.label} details`}
-              >
-                <span className="text-ink-muted text-left">{row.label}:</span>
-                <span className="text-ink text-left">{row.display}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+    <SelectedPointPopup
+      lat={lat as number}
+      lng={lng as number}
+      rows={rows}
+      isLoading={isLoading}
+      onClose={onClose}
+    />
   );
 }

@@ -82,6 +82,7 @@ When adding a new product, touch these files in order:
 4. **`src/components/MapComponent/MapComponent.tsx`** — register the hook(s)
 5. **`src/components/MainSidebar/products.tsx`** — add an entry to `featuredPresentation` with the sidebar-only presentation (`product`, display `title`, `image`, `icon`); `featuredDataset` is derived from it, pulling `description`/`portalLink`/`layerId` from `PRODUCTS` — don't restate those here
 6. **`src/pages/Map.tsx`** — add the product icon entry to the `LayersIndicator`
+7. **`src/components/PopupContent/pointRows.tsx`** — tiles products only: add a `POINT_ROW_BUILDERS` entry that turns the product's point response into the click-popup rows (reuse `scalarRows` for plain scalar values)
 
 Layer IDs, paint/layout config and `LAYERS_ORDER` all live in `src/constants/layers.ts`. Always add layers to the map via `addLayerInOrder` (not Mapbox's `addLayer` directly) — and register the new layer's ID in `LAYERS_ORDER`, where the last entry is the top-most layer.
 
