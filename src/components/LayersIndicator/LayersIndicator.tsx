@@ -26,18 +26,19 @@ export function LayersIndicator({ layers, className }: LayersIndicatorProps) {
 
   // First tap shows the tooltip and close icon, second tap disables the product.
   const [armedProduct, setArmedProduct] = useState<ProductType>();
-  // Ignore a stale armed product that was disabled elsewhere (e.g. from the sidebar).
   const armed = armedProduct && productEnabled[armedProduct] ? armedProduct : undefined;
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Tapping outside the indicator cancels the armed state.
   useEffect(() => {
     if (!armed) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) setArmedProduct(undefined);
+    const onClickCapture = (e: MouseEvent) => {
+      if (containerRef.current?.contains(e.target as Node)) return;
+      e.stopPropagation();
+      e.preventDefault();
+      setArmedProduct(undefined);
     };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    document.addEventListener('click', onClickCapture, true);
+    return () => document.removeEventListener('click', onClickCapture, true);
   }, [armed]);
 
   const handleClick = (product: ProductType) => () => {

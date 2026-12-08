@@ -14,6 +14,8 @@ test.describe('Layers indicator', () => {
     await page.getByRole('button', { name: `select${PRODUCT_ID}` }).click();
     const closeButton = page.getByRole('button', { name: `close${PRODUCT_ID}` });
     await expect(closeButton).toBeVisible();
+    // The frosted gradient must not paint over the red armed background.
+    await expect(closeButton).toHaveCSS('background-image', 'none');
     // Other tooltips (e.g. the slider date label) can be visible too, so match by product name.
     await expect(
       page.getByRole('tooltip').filter({ hasText: PRODUCTS[PRODUCT_ID].name }),
