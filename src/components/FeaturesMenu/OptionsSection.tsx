@@ -83,7 +83,7 @@ export function OptionsSection() {
 
   return (
     <div className="w-full px-4 py-3 flex flex-col gap-y-3">
-      <section className="flex flex-col gap-y-2" aria-label="Particles">
+      <section className="flex flex-col gap-y-4" aria-label="Particles">
         <h3 className={SECTION_TITLE_CLASS}>Particles</h3>
 
         <div className="flex items-center justify-between gap-3">
