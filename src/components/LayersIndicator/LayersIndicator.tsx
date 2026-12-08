@@ -32,9 +32,12 @@ export function LayersIndicator({ layers, className }: LayersIndicatorProps) {
   useEffect(() => {
     if (!armed) return;
     const onClickCapture = (e: MouseEvent) => {
-      if (containerRef.current?.contains(e.target as Node)) return;
-      e.stopPropagation();
-      e.preventDefault();
+      const target = e.target as Element;
+      if (containerRef.current?.contains(target)) return;
+      if (target.closest('.mapboxgl-map')) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
       setArmedProduct(undefined);
     };
     document.addEventListener('click', onClickCapture, true);
