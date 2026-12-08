@@ -1,19 +1,12 @@
 import dayjs from 'dayjs';
 import { useMapUIStore } from '@/store';
-import { PRODUCT, SITE_LEGEND_ITEMS, TIMEZONE_LABELS, type SiteProduct } from '@/constants';
-import { WaveBuoyIcon, type IconProps } from '@/components/Icons';
+import { SITE_LEGEND_ITEMS, TIMEZONE_LABELS, type SiteProduct } from '@/constants';
+import { PRODUCT_ICONS } from '@/components/Icons/productIcons';
 
 export type SiteHoverPopupContentProps = {
   site: string;
   date: string;
   product: SiteProduct;
-};
-
-// Icon per site product; typed so a new site product must add one
-const SITE_ICONS: Record<SiteProduct, React.FC<IconProps>> = {
-  [PRODUCT.WAVE_BUOYS]: WaveBuoyIcon,
-  [PRODUCT.MOORING_TIMESERIES_REALTIME]: WaveBuoyIcon,
-  [PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC]: WaveBuoyIcon,
 };
 
 function formatDate(date: string) {
@@ -23,7 +16,7 @@ function formatDate(date: string) {
 
 export function SiteHoverPopupContent({ site, date, product }: SiteHoverPopupContentProps) {
   const { label } = SITE_LEGEND_ITEMS[product];
-  const Icon = SITE_ICONS[product];
+  const Icon = PRODUCT_ICONS[product];
   const timezone = useMapUIStore(s => s.timezone);
 
   return (

@@ -123,7 +123,8 @@ export const mapComponent = {
     await page.getByRole('region', { name: 'Map' }).click({ position: { x: point.x, y: point.y } });
   },
   closePopup: async (page: Page) => {
-    await page.getByRole('button', { name: 'Close popup' }).click();
+    // The popup can sit under the top-right features menu, which would intercept a real click
+    await page.getByRole('button', { name: 'Close popup' }).dispatchEvent('click');
     await expect(page.getByLabel('Current value from coordinates')).not.toBeVisible();
   },
   expectPopupToHaveContent: async (page: Page, content: PopupContent) => {

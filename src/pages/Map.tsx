@@ -13,12 +13,9 @@ import {
   RulerIcon,
   Sidebar,
   SiteLegend,
-  ThermometerIcon,
-  WaterSurfaceIcon,
-  WaveBuoyIcon,
-  WaveIcon,
   Skeleton,
 } from '@/components';
+import { PRODUCT_ICONS } from '@/components/Icons/productIcons';
 import { PRODUCT } from '@/constants';
 import { useViewportSize } from '@/hooks';
 import { useDrawerStore, closeLeftDrawer, openLeftDrawer } from '@/store';
@@ -27,6 +24,18 @@ import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 const MapComponent = lazy(() =>
   import('@/components/MapComponent').then(m => ({ default: m.MapComponent })),
 );
+
+// Products shown in the mobile layers indicator, in display order
+const LAYERS_INDICATOR_PRODUCTS = [
+  PRODUCT.GSLA_OCEAN_GEOSTROPHIC_CURRENT,
+  PRODUCT.GSLA_ANOMALY_SEA_LEVELS,
+  PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC,
+  PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC,
+  PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC,
+  PRODUCT.WAVE_BUOYS,
+  PRODUCT.MOORING_TIMESERIES_REALTIME,
+  PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC,
+];
 
 const MODE_TITLE_PREFIX: Record<string, string> = {
   development: '[DEV] ',
@@ -68,19 +77,10 @@ export function Map() {
           />
           <LayersIndicator
             className="md:hidden absolute top-10 left-4 z-10"
-            layers={[
-              { Icon: WaveIcon, product: PRODUCT.GSLA_OCEAN_GEOSTROPHIC_CURRENT },
-              { Icon: WaterSurfaceIcon, product: PRODUCT.GSLA_ANOMALY_SEA_LEVELS },
-              { Icon: ThermometerIcon, product: PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC },
-              { Icon: ThermometerIcon, product: PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC },
-              { Icon: ThermometerIcon, product: PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC },
-              { Icon: WaveBuoyIcon, product: PRODUCT.WAVE_BUOYS },
-              { Icon: WaveBuoyIcon, product: PRODUCT.MOORING_TIMESERIES_REALTIME },
-              {
-                Icon: WaveBuoyIcon,
-                product: PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC,
-              },
-            ]}
+            layers={LAYERS_INDICATOR_PRODUCTS.map(product => ({
+              Icon: PRODUCT_ICONS[product],
+              product,
+            }))}
           />
           <Suspense
             fallback={

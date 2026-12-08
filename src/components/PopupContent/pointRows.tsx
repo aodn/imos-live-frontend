@@ -2,7 +2,8 @@ import type { ProductManifest } from '@/AtlasRenderingSystem';
 import type { TilesProduct } from '@/constants';
 import { PRODUCT } from '@/constants';
 import type { PointVariable } from '@/api/tiles';
-import { ArrowRightIcon, ThermometerIcon, WaveIcon } from '@/components/Icons';
+import { ArrowRightIcon } from '@/components/Icons';
+import { PRODUCT_ICONS } from '@/components/Icons/productIcons';
 import { roundToTwo, velocityToReadable } from '@/utils';
 import type { SelectedPointRow } from './SelectedPointPopup';
 
@@ -15,6 +16,12 @@ type RowContext = {
 
 type RowBuilder = (ctx: RowContext) => SelectedPointRow[];
 
+// The product's icon from the shared PRODUCT_ICONS map
+function productIcon(product: TilesProduct) {
+  const Icon = PRODUCT_ICONS[product];
+  return <Icon color="ink" className="text-current" />;
+}
+
 type ScalarOptions = {
   // Prefix positive values with "+" (anomalies)
   signed?: boolean;
@@ -23,10 +30,7 @@ type ScalarOptions = {
 };
 
 // One row per variable
-function scalarRows(
-  icon: SelectedPointRow['icon'],
-  { signed = false, toned = false }: ScalarOptions = {},
-): RowBuilder {
+function scalarRows({ signed = false, toned = false }: ScalarOptions = {}): RowBuilder {
   return ({ product, label, variables }) =>
     Object.entries(variables)
       .filter(([, v]) => v.value !== null)
@@ -38,7 +42,7 @@ function scalarRows(
           value: signed && num > 0 ? `+${num.toFixed(2)}` : num.toFixed(2),
           unit: v.units || undefined,
           tone: toned && num > 0 ? 'danger' : 'primary',
-          icon,
+          icon: productIcon(product),
         };
       });
 }
@@ -79,23 +83,15 @@ const categoryRows: RowBuilder = ({ product, label, variables, manifest }) =>
         value: String(category),
         // 0 is no heatwave; categories 1+ are heatwave levels
         tone: category >= 1 ? 'danger' : 'primary',
-        icon: <ThermometerIcon color="ink" className="text-current" />,
+        icon: productIcon(product),
       };
     });
 
 // Add an entry here for each new tiles product
 export const POINT_ROW_BUILDERS: Record<TilesProduct, RowBuilder> = {
   [PRODUCT.GSLA_OCEAN_GEOSTROPHIC_CURRENT]: currentRows,
-  [PRODUCT.GSLA_ANOMALY_SEA_LEVELS]: scalarRows(<WaveIcon color="ink" className="text-current" />, {
-    signed: true,
-    toned: true,
-  }),
-  [PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC]: scalarRows(
-    <ThermometerIcon color="ink" className="text-current" />,
-    { signed: true, toned: true },
-  ),
-  [PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC]: scalarRows(
-    <ThermometerIcon color="ink" className="text-current" />,
-  ),
+  [PRODUCT.GSLA_ANOMALY_SEA_LEVELS]: scalarRows({ signed: true, toned: true }),
+  [PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC]: scalarRows({ signed: true, toned: true }),
+  [PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC]: scalarRows(),
   [PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC]: categoryRows,
 };
