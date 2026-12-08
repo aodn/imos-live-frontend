@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import { cn, formatLatLngToDirectional } from '@/utils';
 import { CloseIcon, LoaderIcon, MapPinIcon } from '@/components/Icons';
 
-export type PopupTone = 'primary' | 'danger';
-
 export type SelectedPointRow = {
   key: string;
   label: string;
@@ -14,7 +12,6 @@ export type SelectedPointRow = {
   value: string;
   unit?: string;
   icon: ReactNode;
-  tone: PopupTone;
 };
 
 export type SelectedPointPopupProps = {
@@ -24,16 +21,6 @@ export type SelectedPointPopupProps = {
   isLoading?: boolean;
   onClose?: () => void;
   className?: string;
-};
-
-const TILE_STYLES: Record<PopupTone, string> = {
-  primary: 'bg-primary-soft/50 text-primary',
-  danger: 'bg-danger-soft text-danger',
-};
-
-const VALUE_STYLES: Record<PopupTone, string> = {
-  primary: 'text-primary',
-  danger: 'text-danger',
 };
 
 // "35.44S, 134.64E" -> "35.44°S, 134.64°E"
@@ -92,22 +79,15 @@ export function SelectedPointPopup({
               className="flex items-center gap-3 px-4 py-3 border-b border-line last:border-b-0"
               aria-label={`${row.label} details`}
             >
-              <div
-                className={cn(
-                  'w-10 h-10 shrink-0 rounded-lg flex items-center justify-center',
-                  TILE_STYLES[row.tone],
-                )}
-              >
+              <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft/50 text-primary">
                 {row.icon}
               </div>
               <div className="flex-1 min-w-0 text-sm text-ink-muted">
                 <p className="first-letter:uppercase">{row.label}</p>
                 {row.detail && <p>{row.detail}</p>}
-                {row.note && (
-                  <p className={cn('text-xs font-medium', VALUE_STYLES[row.tone])}>{row.note}</p>
-                )}
+                {row.note && <p className="text-xs font-medium text-primary">{row.note}</p>}
               </div>
-              <p className={cn('shrink-0 text-right', VALUE_STYLES[row.tone])}>
+              <p className="shrink-0 text-right text-primary">
                 <span className="text-title-sm">{row.value}</span>
                 {row.unit && <span className="text-sm font-medium"> {row.unit}</span>}
               </p>

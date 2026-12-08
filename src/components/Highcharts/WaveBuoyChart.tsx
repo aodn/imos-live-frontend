@@ -175,7 +175,7 @@ const BUOY_RANGE_SELECTOR: Omit<RangeSelectorConfig, 'selected' | 'buttons'> = {
   inputStyle: {
     color: THEME_COLORS.ink,
     fontSize: '12px',
-    fontFamily: 'Arial, sans-serif',
+    fontFamily: 'var(--font-sans)',
     background: 'white',
     border: `1px solid ${THEME_COLORS.line}`,
     zIndex: 10,

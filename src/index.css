@@ -1,3 +1,9 @@
+@import '@fontsource-variable/open-sans/wght.css';
+@import '@fontsource/poppins/latin-300.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-700.css';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
@@ -5,6 +11,9 @@
    Source of truth for UI colors. JS consumers (Mapbox, Highcharts, SVG) read the
    mirrored THEME_COLORS in src/constants/theme.ts. JS-only colors live there too. */
 @theme {
+  --font-sans: 'Open Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
   /* Brand */
   --color-primary: #3b6e8f;
   --color-primary-soft: #c5d8e7;
@@ -17,6 +26,7 @@
   /* Surfaces and borders */
   --color-surface-muted: #f3f6f9;
   --color-surface-sunken: #e4ebf1;
+  --color-surface-sidebar: #f1f6f9;
   --color-line: #d3e0ea;
   --color-line-strong: #a9bccb;
 
@@ -37,6 +47,15 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }
 
 @layer utilities {
@@ -66,24 +85,28 @@ body {
   }
 
   .text-title-lg {
+    font-family: var(--font-heading);
     font-size: 20px;
     line-height: 24px;
     font-weight: 700;
   }
 
   .text-title-md {
+    font-family: var(--font-heading);
     font-size: 20px;
     line-height: 30px;
     font-weight: 500;
   }
 
   .text-title-sm {
+    font-family: var(--font-heading);
     font-size: 17px;
     line-height: 22px;
     font-weight: 500;
   }
 
   .text-title-xs {
+    font-family: var(--font-heading);
     font-size: 16px;
     line-height: 22px;
     font-weight: 500;

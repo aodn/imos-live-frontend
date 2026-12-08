@@ -31,7 +31,6 @@ describe('ocean current rows', () => {
       value: '5.00',
       unit: 'm/s',
       detail: '53° (NE)',
-      tone: 'primary',
     });
   });
 
@@ -43,20 +42,20 @@ describe('ocean current rows', () => {
   });
 });
 
-describe('anomaly rows (signed + toned)', () => {
+describe('anomaly rows (signed)', () => {
   const product = PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC;
   const row = (value: number | null) => build(product, { ssta_mosaic: { value, units: 'degC' } });
 
-  it('prefixes positive values with + and marks them danger', () => {
-    expect(row(0.354)[0]).toMatchObject({ value: '+0.35', unit: 'degC', tone: 'danger' });
+  it('prefixes positive values with +', () => {
+    expect(row(0.354)[0]).toMatchObject({ value: '+0.35', unit: 'degC' });
   });
 
-  it('keeps the minus sign on negative values and marks them primary', () => {
-    expect(row(-0.2)[0]).toMatchObject({ value: '-0.20', tone: 'primary' });
+  it('keeps the minus sign on negative values', () => {
+    expect(row(-0.2)[0]).toMatchObject({ value: '-0.20' });
   });
 
-  it('treats zero as unsigned primary', () => {
-    expect(row(0)[0]).toMatchObject({ value: '0.00', tone: 'primary' });
+  it('treats zero as unsigned', () => {
+    expect(row(0)[0]).toMatchObject({ value: '0.00' });
   });
 
   it('skips null values', () => {
@@ -65,16 +64,16 @@ describe('anomaly rows (signed + toned)', () => {
 
   it('applies the same rule to sea level anomaly', () => {
     const [r] = build(PRODUCT.GSLA_ANOMALY_SEA_LEVELS, { GSLA: { value: 0.1, units: 'm' } });
-    expect(r).toMatchObject({ value: '+0.10', unit: 'm', tone: 'danger' });
+    expect(r).toMatchObject({ value: '+0.10', unit: 'm' });
   });
 });
 
 describe('plain sea surface temperature rows', () => {
-  it('is never danger and has no sign prefix', () => {
+  it('has no sign prefix', () => {
     const [row] = build(PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC, {
       sst_mosaic: { value: 18.426, units: 'degC' },
     });
-    expect(row).toMatchObject({ value: '18.43', unit: 'degC', tone: 'primary' });
+    expect(row).toMatchObject({ value: '18.43', unit: 'degC' });
   });
 
   it('omits the unit when the API returns an empty string', () => {
@@ -92,11 +91,11 @@ describe('MHW category rows', () => {
     build(product, { mhw_category_mosaic: { value, units: '' } }, m)[0];
 
   it('looks up the category name from the manifest flags', () => {
-    expect(row(1, manifest)).toMatchObject({ value: '1', note: 'Moderate', tone: 'danger' });
+    expect(row(1, manifest)).toMatchObject({ value: '1', note: 'Moderate' });
   });
 
-  it('marks category 0 as primary', () => {
-    expect(row(0, manifest)).toMatchObject({ value: '0', note: 'None', tone: 'primary' });
+  it('returns the name for category 0', () => {
+    expect(row(0, manifest)).toMatchObject({ value: '0', note: 'None' });
   });
 
   it('has no note when the manifest lacks the category or is missing', () => {

@@ -3,7 +3,7 @@ import { DATA_COLORS } from '@/constants/theme';
 import { useMapUIStore } from '@/store';
 import { cn } from '@/utils';
 import { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../Button';
 import { TriangleIcon } from '../Icons';
 
@@ -23,18 +23,17 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   // One grey marker per shape in use, since the no-data grey is shared by all site products
   const noDataShapes = [...new Set(enabledSites.map(product => SITE_LEGEND_ITEMS[product].shape))];
 
-  // Collapsed: only the toggle is left, hanging from the top edge at the same horizontal position.
+  // Collapsed: only the toggle is left, as a tab on the right edge of the screen.
   return (
     <div
       className={cn(
         'flex items-center gap-4 w-fit pl-4 rounded-lg',
         className,
-        collapsed ? 'top-0 items-start pointer-events-none' : 'py-1 frosted-panel shadow-md',
+        collapsed ? 'right-0 pl-0 pointer-events-none' : 'py-1 frosted-panel shadow-md',
       )}
       aria-label="Site legends"
     >
-      {/* Hidden (not removed) when collapsed, to keep its width */}
-      <ul className={cn('flex items-center gap-4 text-sm text-ink', { invisible: collapsed })}>
+      <ul className={cn('flex items-center gap-4 text-sm text-ink', { hidden: collapsed })}>
         {enabledSites.map(product => {
           const { label, color, shape } = SITE_LEGEND_ITEMS[product];
           return (
@@ -60,10 +59,10 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
         aria-expanded={!collapsed}
         className={cn(
           'w-8 h-6 pointer-events-auto rounded-full text-ink',
-          collapsed && 'h-5 rounded-t-none rounded-b-lg border-t-0!',
+          collapsed && 'w-5 h-10 rounded-r-none rounded-l-lg border-r-0!',
         )}
       >
-        {collapsed ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
+        {collapsed ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
       </Button>
     </div>
   );
