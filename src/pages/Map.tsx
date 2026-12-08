@@ -71,7 +71,7 @@ export function Map() {
             snapPoints={['85%']}
             children={leftDrawer.content}
             className="absolute!"
-            contentWrapperClassName="px-2"
+            contentWrapperClassName="p-0 bg-surface-sidebar"
             handleHidden
             closeIconHidden
           />
