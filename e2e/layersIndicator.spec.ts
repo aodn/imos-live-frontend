@@ -1,6 +1,7 @@
 import { PRODUCT, PRODUCTS } from '@/constants';
 import { expect, test } from './fixtures';
 import { productEnabledURL } from './utils/constants';
+import { mapComponent } from './utils/mapComponent';
 
 const PRODUCT_ID = PRODUCT.GSLA_ANOMALY_SEA_LEVELS;
 
@@ -33,5 +34,21 @@ test.describe('Layers indicator', () => {
 
     await page.mouse.click(300, 600);
     await expect(page.getByRole('button', { name: `select${PRODUCT_ID}` })).toBeVisible();
+  });
+
+  test('tapping the map while armed only cancels, without opening a popup', async ({ page }) => {
+    await page.goto(productEnabledURL([PRODUCT_ID]));
+    await mapComponent.waitUntilIdle(page);
+
+    await page.getByRole('button', { name: `select${PRODUCT_ID}` }).click();
+    await expect(page.getByRole('button', { name: `close${PRODUCT_ID}` })).toBeVisible();
+
+    // Same click that opens a popup when nothing is armed.
+    await mapComponent.clickAtCoordinates(page, [150.0, -30.0]);
+    await expect(page.getByRole('button', { name: `select${PRODUCT_ID}` })).toBeVisible();
+    await expect(page.getByLabel('Current value from coordinates')).not.toBeVisible();
+
+    // The next tap behaves normally.
+    await mapComponent.openPopup(page);
   });
 });
