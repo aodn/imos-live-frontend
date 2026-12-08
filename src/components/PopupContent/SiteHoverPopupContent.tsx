@@ -1,7 +1,6 @@
+import dayjs from 'dayjs';
 import { useMapUIStore } from '@/store';
 import { TIMEZONE_LABELS } from '@/constants';
-import type { TIMEZONE } from '@/store';
-import { utcToTimezoneString } from '@/utils';
 import { WaveBuoyIcon } from '@/components/Icons';
 
 export type SiteHoverPopupContentProps = {
@@ -10,13 +9,9 @@ export type SiteHoverPopupContentProps = {
   label?: string;
 };
 
-// Falls back to the raw value if the date can't be parsed
-function formatDate(date: string, timezone: TIMEZONE) {
-  try {
-    return utcToTimezoneString(date, timezone, 'DD MMM YYYY');
-  } catch {
-    return date;
-  }
+function formatDate(date: string) {
+  const parsed = dayjs(date);
+  return parsed.isValid() ? parsed.format('DD MMM YYYY') : date;
 }
 
 export function SiteHoverPopupContent({ site, date, label = 'Buoy' }: SiteHoverPopupContentProps) {
@@ -39,7 +34,7 @@ export function SiteHoverPopupContent({ site, date, label = 'Buoy' }: SiteHoverP
       <div className="flex justify-between items-center gap-3 px-4 py-3 border-t border-line">
         <span className="text-sm text-ink-muted">Updated</span>
         <span className="text-sm font-medium text-ink tabular-nums">
-          {formatDate(date, timezone)}{' '}
+          {formatDate(date)}{' '}
           <span className="text-xs font-normal text-ink-subtle">{TIMEZONE_LABELS[timezone]}</span>
         </span>
       </div>
