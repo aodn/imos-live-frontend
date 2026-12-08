@@ -7,7 +7,6 @@ import { WaveBuoyIcon } from '@/components/Icons';
 export type SiteHoverPopupContentProps = {
   site: string;
   date: string;
-  // Site type shown under the name (e.g. "Wave Buoy", "NRS Mooring")
   label?: string;
 };
 
@@ -33,14 +32,15 @@ export function SiteHoverPopupContent({ site, date, label = 'Buoy' }: SiteHoverP
           <WaveBuoyIcon color="ink" className="text-current" />
         </div>
         <div className="min-w-0">
-          <h4 className="text-title-xs text-ink truncate">{site}</h4>
-          <p className="text-body text-ink-muted">{label}</p>
+          <h4 className="text-title-sm text-ink truncate">{site}</h4>
+          <p className="text-sm text-ink-muted">{label}</p>
         </div>
       </div>
       <div className="flex justify-between items-center gap-3 px-4 py-3 border-t border-line">
-        <span className="text-body text-ink-muted">Updated</span>
-        <span className="text-caption text-ink">
-          {formatDate(date, timezone)} {TIMEZONE_LABELS[timezone]}
+        <span className="text-sm text-ink-muted">Updated</span>
+        <span className="text-sm font-medium text-ink tabular-nums">
+          {formatDate(date, timezone)}{' '}
+          <span className="text-xs font-normal text-ink-subtle">{TIMEZONE_LABELS[timezone]}</span>
         </span>
       </div>
     </div>

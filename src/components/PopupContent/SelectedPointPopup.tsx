@@ -60,8 +60,10 @@ export function SelectedPointPopup({
       <div className="flex items-center gap-3 px-4 py-3">
         <MapPinIcon size="base" color="ink-muted" />
         <div className="flex-1 min-w-0">
-          <p className="text-caption tracking-wider uppercase text-ink-muted">Selected point</p>
-          <h4 className="text-title-xs text-ink">{formatCoords(lat, lng)}</h4>
+          <p className="text-xs font-medium tracking-wider uppercase text-ink-muted">
+            Selected point
+          </p>
+          <h4 className="text-title-sm text-ink">{formatCoords(lat, lng)}</h4>
         </div>
         {onClose && (
           <button
@@ -80,7 +82,7 @@ export function SelectedPointPopup({
             <LoaderIcon className="animate-spin" color="ink-muted" size="lg" />
           </div>
         ) : rows.length === 0 ? (
-          <div className="flex justify-center items-center flex-1 p-4 text-ink-muted text-body">
+          <div className="flex justify-center items-center flex-1 p-4 text-ink-muted text-sm">
             No data at this location
           </div>
         ) : (
@@ -98,16 +100,16 @@ export function SelectedPointPopup({
               >
                 {row.icon}
               </div>
-              <div className="flex-1 min-w-0 text-body text-ink-muted">
+              <div className="flex-1 min-w-0 text-sm text-ink-muted">
                 <p className="first-letter:uppercase">{row.label}</p>
                 {row.detail && <p>{row.detail}</p>}
                 {row.note && (
-                  <p className={cn('text-caption', VALUE_STYLES[row.tone])}>{row.note}</p>
+                  <p className={cn('text-xs font-medium', VALUE_STYLES[row.tone])}>{row.note}</p>
                 )}
               </div>
               <p className={cn('shrink-0 text-right', VALUE_STYLES[row.tone])}>
-                <span className="text-title-lg">{row.value}</span>
-                {row.unit && <span className="text-caption"> {row.unit}</span>}
+                <span className="text-title-sm">{row.value}</span>
+                {row.unit && <span className="text-sm font-medium"> {row.unit}</span>}
               </p>
             </div>
           ))
