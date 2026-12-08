@@ -23,7 +23,6 @@ export const Default: Story = {
         detail: '318° (SE)',
         value: '0.17',
         unit: 'm/s',
-        tone: 'primary',
         icon: <ArrowRightIcon color="ink" className="text-current" style={{ rotate: '-318deg' }} />,
       },
       {
@@ -31,7 +30,6 @@ export const Default: Story = {
         label: 'sea surface temperature anomaly',
         value: '+0.35',
         unit: '°C',
-        tone: 'danger',
         icon: <ThermometerIcon color="ink" className="text-current" />,
       },
     ],
@@ -50,7 +48,6 @@ export const SstAndCategory: Story = {
         label: 'sea surface temperature',
         value: '18.42',
         unit: 'degC',
-        tone: 'primary',
         icon: <ThermometerIcon color="ink" className="text-current" />,
       },
       {
@@ -58,7 +55,6 @@ export const SstAndCategory: Story = {
         label: 'MHW Category mosaic',
         note: 'Moderate',
         value: '1',
-        tone: 'danger',
         icon: <ThermometerIcon color="ink" className="text-current" />,
       },
     ],
