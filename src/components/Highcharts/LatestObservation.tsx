@@ -1,6 +1,7 @@
 import type { BuoyItem, SiteDetailsFeature } from '@/types';
 import { cn, utcToTimezoneString, prioritizeKey } from '@/utils';
 import { useMapUIStore } from '@/store';
+import { TIMEZONE_LABELS } from '@/constants';
 import { useMemo } from 'react';
 import { obseravtionVariants, preferredVariant, variantDescription } from './config';
 
@@ -76,7 +77,8 @@ function ObservationCell({
         </div>
         {showTime && field.timeStamp && (
           <div className="text-xs font-light mt-1" data-testid="latest-observation-cell-timestamp">
-            {utcToTimezoneString(field.timeStamp, timezone, 'YYYY-MM-DD HH:mm:ss')}
+            {utcToTimezoneString(field.timeStamp, timezone, 'YYYY-MM-DD HH:mm:ss')}{' '}
+            {TIMEZONE_LABELS[timezone]}
           </div>
         )}
       </div>
@@ -101,7 +103,8 @@ export function ObservationPanel({ observationData }: { observationData: Observa
             <span>Latest Observations</span>
             {latestTimeStamp && !hasMixedTimes && (
               <span className="text-xs font-light ml-2" data-testid="latest-observation-timestamp">
-                {utcToTimezoneString(latestTimeStamp, timezone, 'YYYY-MM-DD HH:mm:ss')}
+                {utcToTimezoneString(latestTimeStamp, timezone, 'YYYY-MM-DD HH:mm:ss')}{' '}
+                {TIMEZONE_LABELS[timezone]}
               </span>
             )}
           </h2>
