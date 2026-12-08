@@ -5,7 +5,7 @@
    Source of truth for UI colors. JS consumers (Mapbox, Highcharts, SVG) read the
    mirrored THEME_COLORS in src/constants/theme.ts. JS-only colors live there too. */
 @theme {
-  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Open Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
   /* Brand */

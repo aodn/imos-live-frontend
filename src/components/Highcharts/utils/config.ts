@@ -40,7 +40,7 @@ export function buildRangeSelectorConfig(rangeSelector?: RangeSelectorConfig, th
     inputStyle: rangeSelector.inputStyle || {
       color: theme?.textColor || DEFAULT_THEME.textColor,
       fontSize: '12px',
-      fontFamily: 'Open Sans, sans-serif',
+      fontFamily: 'var(--font-sans)',
       background: 'white',
       border: `1px solid ${THEME_COLORS.line}`,
       zIndex: 10,
