@@ -1,6 +1,6 @@
 import { SiteHoverPopupContent } from '@/components';
 import { type SiteProduct, ZOOM_LIMIT_TEMP_POINTS_LAYER_ID } from '@/constants';
-import { type ClosePopupFn, coordinateToLngLat, showPopup } from '@/helpers';
+import { coordinateToLngLat, showPopup } from '@/helpers';
 import type { SitePoint, SiteProperties } from '@/types';
 import { useEffect, useRef } from 'react';
 
@@ -51,10 +51,7 @@ export function useSiteHover(
       const popup = showPopup({
         map,
         lngLat,
-        glass: true,
-        PopupContent: (closeFn: ClosePopupFn) => (
-          <SiteHoverPopupContent site={site || ''} date={date} label={label} onClose={closeFn} />
-        ),
+        PopupContent: () => <SiteHoverPopupContent site={site || ''} date={date} label={label} />,
       });
 
       if (popup) {
