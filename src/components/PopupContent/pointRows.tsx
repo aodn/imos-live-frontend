@@ -15,9 +15,6 @@ type RowContext = {
 
 type RowBuilder = (ctx: RowContext) => SelectedPointRow[];
 
-const thermometer = <ThermometerIcon color="ink" className="text-current" />;
-const wave = <WaveIcon color="ink" className="text-current" />;
-
 type ScalarOptions = {
   // Prefix positive values with "+" (anomalies)
   signed?: boolean;
@@ -82,15 +79,23 @@ const categoryRows: RowBuilder = ({ product, label, variables, manifest }) =>
         value: String(category),
         // 0 is no heatwave; categories 1+ are heatwave levels
         tone: category >= 1 ? 'danger' : 'primary',
-        icon: thermometer,
+        icon: <ThermometerIcon color="ink" className="text-current" />,
       };
     });
 
 // Add an entry here for each new tiles product
 export const POINT_ROW_BUILDERS: Record<TilesProduct, RowBuilder> = {
   [PRODUCT.GSLA_OCEAN_GEOSTROPHIC_CURRENT]: currentRows,
-  [PRODUCT.GSLA_ANOMALY_SEA_LEVELS]: scalarRows(wave, { signed: true, toned: true }),
-  [PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC]: scalarRows(thermometer, { signed: true, toned: true }),
-  [PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC]: scalarRows(thermometer),
+  [PRODUCT.GSLA_ANOMALY_SEA_LEVELS]: scalarRows(<WaveIcon color="ink" className="text-current" />, {
+    signed: true,
+    toned: true,
+  }),
+  [PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC]: scalarRows(
+    <ThermometerIcon color="ink" className="text-current" />,
+    { signed: true, toned: true },
+  ),
+  [PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC]: scalarRows(
+    <ThermometerIcon color="ink" className="text-current" />,
+  ),
   [PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC]: categoryRows,
 };
