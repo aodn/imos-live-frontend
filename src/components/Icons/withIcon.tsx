@@ -33,7 +33,8 @@ export function withIcon(
   const WrappedIcon = forwardRef<SVGSVGElement, IconProps>(
     ({ size = 'base', color = 'ink', className, ...rest }, ref) => {
       //size-X is to override shadcn/ui button's behavior to force all direct SVG children to have a consistent size.
-      const defaultClass = 'size-X';
+      // shrink-0 stops flex parents squeezing the icon.
+      const defaultClass = 'size-X shrink-0';
       const sizeClass = `${SIZE_MAP[size as IconSize]}`;
       const colorClass = `${COLOR_MAP[color as Color]}`;
 
