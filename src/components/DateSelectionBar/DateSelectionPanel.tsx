@@ -17,7 +17,7 @@ import { useMapUIStore } from '@/store';
 dayjs.extend(utc);
 
 /** Rendered width (px) of the selection panel. */
-export const SELECTION_PANEL_WIDTH = 192;
+export const SELECTION_PANEL_WIDTH = 212;
 
 const LABEL_FORMAT = 'D MMM YYYY';
 
