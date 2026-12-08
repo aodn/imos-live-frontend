@@ -29,7 +29,7 @@ export function SiteHoverPopupContent({ site, date, product }: SiteHoverPopupCon
           <Icon color="ink" className="text-current" />
         </div>
         <div className="min-w-0">
-          <h4 className="text-title-sm text-ink truncate">{site}</h4>
+          <h4 className="text-title-sm text-ink wrap-break-word">{site}</h4>
           <p className="text-sm text-ink-muted">{label}</p>
         </div>
       </div>
