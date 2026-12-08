@@ -80,8 +80,10 @@ When adding a new product, touch these files in order:
    - **Tiles products** (scalar/particle) — create a dedicated `use<ProductName>Layer.ts` that calls `createScalarAtlasLayer` / `createParticleAtlasLayer`, reusing `useMapboxLayerSetup` (init lifecycle) and `useDidMountEffect` (re-fetch on date change).
    - **Site products** (clustered points like wave buoys & moorings) — don't write a new hook. Register the shared `useUnclusteredSiteLayer` + `useSiteUnclusteredLayerEventHandler`, both parameterized by `product`/fetch fns/unclustered layer ID (these reuse `useMapboxLayerVisibility` for show/hide), add the product to `SITE_GROUP` and to the enabled check of `useSiteClusterLayer`/`useSiteClusterEventHandler` in `MapComponent`. Add the product's unclustered layer ID and its unclustered point styling to `src/constants/layers.ts`. Clusters are shared, so don't add per-product cluster layers.
 4. **`src/components/MapComponent/MapComponent.tsx`** — register the hook(s)
-5. **`src/components/MainSidebar/products.tsx`** — add an entry to `featuredPresentation` with the sidebar-only presentation (`product`, display `title`, `image`, `icon`); `featuredDataset` is derived from it, pulling `description`/`portalLink`/`layerId` from `PRODUCTS` — don't restate those here
-6. **`src/pages/Map.tsx`** — add the product icon entry to the `LayersIndicator`
+5. **`src/components/MainSidebar/products.tsx`** — add an entry to `featuredPresentation` with the sidebar-only presentation (`product`, display `title`, `image`); the icon comes from `PRODUCT_ICONS`; `featuredDataset` is derived from it, pulling `description`/`portalLink`/`layerId` from `PRODUCTS` — don't restate those here
+6. **`src/pages/Map.tsx`** — add the product to `LAYERS_INDICATOR_PRODUCTS` for the `LayersIndicator`
+7. **`src/components/Icons/productIcons.ts`** — add the product's icon to `PRODUCT_ICONS`; the sidebar, `LayersIndicator`, hover popup and click popup all read it (typed, so a missing entry fails the build)
+8. **`src/components/PopupContent/pointRows.tsx`** — tiles products only: add a `POINT_ROW_BUILDERS` entry that turns the product's point response into the click-popup rows (reuse `scalarRows` for plain scalar values)
 
 Layer IDs, paint/layout config and `LAYERS_ORDER` all live in `src/constants/layers.ts`. Always add layers to the map via `addLayerInOrder` (not Mapbox's `addLayer` directly) — and register the new layer's ID in `LAYERS_ORDER`, where the last entry is the top-most layer.
 

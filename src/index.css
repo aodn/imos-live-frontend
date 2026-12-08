@@ -22,6 +22,7 @@
 
   /* Status */
   --color-danger: #d32f2f;
+  --color-danger-soft: #fbdcdc;
   --color-warning: #f59e0b;
   --color-warning-dark: #8a5a00;
   --color-success: #2e7d32;
@@ -124,12 +125,25 @@ body {
   @apply p-0 bg-transparent shadow-none;
 }
 
-.custom-popup .mapboxgl-popup-tip {
-  @apply border-t-white;
+/* Tip tinted like the frosted panel edge instead of Mapbox's solid white, one rule per anchor side */
+.custom-popup.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip,
+.custom-popup.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip,
+.custom-popup.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip {
+  border-top-color: rgb(255 255 255 / 0.85);
 }
 
-.custom-popup-glass .mapboxgl-popup-tip {
-  display: none;
+.custom-popup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip,
+.custom-popup.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip,
+.custom-popup.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip {
+  border-bottom-color: rgb(255 255 255 / 0.85);
+}
+
+.custom-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
+  border-right-color: rgb(255 255 255 / 0.85);
+}
+
+.custom-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+  border-left-color: rgb(255 255 255 / 0.85);
 }
 
 /* Highcharts navigator cursor override */

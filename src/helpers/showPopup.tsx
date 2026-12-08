@@ -15,11 +15,9 @@ type ShowPopUpArgs = {
   map: React.RefObject<mapboxgl.Map | null>;
   lngLat: LngLat;
   PopupContent: (closeFn: ClosePopupFn) => ReactNode;
-  // Frosted-glass content: hides the solid white tip, which would clash with it
-  glass?: boolean;
 };
 
-export function showPopup({ map, PopupContent, lngLat, glass = false }: ShowPopUpArgs) {
+export function showPopup({ map, PopupContent, lngLat }: ShowPopUpArgs) {
   const { lat, lng } = lngLat;
   if (!map.current || lat === undefined || lng === undefined) return;
 
@@ -30,7 +28,7 @@ export function showPopup({ map, PopupContent, lngLat, glass = false }: ShowPopU
   const popup = new mapboxgl.Popup({
     closeButton: false,
     closeOnClick: true,
-    className: glass ? 'custom-popup custom-popup-glass' : 'custom-popup',
+    className: 'custom-popup',
     maxWidth: 'none',
     offset: 10,
   }) as PopupWithRoot;

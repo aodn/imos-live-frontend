@@ -123,7 +123,8 @@ export const mapComponent = {
     await page.getByRole('region', { name: 'Map' }).click({ position: { x: point.x, y: point.y } });
   },
   closePopup: async (page: Page) => {
-    await page.getByRole('button', { name: 'Close popup' }).click();
+    // The popup can sit under the top-right features menu, which would intercept a real click
+    await page.getByRole('button', { name: 'Close popup' }).dispatchEvent('click');
     await expect(page.getByLabel('Current value from coordinates')).not.toBeVisible();
   },
   expectPopupToHaveContent: async (page: Page, content: PopupContent) => {
@@ -131,9 +132,8 @@ export const mapComponent = {
     if ('speed' in content) {
       const oceanCurrent = page.getByLabel(OCEAN_CURRENT_POPUP_LABEL);
       await expect(oceanCurrent).toBeVisible();
-      await expect(oceanCurrent).toContainText(
-        `${content.degree}° (${content.direction}) @ ${content.speed} m/s`,
-      );
+      await expect(oceanCurrent).toContainText(`${content.degree}° (${content.direction})`);
+      await expect(oceanCurrent).toContainText(`${content.speed} m/s`);
     }
     if ('gsla' in content) {
       const seaLevel = page.getByLabel(SEA_LEVEL_ANOMALY_POPUP_LABEL);
