@@ -5,6 +5,9 @@
    Source of truth for UI colors. JS consumers (Mapbox, Highcharts, SVG) read the
    mirrored THEME_COLORS in src/constants/theme.ts. JS-only colors live there too. */
 @theme {
+  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
   /* Brand */
   --color-primary: #3b6e8f;
   --color-primary-soft: #c5d8e7;
@@ -39,6 +42,15 @@ body {
   box-sizing: border-box;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
 @layer utilities {
   /* Custom font size utilities, add these inside ailwind-merge in cn.ts to avoid removed by tailwind-merge */
   .text-body {
@@ -66,24 +78,28 @@ body {
   }
 
   .text-title-lg {
+    font-family: var(--font-heading);
     font-size: 20px;
     line-height: 24px;
     font-weight: 700;
   }
 
   .text-title-md {
+    font-family: var(--font-heading);
     font-size: 20px;
     line-height: 30px;
     font-weight: 500;
   }
 
   .text-title-sm {
+    font-family: var(--font-heading);
     font-size: 17px;
     line-height: 22px;
     font-weight: 500;
   }
 
   .text-title-xs {
+    font-family: var(--font-heading);
     font-size: 16px;
     line-height: 22px;
     font-weight: 500;

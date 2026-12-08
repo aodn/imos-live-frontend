@@ -13,11 +13,11 @@ export function Header({ image, title, className, onMenuClick }: HeaderProps) {
   return (
     <div
       className={cn(
-        'flex items-center gap-x-4 px-8 py-2 md:py-4 -mx-4 border-b border-line',
+        'flex items-center md:justify-center gap-x-6 px-8 py-2 md:py-4 -mx-4 border-b border-line',
         className,
       )}
     >
-      <div className="border-r border-primary flex-1 flex items-center md:justify-center justify-between">
+      <div className="border-r border-primary flex-1 md:flex-none md:pr-6 flex items-center justify-between">
         <Button
           variant="ghost"
           size="icon"
@@ -44,9 +44,16 @@ export function Header({ image, title, className, onMenuClick }: HeaderProps) {
         />
       </div>
 
-      <div className="flex-1">
+      <div className="flex-1 md:flex-none">
         <a href="/">
-          <h1 className="text-title-lg text-primary text-left md:text-center">{title}</h1>
+          <h1
+            className={cn(
+              'text-[22px] font-light leading-normal not-italic',
+              'text-(--Brand---primary-1,#3B6E8F) text-left',
+            )}
+          >
+            {title}
+          </h1>
         </a>
       </div>
     </div>
