@@ -49,7 +49,7 @@ export function Header({ image, title, className, onMenuClick }: HeaderProps) {
           <h1
             className={cn(
               'text-[22px] font-light leading-normal not-italic',
-              'text-(--Brand---primary-1,#3B6E8F) text-left',
+              'text-primary text-left',
             )}
           >
             {title}
