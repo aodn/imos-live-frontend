@@ -18,13 +18,18 @@ type RowBuilder = (ctx: RowContext) => SelectedPointRow[];
 const thermometer = <ThermometerIcon color="ink" className="text-current" />;
 const wave = <WaveIcon color="ink" className="text-current" />;
 
-// Positive values are danger, everything else primary
-function toneOf(value: number) {
-  return value > 0 ? 'danger' : 'primary';
-}
+type ScalarOptions = {
+  // Prefix positive values with "+" (anomalies)
+  signed?: boolean;
+  // Colour by sign: positive is danger, otherwise primary. Only meaningful for anomalies.
+  toned?: boolean;
+};
 
-// One row per variable; `signed` adds a "+" to positive values (anomalies)
-function scalarRows(icon: SelectedPointRow['icon'], signed = false): RowBuilder {
+// One row per variable
+function scalarRows(
+  icon: SelectedPointRow['icon'],
+  { signed = false, toned = false }: ScalarOptions = {},
+): RowBuilder {
   return ({ product, label, variables }) =>
     Object.entries(variables)
       .filter(([, v]) => v.value !== null)
@@ -35,7 +40,7 @@ function scalarRows(icon: SelectedPointRow['icon'], signed = false): RowBuilder 
           label,
           value: signed && num > 0 ? `+${num.toFixed(2)}` : num.toFixed(2),
           unit: v.units || undefined,
-          tone: toneOf(num),
+          tone: toned && num > 0 ? 'danger' : 'primary',
           icon,
         };
       });
@@ -75,7 +80,8 @@ const categoryRows: RowBuilder = ({ product, label, variables, manifest }) =>
         label,
         note: idx >= 0 ? manifest?.flagMeanings?.[idx] : undefined,
         value: String(category),
-        tone: toneOf(category),
+        // 0 is no heatwave; categories 1+ are heatwave levels
+        tone: category >= 1 ? 'danger' : 'primary',
         icon: thermometer,
       };
     });
@@ -83,8 +89,8 @@ const categoryRows: RowBuilder = ({ product, label, variables, manifest }) =>
 // Add an entry here for each new tiles product
 export const POINT_ROW_BUILDERS: Record<TilesProduct, RowBuilder> = {
   [PRODUCT.GSLA_OCEAN_GEOSTROPHIC_CURRENT]: currentRows,
-  [PRODUCT.GSLA_ANOMALY_SEA_LEVELS]: scalarRows(wave, true),
-  [PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC]: scalarRows(thermometer, true),
+  [PRODUCT.GSLA_ANOMALY_SEA_LEVELS]: scalarRows(wave, { signed: true, toned: true }),
+  [PRODUCT.AUSTEMP_HEATWAVE_SSTA_MOSAIC]: scalarRows(thermometer, { signed: true, toned: true }),
   [PRODUCT.AUSTEMP_HEATWAVE_SST_MOSAIC]: scalarRows(thermometer),
   [PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC]: categoryRows,
 };

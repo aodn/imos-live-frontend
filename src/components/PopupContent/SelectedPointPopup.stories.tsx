@@ -29,7 +29,6 @@ export const Default: Story = {
       {
         key: 'ssta',
         label: 'sea surface temperature anomaly',
-        note: 'Warmer than average',
         value: '+0.35',
         unit: '°C',
         tone: 'danger',
@@ -37,6 +36,32 @@ export const Default: Story = {
       },
     ],
     onClose: () => {},
+  },
+};
+
+// Plain SST stays primary; the category note names the heatwave level
+export const SstAndCategory: Story = {
+  args: {
+    lat: -35.44,
+    lng: 134.64,
+    rows: [
+      {
+        key: 'sst',
+        label: 'sea surface temperature',
+        value: '18.42',
+        unit: 'degC',
+        tone: 'primary',
+        icon: <ThermometerIcon color="ink" className="text-current" />,
+      },
+      {
+        key: 'mhw',
+        label: 'MHW Category mosaic',
+        note: 'Moderate',
+        value: '1',
+        tone: 'danger',
+        icon: <ThermometerIcon color="ink" className="text-current" />,
+      },
+    ],
   },
 };
 
