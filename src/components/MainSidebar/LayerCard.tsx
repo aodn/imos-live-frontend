@@ -237,8 +237,8 @@ function CardTrigger({
 }: TriggerArgs & { title: string; icon: ReactNode; isError?: boolean }) {
   const shouldRotate = direction === 'down' ? open : !open;
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex  gap-x-4">
+    <div className="flex items-start justify-between">
+      <div className="flex gap-x-4">
         {icon}
         <h3 className="text-title-sm mb-2">{title}</h3>
       </div>
@@ -246,7 +246,7 @@ function CardTrigger({
         <Button
           variant="ghost"
           size="icon"
-          className={cn({ 'relative z-10': isError })}
+          className={cn('shrink-0', { 'relative z-10': isError })}
           onClick={toggle}
           aria-expanded={open}
           aria-label={`${open ? 'Collapse' : 'Expand'} content`}
