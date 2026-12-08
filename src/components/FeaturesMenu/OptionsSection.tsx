@@ -82,7 +82,7 @@ export function OptionsSection() {
     };
 
   return (
-    <div className="w-full px-4 py-3 flex flex-col gap-y-3">
+    <div className="w-full px-4 py-3 flex flex-col gap-y-4">
       <section className="flex flex-col gap-y-4" aria-label="Particles">
         <h3 className={SECTION_TITLE_CLASS}>Particles</h3>
 
@@ -143,7 +143,7 @@ export function OptionsSection() {
 
       <hr className="border-line" />
 
-      <section className="flex flex-col gap-y-2" aria-label="Map overlays">
+      <section className="flex flex-col gap-y-4" aria-label="Map overlays">
         <h3 className={SECTION_TITLE_CLASS}>Overlays</h3>
 
         <Switch

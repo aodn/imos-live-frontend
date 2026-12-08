@@ -174,13 +174,12 @@ function TilesLegendSection({ product }: { product: TilesProduct }) {
 
   return (
     <>
-      {!isCategoryLegend && (
+      {!isCategoryLegend && paletteOptionKeys.length > 1 && (
         <div className="col-span-12 flex gap-3">
           <Dropdown
             className="flex-1"
             size="sm"
             label="Color palette"
-            disabled={paletteOptionKeys.length <= 1}
             options={paletteOptionKeys.map(key => ({
               label: key,
               value: key,
