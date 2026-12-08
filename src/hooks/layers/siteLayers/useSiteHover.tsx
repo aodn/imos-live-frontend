@@ -13,9 +13,7 @@ export function useSiteHover(
   map: React.RefObject<mapboxgl.Map | null>,
   enabled: boolean,
   unclusteredLayerId: string,
-  // Label for the popup's site row (e.g. "Buoy", "Mooring").
-  label?: string,
-  product?: SiteProduct,
+  product: SiteProduct,
 ) {
   const hoverPopupRef = useRef<mapboxgl.Popup | null>(null);
   const popupCloseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -51,7 +49,9 @@ export function useSiteHover(
       const popup = showPopup({
         map,
         lngLat,
-        PopupContent: () => <SiteHoverPopupContent site={site || ''} date={date} label={label} />,
+        PopupContent: () => (
+          <SiteHoverPopupContent site={site || ''} date={date} product={product} />
+        ),
       });
 
       if (popup) {
@@ -117,5 +117,5 @@ export function useSiteHover(
         hoverPopupRef.current = null;
       }
     };
-  }, [enabled, map, unclusteredLayerId, label, product]);
+  }, [enabled, map, unclusteredLayerId, product]);
 }

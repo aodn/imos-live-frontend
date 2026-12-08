@@ -1,12 +1,19 @@
 import dayjs from 'dayjs';
 import { useMapUIStore } from '@/store';
-import { TIMEZONE_LABELS } from '@/constants';
-import { WaveBuoyIcon } from '@/components/Icons';
+import { PRODUCT, SITE_LEGEND_ITEMS, TIMEZONE_LABELS, type SiteProduct } from '@/constants';
+import { WaveBuoyIcon, type IconProps } from '@/components/Icons';
 
 export type SiteHoverPopupContentProps = {
   site: string;
   date: string;
-  label?: string;
+  product: SiteProduct;
+};
+
+// Icon per site product; typed so a new site product must add one
+const SITE_ICONS: Record<SiteProduct, React.FC<IconProps>> = {
+  [PRODUCT.WAVE_BUOYS]: WaveBuoyIcon,
+  [PRODUCT.MOORING_TIMESERIES_REALTIME]: WaveBuoyIcon,
+  [PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC]: WaveBuoyIcon,
 };
 
 function formatDate(date: string) {
@@ -14,7 +21,9 @@ function formatDate(date: string) {
   return parsed.isValid() ? parsed.format('DD MMM YYYY') : date;
 }
 
-export function SiteHoverPopupContent({ site, date, label = 'Buoy' }: SiteHoverPopupContentProps) {
+export function SiteHoverPopupContent({ site, date, product }: SiteHoverPopupContentProps) {
+  const { label } = SITE_LEGEND_ITEMS[product];
+  const Icon = SITE_ICONS[product];
   const timezone = useMapUIStore(s => s.timezone);
 
   return (
@@ -24,7 +33,7 @@ export function SiteHoverPopupContent({ site, date, label = 'Buoy' }: SiteHoverP
     >
       <div className="flex items-center gap-3 px-4 py-3">
         <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft/50 text-primary">
-          <WaveBuoyIcon color="ink" className="text-current" />
+          <Icon color="ink" className="text-current" />
         </div>
         <div className="min-w-0">
           <h4 className="text-title-sm text-ink truncate">{site}</h4>
