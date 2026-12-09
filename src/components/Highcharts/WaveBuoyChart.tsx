@@ -309,7 +309,12 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
         lng={lng}
         lastReading={lastReading}
         onClose={onClose}
-        actions={<ExportMenu onExport={handleExport} />}
+        actions={
+          // Export is hidden on mobile to make room for the close button.
+          <div className="max-md:hidden">
+            <ExportMenu onExport={handleExport} />
+          </div>
+        }
       />
       <ObservationPanel observationData={observationData} />
       <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-sm">

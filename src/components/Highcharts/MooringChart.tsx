@@ -418,7 +418,10 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
         actions={
           <>
             {selectors}
-            <ExportMenu onExport={handleExport} />
+            {/* Export is hidden on mobile to make room for the close button. */}
+            <div className="max-md:hidden">
+              <ExportMenu onExport={handleExport} />
+            </div>
           </>
         }
       />
