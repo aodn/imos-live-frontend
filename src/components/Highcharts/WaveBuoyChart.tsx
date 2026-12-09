@@ -18,6 +18,7 @@ import {
 } from './config';
 import { ObservationPanel } from './LatestObservation';
 import { SiteChartHeader } from './SiteChartHeader';
+import { SiteChartSkeleton } from './SiteChartSkeleton';
 import { ChartRangeBar } from './ChartRangeBar';
 import { ExportMenu, type ExportFormat } from './ExportMenu';
 import { runChartExport } from './utils';
@@ -275,10 +276,18 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
   // Render-time guard for the defensive empty-data case (see useMemo on buoyChartData).
   if (!buoyChartData) return null;
   const [lng, lat] = buoyChartData.geometry.coordinates;
-  if (isError || isLoading || isLatestWaveBuoyDateLoading || isFeatureEmpty) {
-    let message = 'Sorry! No Data for this buoy.';
-    if (isError) message = 'Sorry! Failed to load data for this buoy.';
-    else if (isLoading || isLatestWaveBuoyDateLoading) message = 'Loading…';
+  if (isLoading || (isLatestWaveBuoyDateLoading && !isError)) {
+    return (
+      <div className="flex w-full flex-col gap-4">
+        <SiteChartHeader site={buoy} lat={lat} lng={lng} onClose={onClose} />
+        <SiteChartSkeleton label="Loading wave data…" cards={2} />
+      </div>
+    );
+  }
+  if (isError || isFeatureEmpty) {
+    const message = isError
+      ? 'Sorry! Failed to load data for this buoy.'
+      : 'Sorry! No Data for this buoy.';
     return (
       <div>
         <SiteChartHeader site={buoy} lat={lat} lng={lng} onClose={onClose} />

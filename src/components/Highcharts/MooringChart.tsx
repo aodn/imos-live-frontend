@@ -20,6 +20,7 @@ import { LineChart } from './LineChart';
 import type { LineChartExposedMethods, SeriesData, TooltipFormatterContext } from './type';
 import { ObservationPanel, type ObservationData } from './LatestObservation';
 import { SiteChartHeader } from './SiteChartHeader';
+import { SiteChartSkeleton } from './SiteChartSkeleton';
 import { ChartRangeBar } from './ChartRangeBar';
 import { ExportMenu, type ExportFormat } from './ExportMenu';
 import { runChartExport } from './utils';
@@ -354,10 +355,18 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
   // Render-time guard for the defensive empty-data case (see useMemo on mooringChartData).
   if (!mooringChartData) return null;
   const [lng, lat] = mooringChartData.geometry.coordinates;
-  if (isError || isLoading || isLatestMooringDateLoading || seriesData.length === 0) {
-    let message = 'Sorry! No Data for this mooring.';
-    if (isError) message = 'Sorry! Failed to load data for this mooring.';
-    else if (isLoading || isLatestMooringDateLoading) message = 'Loading…';
+  if (isLoading || (isLatestMooringDateLoading && !isError)) {
+    return (
+      <div className="flex w-full flex-col gap-4">
+        <SiteChartHeader site={site} lat={lat} lng={lng} onClose={onClose} />
+        <SiteChartSkeleton label="Loading mooring data…" cards={3} />
+      </div>
+    );
+  }
+  if (isError || seriesData.length === 0) {
+    const message = isError
+      ? 'Sorry! Failed to load data for this mooring.'
+      : 'Sorry! No Data for this mooring.';
     return (
       <div>
         <SiteChartHeader site={site} lat={lat} lng={lng} onClose={onClose} />

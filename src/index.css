@@ -139,6 +139,16 @@ h6 {
   }
 }
 
+/* Moves a dash highlight along a path with pathLength=1 */
+@keyframes wave-travel {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Reposition Mapbox logo top-right of the map */
 .mapboxgl-ctrl-bottom-right {
   top: 4px !important;
