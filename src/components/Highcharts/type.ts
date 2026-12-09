@@ -63,6 +63,8 @@ export type ExportConfig = {
   formats?: ('png' | 'jpeg' | 'pdf' | 'svg' | 'csv' | 'xls')[];
   buttons?: Highcharts.ExportingButtonsOptions;
   selectedDate?: string;
+  // Drawn on the exported image only; the live chart title stays off.
+  title?: string;
 };
 
 // NEW: Range Selector Type Interfaces

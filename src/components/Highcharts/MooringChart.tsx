@@ -466,6 +466,7 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
           exporting={{
             enabled: true,
             selectedDate,
+            title: site,
             filename: () => {
               const { min, max } = getFilenameRange() ?? {};
               return min && max ? `${site}_${min}_${max}` : `${site}`;

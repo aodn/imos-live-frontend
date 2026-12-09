@@ -40,6 +40,9 @@ type ChartWithExports = Highcharts.Chart & {
  *  methods. We type the handler bodies loosely and cast on assignment. */
 type MenuItemOnClick = NonNullable<Highcharts.ExportingMenuObject['onclick']>;
 
+// Top margin (px) that fits the export title above the plot.
+const EXPORT_TITLE_MARGIN_TOP = 56;
+
 /**
  * Render the chart as an SVG, paint it onto a canvas, optionally compose an
  * `ExportPanel` (with a frosted-glass background sampled from the chart) on
@@ -53,6 +56,7 @@ function makeDownloadHandler(
   ext: string,
   getFilename: () => string,
   selectedDate: string | undefined,
+  exportTitle?: string,
 ) {
   return async function (this: Highcharts.Chart) {
     const chart = this as ChartWithExports;
@@ -61,7 +65,23 @@ function makeDownloadHandler(
     const scale = 2;
 
     const svg = chart.getSVG({
-      chart: { width, height },
+      chart: {
+        width,
+        height,
+        // Make room for the title above the plot.
+        ...(exportTitle ? { marginTop: EXPORT_TITLE_MARGIN_TOP } : {}),
+      },
+      ...(exportTitle
+        ? {
+            title: {
+              text: exportTitle,
+              align: 'right' as const,
+              x: -10,
+              y: 22,
+              style: { fontSize: '16px', fontWeight: 'bold' },
+            },
+          }
+        : {}),
       rangeSelector: { enabled: true, inputEnabled: true, buttons: [] },
       navigator: { enabled: true },
       scrollbar: { enabled: true },
@@ -223,6 +243,7 @@ export function buildExportingConfig(exportingConfig: ExportConfig): Highcharts.
           'png',
           getFilename,
           selectedDate,
+          exportingConfig.title,
         ) as unknown as MenuItemOnClick,
       },
       downloadCSV: {

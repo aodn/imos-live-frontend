@@ -355,6 +355,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
           exporting={{
             enabled: true,
             selectedDate,
+            title: buoy,
             filename: () => {
               const { min, max } = getFilenameRange() ?? {};
               return min && max ? `${buoy}-waves_${min}_${max}` : `${buoy}-waves`;
