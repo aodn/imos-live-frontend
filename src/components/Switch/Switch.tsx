@@ -16,6 +16,7 @@ type SwitchProps = {
   description?: string;
   labelPosition?: 'left' | 'right' | 'top' | 'bottom';
   showIcons?: boolean;
+  hoverEffect?: boolean;
   customColors?: {
     on?: string;
     off?: string;
@@ -44,6 +45,7 @@ export function Switch({
   description,
   labelPosition = 'right',
   showIcons = false,
+  hoverEffect = true,
   customColors,
   rounded = 'full',
   className,
@@ -116,7 +118,9 @@ export function Switch({
       onClick={handleToggle}
       disabled={disabled}
       className={cn(
-        'relative inline-flex items-center transition-colors duration-200 ease-in-out',
+        'group relative inline-flex items-center transition-[color,background-color,filter,box-shadow] duration-200 ease-in-out',
+        hoverEffect &&
+          'enabled:hover:brightness-110 enabled:hover:ring-4 enabled:hover:ring-primary/20',
         'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary ',
         config.track,
         config.padding,
@@ -133,7 +137,8 @@ export function Switch({
     >
       <span
         className={cn(
-          'inline-block transform transition-transform duration-200 ease-in-out shadow-md',
+          'inline-block transform transition-[transform,translate,scale,box-shadow] duration-200 ease-in-out shadow-md',
+          hoverEffect && 'group-enabled:group-hover:shadow-lg group-enabled:group-hover:scale-105',
           'flex items-center justify-center',
           config.thumb,
           isOn ? config.translate : 'translate-x-0',
