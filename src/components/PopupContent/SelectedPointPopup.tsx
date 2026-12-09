@@ -39,19 +39,16 @@ export function SelectedPointPopup({
   return (
     <div
       className={cn(
-        'w-64 md:w-96 min-h-25 flex flex-col frosted-panel rounded-2xl shadow-xl overflow-hidden',
+        'w-72 md:w-100 min-h-25 flex flex-col frosted-panel rounded-xl shadow-lg overflow-hidden',
         className,
       )}
       aria-label="Current value from coordinates"
     >
-      <div className="flex items-center gap-3 px-4 py-3">
-        <MapPinIcon size="base" color="ink-muted" />
-        <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium tracking-wider uppercase text-ink-muted">
-            Selected point
-          </p>
-          <h4 className="text-title-sm text-ink">{formatCoords(lat, lng)}</h4>
+      <div className="flex items-center gap-3 py-3.5 pl-4 pr-2">
+        <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft/50 text-primary">
+          <MapPinIcon size="base" color="ink" className="text-current" />
         </div>
+        <h4 className="flex-1 min-w-0 text-title-xs text-ink">{formatCoords(lat, lng)}</h4>
         {onClose && (
           <button
             onClick={onClose}
@@ -76,20 +73,22 @@ export function SelectedPointPopup({
           rows.map(row => (
             <div
               key={row.key}
-              className="flex items-center gap-3 px-4 py-3 border-b border-line last:border-b-0"
+              className="mx-4 flex items-center gap-3 py-3.5 border-b border-line last:border-b-0"
               aria-label={`${row.label} details`}
             >
               <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft/50 text-primary">
                 {row.icon}
               </div>
-              <div className="flex-1 min-w-0 text-sm text-ink-muted">
-                <p className="first-letter:uppercase">{row.label}</p>
-                {row.detail && <p>{row.detail}</p>}
+              <div className="flex-1 min-w-0 text-ink-muted">
+                <p className="text-sm font-medium first-letter:uppercase">{row.label}</p>
+                {row.detail && <p className="text-xs mt-0.5">{row.detail}</p>}
                 {row.note && <p className="text-xs font-medium text-primary">{row.note}</p>}
               </div>
-              <p className="shrink-0 text-right text-primary">
-                <span className="text-title-sm">{row.value}</span>
-                {row.unit && <span className="text-sm font-medium"> {row.unit}</span>}
+              <p className="shrink-0 text-right text-ink">
+                <span className="text-title-xs">{row.value}</span>
+                {row.unit && (
+                  <span className="text-sm font-semibold text-ink-muted"> {row.unit}</span>
+                )}
               </p>
             </div>
           ))
