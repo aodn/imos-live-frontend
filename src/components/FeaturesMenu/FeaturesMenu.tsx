@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IconProps } from '../Icons';
 import { CloseIcon } from '../Icons';
 import { Button } from '../Button';
@@ -61,6 +61,23 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
     fn?.();
   };
 
+  const pressedInsideRef = useRef(false);
+
+  // Click outside closes an open panel, except the measure tool.
+  useEffect(() => {
+    if (!selectedPanel || distanceMeasurementEnabled) return;
+    pressedInsideRef.current = false;
+    const handleMouseDown = () => {
+      if (pressedInsideRef.current) {
+        pressedInsideRef.current = false;
+        return;
+      }
+      setSelectedPanel(undefined);
+    };
+    document.addEventListener('mousedown', handleMouseDown);
+    return () => document.removeEventListener('mousedown', handleMouseDown);
+  }, [selectedPanel, distanceMeasurementEnabled]);
+
   const panel = activePanel && PANELS[activePanel];
   const PanelIcon = features.find(f => f.label === activePanel)?.icon;
 
@@ -75,6 +92,9 @@ export function FeaturesMenu({ features, className, iconSize = 'xl' }: FeaturesM
     <aside
       className={cn('flex items-start', className)}
       aria-label="Map features configuration menu"
+      onMouseDownCapture={() => {
+        pressedInsideRef.current = true;
+      }}
     >
       {panel && (
         <div
