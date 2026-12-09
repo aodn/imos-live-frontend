@@ -35,7 +35,7 @@ export function ExportMenu({ onExport, className }: ExportMenuProps) {
           aria-expanded={isOpen}
           data-testid="chart-export-button"
           onClick={toggle}
-          className={cn('size-8 max-md:hidden', className)}
+          className={cn('size-8', className)}
         >
           <MenuIcon className="text-current" size="lg" />
         </Button>

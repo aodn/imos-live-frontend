@@ -6,7 +6,7 @@ import type { SiteFeature } from '@/types';
 import type { TIMEZONE } from '@/store';
 import { toSiteChartData } from '@/helpers';
 import { utcToTimezoneString } from '@/utils';
-import { useDidMountEffect } from '@/hooks';
+import { useDidMountEffect, useViewportSize } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef } from 'react';
 import {
@@ -159,6 +159,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
   const selectedDate = useMapUIStore(s => s.date);
   const timezone = useMapUIStore(s => s.timezone);
   const chartRef = useRef<LineChartExposedMethods>(null);
+  const { isSmallScreen } = useViewportSize();
 
   const { data: latestWaveBuoyDate, isLoading: isLatestWaveBuoyDateLoading } = useQuery(
     siteLatestDateQueryOptions(PRODUCT.WAVE_BUOYS, timezone),
@@ -309,7 +310,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
         lng={lng}
         lastReading={lastReading}
         onClose={onClose}
-        actions={<ExportMenu onExport={handleExport} />}
+        actions={isSmallScreen ? undefined : <ExportMenu onExport={handleExport} />}
       />
       <ObservationPanel observationData={observationData} />
       <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-sm">
