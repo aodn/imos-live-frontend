@@ -12,7 +12,7 @@ import type { TIMEZONE } from '@/store';
 import { toMooringChannels, toSiteChartData, type MooringChannel } from '@/helpers';
 import { utcToTimezoneString } from '@/utils';
 import { Dropdown } from '@/components/Dropdown';
-import { useDidMountEffect, useViewportSize } from '@/hooks';
+import { useDidMountEffect } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { colors, PRIMARY_COLOR } from './config';
@@ -182,7 +182,6 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
   const selectedDate = useMapUIStore(s => s.date);
   const timezone = useMapUIStore(s => s.timezone);
   const chartRef = useRef<LineChartExposedMethods>(null);
-  const { isSmallScreen } = useViewportSize();
   // The single variable currently shown; defaults to temperature.
   const [selectedVar, setSelectedVar] = useState<MooringDataVariants>('TEMP');
   // The instrument currently shown, where the site can choose between several.
@@ -419,7 +418,10 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
         actions={
           <>
             {selectors}
-            {!isSmallScreen && <ExportMenu onExport={handleExport} />}
+            {/* Export is hidden on mobile to make room for the close button. */}
+            <div className="max-md:hidden">
+              <ExportMenu onExport={handleExport} />
+            </div>
           </>
         }
       />
