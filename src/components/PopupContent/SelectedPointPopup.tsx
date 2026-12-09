@@ -45,7 +45,7 @@ export function SelectedPointPopup({
       aria-label="Current value from coordinates"
     >
       <div className="flex items-center gap-3 py-3.5 pl-4 pr-2">
-        <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft/50 text-primary">
+        <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft text-primary">
           <MapPinIcon size="base" color="ink" className="text-current" />
         </div>
         <h4 className="flex-1 min-w-0 text-title-xs text-ink">{formatCoords(lat, lng)}</h4>
@@ -66,7 +66,7 @@ export function SelectedPointPopup({
             <LoaderIcon className="animate-spin" color="ink-muted" size="lg" />
           </div>
         ) : rows.length === 0 ? (
-          <div className="flex justify-center items-center flex-1 p-4 text-ink-muted text-sm">
+          <div className="flex justify-center items-center flex-1 p-4 text-ink-muted text-xs">
             No data at this location
           </div>
         ) : (
@@ -76,19 +76,17 @@ export function SelectedPointPopup({
               className="mx-4 flex items-center gap-3 py-3.5 border-b border-line last:border-b-0"
               aria-label={`${row.label} details`}
             >
-              <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft/50 text-primary">
+              <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft text-primary">
                 {row.icon}
               </div>
-              <div className="flex-1 min-w-0 text-ink-muted">
-                <p className="text-sm font-medium first-letter:uppercase">{row.label}</p>
+              <div className="flex-1 min-w-0 text-ink">
+                <p className="text-xs first-letter:uppercase">{row.label}</p>
                 {row.detail && <p className="text-xs mt-0.5">{row.detail}</p>}
                 {row.note && <p className="text-xs font-medium text-primary">{row.note}</p>}
               </div>
               <p className="shrink-0 text-right text-ink">
-                <span className="text-title-xs">{row.value}</span>
-                {row.unit && (
-                  <span className="text-sm font-semibold text-ink-muted"> {row.unit}</span>
-                )}
+                <span className="text-xs">{row.value}</span>
+                {row.unit && <span className="text-xs"> {row.unit}</span>}
               </p>
             </div>
           ))
