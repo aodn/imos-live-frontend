@@ -1,6 +1,6 @@
 import { THEME_COLORS } from '@/constants/theme';
 import { getEstuarineMooringDetails, getMooringDetails, siteLatestDateQueryOptions } from '@/api';
-import { PRODUCT, SITE_MIN_DATE, type MooringProduct } from '@/constants';
+import { PRODUCT, SITE_MIN_DATE, TIMEZONE_LABELS, type MooringProduct } from '@/constants';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
 import type {
@@ -111,7 +111,7 @@ function buildMooringTooltipHTML(
     'YYYY-MM-DD HH:mm:ss',
   );
 
-  let html = `<div style="font-size: 12px;"><b>Time:</b> ${datetime}<br/>`;
+  let html = `<div style="font-size: 12px;"><b>Time:</b> ${datetime} ${TIMEZONE_LABELS[timezone]}<br/>`;
   for (const point of points) {
     const value = point.y?.toFixed(2) ?? '–';
     html += `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${value}${unit ? ` ${unit}` : ''}</b><br/>`;

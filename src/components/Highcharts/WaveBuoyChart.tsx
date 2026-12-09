@@ -1,6 +1,6 @@
 import { THEME_COLORS } from '@/constants/theme';
 import { getWaveBuoyDetails, siteLatestDateQueryOptions } from '@/api';
-import { PRODUCT, SITE_MIN_DATE } from '@/constants';
+import { PRODUCT, SITE_MIN_DATE, TIMEZONE_LABELS } from '@/constants';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
 import type { SiteFeature } from '@/types';
@@ -70,7 +70,7 @@ function buildBuoyTooltipHTML(context: TooltipFormatterContext, timezone: TIMEZO
   if (points.length === 0) return '';
 
   const datetime = utcToTimezoneString(points[0].x as number, timezone, 'YYYY-MM-DD HH:mm:ss');
-  let html = `<div style="font-size: 12px;"><b>Time:</b> ${datetime}<br/>`;
+  let html = `<div style="font-size: 12px;"><b>Time:</b> ${datetime} ${TIMEZONE_LABELS[timezone]}<br/>`;
 
   for (const point of points) {
     if (point.series.name === VariantReadableName[buoyDataDirectionVariant]) {
