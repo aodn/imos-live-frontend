@@ -45,9 +45,12 @@ export function SiteChartHeader({
 }: SiteChartHeaderProps) {
   return (
     <header
-      className={cn('flex flex-wrap items-center justify-between gap-3 pt-1 pb-2', className)}
+      className={cn(
+        'relative flex flex-wrap items-center justify-between gap-3 pt-1 pb-2',
+        className,
+      )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 max-md:pr-10">
         <h2 data-testid="site-chart-title" className="truncate text-2xl font-bold text-ink">
           {site}
         </h2>
@@ -67,7 +70,7 @@ export function SiteChartHeader({
               size="icon"
               aria-label="close drawer"
               onClick={onClose}
-              className="size-8"
+              className="size-8 max-md:absolute max-md:right-0 max-md:top-0"
             >
               <CloseIcon className="text-current" size="xl" />
             </Button>

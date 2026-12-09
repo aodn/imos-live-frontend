@@ -32,6 +32,8 @@ When creating a UI component, also create a Storybook story alongside it (`MyCom
 - A default state
 - One variant example (if applicable)
 
+When you need a button, use the `Button` component from `@/components/Button` instead of a raw `<button>` element.
+
 ### Styling
 
 Use the `cn` utility from `@/utils` to merge Tailwind classes:
