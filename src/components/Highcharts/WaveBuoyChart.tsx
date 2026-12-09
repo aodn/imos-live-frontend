@@ -37,6 +37,7 @@ const WAVE_BUOY_DATA_GAP_THRESHOLD_MS = 60 * 60 * 1000;
 type WaveBuoyChartProps = {
   waveBuoysData: Omit<SiteFeature, 'type'>[];
   showDirection?: boolean;
+  onClose?: () => void;
 };
 
 // HTML string for the shared tooltip. Iterate every point at the hovered x (shared
@@ -141,7 +142,7 @@ function buildBuoyXAxisConfig(selectedDate: string, timezone: TIMEZONE): Highcha
   };
 }
 
-export function WaveBuoyChart({ waveBuoysData, showDirection }: WaveBuoyChartProps) {
+export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuoyChartProps) {
   // toWaveBuoyChartData throws on empty input. Compute defensively so hooks below
   // stay in the same order across renders; render-time guard happens after the hooks.
   const buoyChartData = useMemo(
@@ -280,7 +281,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection }: WaveBuoyChartPro
     else if (isLoading || isLatestWaveBuoyDateLoading) message = 'Loading…';
     return (
       <div>
-        <SiteChartHeader site={buoy} lat={lat} lng={lng} />
+        <SiteChartHeader site={buoy} lat={lat} lng={lng} onClose={onClose} />
         <p className="pt-2">{message}</p>
       </div>
     );
@@ -293,6 +294,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection }: WaveBuoyChartPro
         lat={lat}
         lng={lng}
         lastReading={lastReading}
+        onClose={onClose}
         actions={<ExportMenu onExport={handleExport} />}
       />
       <ObservationPanel observationData={observationData} />

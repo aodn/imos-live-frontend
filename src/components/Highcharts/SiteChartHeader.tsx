@@ -1,3 +1,5 @@
+import { Button } from '@/components/Button';
+import { CloseIcon, MapPinIcon } from '@/components/Icons';
 import { useMapUIStore } from '@/store';
 import { cn, formatLatLngToDirectional } from '@/utils';
 import type { ReactNode } from 'react';
@@ -11,6 +13,7 @@ type SiteChartHeaderProps = {
   lastReading?: number;
   // Controls on the right, e.g. instrument and variable selectors.
   actions?: ReactNode;
+  onClose?: () => void;
   className?: string;
 };
 
@@ -37,18 +40,40 @@ export function SiteChartHeader({
   lng,
   lastReading,
   actions,
+  onClose,
   className,
 }: SiteChartHeaderProps) {
   return (
-    <header className={cn('flex flex-wrap items-end justify-between gap-3', className)}>
-      <div className="flex min-w-0 flex-col items-start gap-1.5">
-        {lastReading !== undefined && <StatusPill lastReading={lastReading} />}
+    <header
+      className={cn('flex flex-wrap items-center justify-between gap-3 pt-1 pb-2', className)}
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
         <h2 data-testid="site-chart-title" className="truncate text-2xl font-bold text-ink">
           {site}
         </h2>
-        <p className="text-xs text-ink-muted">{formatLatLngToDirectional(lat, lng)}</p>
+        <p className="flex items-center gap-1 text-xs font-semibold text-ink">
+          <MapPinIcon size="sm" className="text-current" aria-hidden />
+          {formatLatLngToDirectional(lat, lng)}
+        </p>
+        {lastReading !== undefined && <StatusPill lastReading={lastReading} />}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {(actions || onClose) && (
+        <div className="flex items-center gap-2">
+          {actions}
+          {onClose && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="close drawer"
+              onClick={onClose}
+              className="size-8"
+            >
+              <CloseIcon className="text-current" size="xl" />
+            </Button>
+          )}
+        </div>
+      )}
     </header>
   );
 }

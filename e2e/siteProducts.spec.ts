@@ -61,6 +61,10 @@ test.describe('Site details panel', () => {
       await expect(
         page.getByTestId('range-button').and(page.locator('[aria-pressed="true"]')),
       ).toHaveCount(1);
+
+      // The header's close button closes the drawer.
+      await page.getByRole('button', { name: 'close drawer', exact: true }).click();
+      await expect(page.getByTestId('site-chart-title')).toHaveCount(0);
     });
   }
 });

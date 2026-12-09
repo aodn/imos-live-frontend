@@ -23,7 +23,7 @@ import {
   getMooringSitesByDate,
   getWaveBuoySitesByDate,
 } from '@/api';
-import { useMapUIStore, openBottomDrawer } from '@/store';
+import { useMapUIStore, openBottomDrawer, closeBottomDrawer } from '@/store';
 import { cn } from '@/utils';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -180,7 +180,11 @@ export const MapComponent = memo(function MapComponent() {
     if (waveBuoysClickedPointData) {
       openBottomDrawer(
         <Suspense fallback={<div>Loading...</div>}>
-          <WaveBuoyChart waveBuoysData={waveBuoysClickedPointData} showDirection />
+          <WaveBuoyChart
+            waveBuoysData={waveBuoysClickedPointData}
+            showDirection
+            onClose={closeBottomDrawer}
+          />
         </Suspense>,
         SITE_SNAP_POINTS,
       );
@@ -195,6 +199,7 @@ export const MapComponent = memo(function MapComponent() {
             key={PRODUCT.MOORING_TIMESERIES_REALTIME}
             product={PRODUCT.MOORING_TIMESERIES_REALTIME}
             mooringData={mooringClickedPointData}
+            onClose={closeBottomDrawer}
           />
         </Suspense>,
         SITE_SNAP_POINTS,
@@ -210,6 +215,7 @@ export const MapComponent = memo(function MapComponent() {
             key={PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC}
             product={PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC}
             mooringData={estuarineMooringClickedPointData}
+            onClose={closeBottomDrawer}
           />
         </Suspense>,
         SITE_SNAP_POINTS,

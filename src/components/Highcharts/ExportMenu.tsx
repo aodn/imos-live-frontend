@@ -1,3 +1,4 @@
+import { Button } from '@/components/Button';
 import { Dropdown } from '@/components/Dropdown';
 import { MenuIcon } from '@/components/Icons';
 import { cn } from '@/utils';
@@ -27,19 +28,18 @@ export function ExportMenu({ onExport, className }: ExportMenuProps) {
       dropdownClassName="left-auto right-0 w-44"
       onChange={value => onExport(value as ExportFormat)}
       renderTrigger={({ toggle, isOpen }) => (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           aria-label="Export chart"
           aria-expanded={isOpen}
           data-testid="chart-export-button"
           onClick={toggle}
-          className={cn(
-            'flex size-8 cursor-pointer items-center justify-center rounded-md border border-line bg-white text-ink hover:border-line-strong',
-            className,
-          )}
+          className={cn('size-8', className)}
         >
-          <MenuIcon className="size-4" />
-        </button>
+          <MenuIcon className="text-current" size="lg" />
+        </Button>
       )}
     />
   );

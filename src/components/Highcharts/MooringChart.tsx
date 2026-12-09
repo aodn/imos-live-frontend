@@ -76,6 +76,7 @@ function selectChannels(feature?: MooringDetailsFeature): MooringChannel[] {
 type MooringChartProps = {
   product: MooringProduct;
   mooringData: Omit<SiteFeature, 'type'>[];
+  onClose?: () => void;
 };
 
 // Shared tooltip for the active variable: one row per depth, values labelled with
@@ -165,7 +166,7 @@ function buildMooringYAxis(variable?: MooringVariableMeta): Highcharts.YAxisOpti
   ];
 }
 
-export function MooringChart({ product, mooringData }: MooringChartProps) {
+export function MooringChart({ product, mooringData, onClose }: MooringChartProps) {
   const { getDetails, variables } = MOORING_CHART_CONFIG[product];
   const mooringChartData = useMemo(
     () => (mooringData.length > 0 ? toSiteChartData(mooringData) : null),
@@ -359,7 +360,7 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
     else if (isLoading || isLatestMooringDateLoading) message = 'Loading…';
     return (
       <div>
-        <SiteChartHeader site={site} lat={lat} lng={lng} />
+        <SiteChartHeader site={site} lat={lat} lng={lng} onClose={onClose} />
         <p className="pt-2">{message}</p>
       </div>
     );
@@ -399,6 +400,7 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
         lat={lat}
         lng={lng}
         lastReading={lastReading}
+        onClose={onClose}
         actions={
           <>
             {selectors}

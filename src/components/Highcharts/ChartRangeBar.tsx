@@ -1,3 +1,4 @@
+import { Button } from '@/components/Button';
 import { cn } from '@/utils';
 
 type ChartRangeBarProps = {
@@ -29,21 +30,23 @@ export function ChartRangeBar({
         className="inline-flex gap-0.5 rounded-xl bg-surface-muted p-1"
       >
         {buttons.map((button, index) => (
-          <button
+          <Button
             key={button.text}
             type="button"
+            variant="ghost"
+            size="sm"
+            isActive={index === activeIndex}
             aria-pressed={index === activeIndex}
             data-testid="range-button"
             onClick={() => onSelect(index)}
+            // Primary background when selected or hovered.
             className={cn(
-              'min-w-9 cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors',
-              index === activeIndex
-                ? 'bg-primary text-white'
-                : 'text-ink-muted hover:bg-primary hover:text-white',
+              'h-7 min-w-9 rounded-lg px-2.5 text-xs font-semibold hover:bg-primary hover:text-white',
+              index !== activeIndex && 'text-ink-muted',
             )}
           >
             {button.text}
-          </button>
+          </Button>
         ))}
       </div>
     </div>
