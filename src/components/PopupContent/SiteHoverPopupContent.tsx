@@ -25,19 +25,18 @@ export function SiteHoverPopupContent({ site, date, product }: SiteHoverPopupCon
       aria-label={`Current ${label.toLowerCase()} information`}
     >
       <div className="flex items-center gap-3 px-4 py-3.5">
-        <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft/50 text-primary">
+        <div className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center bg-primary-soft text-primary">
           <Icon color="ink" className="text-current" />
         </div>
         <div className="min-w-0">
           <h4 className="text-title-xs text-ink wrap-break-word">{site}</h4>
-          <p className="text-sm font-medium text-ink-muted">{label}</p>
+          <p className="text-xs text-ink">{label}</p>
         </div>
       </div>
       <div className="flex justify-between items-center gap-3 px-4 py-3.5 border-t border-line">
-        <span className="text-sm font-medium text-ink-muted">Updated</span>
-        <span className="text-sm font-medium text-ink tabular-nums">
-          {formatDate(date)}{' '}
-          <span className="text-sm font-semibold text-ink-muted">{TIMEZONE_LABELS[timezone]}</span>
+        <span className="text-xs text-ink">Updated</span>
+        <span className="text-xs text-ink tabular-nums">
+          {formatDate(date)} <span className="text-xs text-ink">{TIMEZONE_LABELS[timezone]}</span>
         </span>
       </div>
     </div>

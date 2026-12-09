@@ -15,8 +15,13 @@ export {
   buildTitleConfig,
   buildTooltipConfig,
 } from './config';
-export { buildExportingConfig } from './exporting';
-export { calculateDataRange, calculateDateRange, generateDynamicButtons } from './dataRange';
-export type { DataRange } from './dataRange';
+export { buildExportingConfig, runChartExport } from './exporting';
+export {
+  buttonDurationMs,
+  calculateDataRange,
+  calculateDateRange,
+  generateDynamicButtons,
+} from './dataRange';
+export type { DataRange, DynamicButton } from './dataRange';
 export { createDirectionArrow, processDirectionData } from './directionArrow';
 export { generateSeriesStyles, processSeries, sanitizeMarker } from './series';

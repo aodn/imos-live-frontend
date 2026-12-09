@@ -1,4 +1,3 @@
-import { THEME_COLORS } from '@/constants/theme';
 import { getWaveBuoyDetails, siteLatestDateQueryOptions } from '@/api';
 import { PRODUCT, SITE_MIN_DATE, TIMEZONE_LABELS } from '@/constants';
 import dayjs from 'dayjs';
@@ -6,7 +5,7 @@ import utc from 'dayjs/plugin/utc.js';
 import type { SiteFeature } from '@/types';
 import type { TIMEZONE } from '@/store';
 import { toSiteChartData } from '@/helpers';
-import { formatLatLngToDirectional, utcToTimezoneString } from '@/utils';
+import { utcToTimezoneString } from '@/utils';
 import { useDidMountEffect } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef } from 'react';
@@ -17,20 +16,23 @@ import {
   readableVariantName,
   VariantReadableName,
 } from './config';
-import { LatestObservation } from './LatestObservation';
+import { ObservationPanel } from './LatestObservation';
+import { SiteChartHeader } from './SiteChartHeader';
+import { SiteChartSkeleton } from './SiteChartSkeleton';
+import { ChartRangeBar } from './ChartRangeBar';
+import { ExportMenu } from './ExportMenu';
+import { runChartExport } from './utils';
+import { useSiteChartRange } from './useSiteChartRange';
+import { formatRangeLabel } from './utils/siteReading';
+import { buildObservationData } from './utils/observationData';
 import { LineChart } from './LineChart';
 import type {
+  ExportFormat,
   LineChartExposedMethods,
-  RangeSelectorConfig,
   SeriesData,
   TooltipFormatterContext,
 } from './type';
-import {
-  calculateDataRange,
-  generateDynamicButtons,
-  generateSeriesStyles,
-  processDirectionData,
-} from './utils';
+import { generateSeriesStyles, processDirectionData } from './utils';
 import { useMapUIStore } from '@/store';
 import type Highcharts from 'highcharts/highstock';
 
@@ -41,25 +43,8 @@ const WAVE_BUOY_DATA_GAP_THRESHOLD_MS = 60 * 60 * 1000;
 type WaveBuoyChartProps = {
   waveBuoysData: Omit<SiteFeature, 'type'>[];
   showDirection?: boolean;
+  onClose?: () => void;
 };
-
-// HTML string for the Highcharts title (rendered via useHTML on the chart).
-function formatBuoyTitle(buoy: string, lng: number, lat: number): string {
-  return `<span style="font-size: 18px; font-weight: 600;">${buoy}</span> <span style="font-size: 14px;">(${formatLatLngToDirectional(
-    lat,
-    lng,
-  )})</span>`;
-}
-
-// JSX equivalent for the loading/error/empty branches — React would otherwise escape the HTML.
-function BuoyTitleHeading({ buoy, lng, lat }: { buoy: string; lng: number; lat: number }) {
-  return (
-    <h2 className="text-center font-bold">
-      <span className="text-lg font-semibold">{buoy}</span>{' '}
-      <span className="text-sm font-normal">({formatLatLngToDirectional(lat, lng)})</span>
-    </h2>
-  );
-}
 
 // HTML string for the shared tooltip. Iterate every point at the hovered x (shared
 // tooltip) so both the wave-height line and the direction strip contribute — otherwise
@@ -163,33 +148,7 @@ function buildBuoyXAxisConfig(selectedDate: string, timezone: TIMEZONE): Highcha
   };
 }
 
-// Static range-selector chrome; `selected` and `buttons` are filled in per render.
-const BUOY_RANGE_SELECTOR: Omit<RangeSelectorConfig, 'selected' | 'buttons'> = {
-  enabled: true,
-  inputEnabled: false,
-  buttonPosition: { align: 'left', x: 0, y: 0 },
-  inputPosition: { align: 'right', x: 0, y: 0 },
-  inputBoxBorderColor: THEME_COLORS.line,
-  inputBoxWidth: 120,
-  inputBoxHeight: 20,
-  inputStyle: {
-    color: THEME_COLORS.ink,
-    fontSize: '12px',
-    fontFamily: 'var(--font-sans)',
-    background: 'white',
-    border: `1px solid ${THEME_COLORS.line}`,
-    zIndex: 10,
-    opacity: 1,
-    textAlign: 'center',
-    padding: '2px 4px',
-  },
-  inputDateFormat: '%Y-%m-%d',
-  inputEditDateFormat: '%Y-%m-%d',
-  floating: false,
-  y: -32,
-};
-
-export function WaveBuoyChart({ waveBuoysData, showDirection }: WaveBuoyChartProps) {
+export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuoyChartProps) {
   // toWaveBuoyChartData throws on empty input. Compute defensively so hooks below
   // stay in the same order across renders; render-time guard happens after the hooks.
   const buoyChartData = useMemo(
@@ -199,7 +158,6 @@ export function WaveBuoyChart({ waveBuoysData, showDirection }: WaveBuoyChartPro
   const buoy = buoyChartData?.site ?? '';
   const selectedDate = useMapUIStore(s => s.date);
   const timezone = useMapUIStore(s => s.timezone);
-  const visibleRangeRef = useRef<{ min: string; max: string } | null>(null);
   const chartRef = useRef<LineChartExposedMethods>(null);
 
   const { data: latestWaveBuoyDate, isLoading: isLatestWaveBuoyDateLoading } = useQuery(
@@ -260,25 +218,26 @@ export function WaveBuoyChart({ waveBuoysData, showDirection }: WaveBuoyChartPro
     return [regularSeries, directionSeries].filter((s): s is SeriesData => s !== null);
   }, [feature?.properties, isFeatureEmpty, showDirection]);
 
-  const dynamicButtons = useMemo(() => {
-    const dataRange = calculateDataRange(seriesData);
-    return generateDynamicButtons(dataRange, '12H');
-  }, [seriesData]);
+  const observationData = useMemo(
+    () => (isFeatureEmpty ? [] : buildObservationData(feature)),
+    [feature, isFeatureEmpty],
+  );
+  const lastReading = useMemo(() => {
+    const times = observationData.flatMap(f =>
+      typeof f.timeStamp === 'number' ? [f.timeStamp] : [],
+    );
+    return times.length > 0 ? Math.max(...times) : undefined;
+  }, [observationData]);
 
-  //select middle button.
-  const defaultSelected = useMemo(() => {
-    const buttonCount = dynamicButtons.length;
-    if (buttonCount <= 2) return buttonCount - 1;
-    return Math.floor(buttonCount / 2);
-  }, [dynamicButtons]);
-
-  const title = buoyChartData
-    ? formatBuoyTitle(
-        buoy,
-        buoyChartData.geometry.coordinates[0],
-        buoyChartData.geometry.coordinates[1],
-      )
-    : '';
+  const {
+    buttons,
+    activeIndex,
+    range,
+    selectButton,
+    handleChartLoad,
+    handleRangeSelect,
+    getFilenameRange,
+  } = useSiteChartRange(chartRef, seriesData, timezone);
 
   const tooltipFormatter = useCallback(
     (context: TooltipFormatterContext) => buildBuoyTooltipHTML(context, timezone),
@@ -314,112 +273,110 @@ export function WaveBuoyChart({ waveBuoysData, showDirection }: WaveBuoyChartPro
     );
   }, [selectedDate, timezone]);
 
-  const updateVisibleRange = useCallback(
-    (min: number, max: number) => {
-      visibleRangeRef.current = {
-        min: utcToTimezoneString(min, timezone, 'YYYYMMDD'),
-        max: utcToTimezoneString(max, timezone, 'YYYYMMDD'),
-      };
-    },
-    [timezone],
-  );
-
-  const handleChartLoad = useCallback(
-    (chart: Highcharts.Chart) => {
-      const { min, max } = chart.xAxis[0].getExtremes();
-      updateVisibleRange(min, max);
-    },
-    [updateVisibleRange],
+  const handleExport = useCallback(
+    (format: ExportFormat) => runChartExport(chartRef.current?.getChartInstance(), format),
+    [],
   );
 
   // Render-time guard for the defensive empty-data case (see useMemo on buoyChartData).
   if (!buoyChartData) return null;
   const [lng, lat] = buoyChartData.geometry.coordinates;
-  if (isError)
+  if (isLoading || (isLatestWaveBuoyDateLoading && !isError)) {
     return (
-      <div>
-        <BuoyTitleHeading buoy={buoy} lng={lng} lat={lat} />
-        <p>Sorry! Failed to load data for this buoy.</p>
+      <div className="flex w-full flex-col gap-4">
+        <SiteChartHeader site={buoy} lat={lat} lng={lng} onClose={onClose} />
+        <SiteChartSkeleton label="Loading wave data…" cards={2} />
       </div>
     );
-  if (isLoading || isLatestWaveBuoyDateLoading)
+  }
+  if (isError || isFeatureEmpty) {
+    const message = isError
+      ? 'Sorry! Failed to load data for this buoy.'
+      : 'Sorry! No Data for this buoy.';
     return (
       <div>
-        <BuoyTitleHeading buoy={buoy} lng={lng} lat={lat} />
-        <p>Loading…</p>
+        <SiteChartHeader site={buoy} lat={lat} lng={lng} onClose={onClose} />
+        <p className="pt-2">{message}</p>
       </div>
     );
-  if (isFeatureEmpty)
-    return (
-      <div>
-        <BuoyTitleHeading buoy={buoy} lng={lng} lat={lat} />
-        <p>Sorry! No Data for this buoy.</p>
-      </div>
-    );
+  }
 
   return (
-    <div className="w-full">
-      <LineChart
-        ref={chartRef}
-        // Drive updates imperatively via the ref (see useDidMountEffect above) instead of
-        // re-rendering from props: an in-place chart.update after a series swap leaves the
-        // range-selector buttons unresponsive and resets the zoom.
-        allowChartUpdate={false}
-        width={'100%'}
-        height={500}
-        series={seriesData}
-        title={title}
-        turboThreshold={4000}
-        onChartLoad={handleChartLoad}
-        onRangeSelect={updateVisibleRange}
-        rangeSelector={{
-          ...BUOY_RANGE_SELECTOR,
-          selected: defaultSelected,
-          buttons: dynamicButtons,
-        }}
-        navigator={{
-          enabled: true,
-          height: 50,
-          margin: 10,
-        }}
-        chart={{
-          marginTop: 28,
-          marginBottom: 40,
-          spacing: [10, 10, 10, 10],
-        }}
-        // @ts-expect-error — `useUTC` is a valid runtime `time` option; the public type omits it.
-        time={{ useUTC: timezone === 'UTC' }}
-        scrollbar={{ enabled: true, height: 20 }}
-        responsive={true}
-        xAxis={xAxisConfig}
-        yAxis={yAxisConfig}
-        plotOptions={{
-          series: {
-            clip: true,
-            cropThreshold: 0,
-            gapSize: WAVE_BUOY_DATA_GAP_THRESHOLD_MS,
-            gapUnit: 'value',
-          },
-        }}
-        legend={{ enabled: false }}
-        exporting={{
-          enabled: true,
-          selectedDate,
-          filename: () => {
-            const { min, max } = visibleRangeRef.current ?? {};
-            return min && max ? `${buoy}-waves_${min}_${max}` : `${buoy}-waves`;
-          },
-          formats: ['png', 'csv', 'xls'],
-        }}
-        tooltip={{
-          shared: true,
-          split: false,
-          useHTML: true,
-          customFormatter: tooltipFormatter,
-        }}
+    <div className="flex w-full flex-col gap-4">
+      <SiteChartHeader
+        site={buoy}
+        lat={lat}
+        lng={lng}
+        lastReading={lastReading}
+        onClose={onClose}
+        actions={<ExportMenu onExport={handleExport} />}
       />
-      {/* feature is non-null here — isFeatureEmpty already early-returned above. */}
-      <LatestObservation feature={feature!} />
+      <ObservationPanel observationData={observationData} />
+      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-sm">
+        <ChartRangeBar
+          rangeLabel={range ? formatRangeLabel(range.min, range.max, timezone) : null}
+          buttons={buttons}
+          activeIndex={activeIndex}
+          onSelect={selectButton}
+        />
+        <LineChart
+          ref={chartRef}
+          // Drive updates imperatively via the ref (see useDidMountEffect above) instead of
+          // re-rendering from props: an in-place chart.update after a series swap resets the zoom.
+          allowChartUpdate={false}
+          width={'100%'}
+          height={500}
+          series={seriesData}
+          // The header above shows the site name.
+          title=""
+          turboThreshold={4000}
+          onChartLoad={handleChartLoad}
+          onRangeSelect={handleRangeSelect}
+          navigator={{
+            enabled: true,
+            height: 50,
+            margin: 10,
+          }}
+          chart={{
+            marginTop: 28,
+            marginBottom: 40,
+            spacing: [10, 10, 10, 10],
+          }}
+          // @ts-expect-error — `useUTC` is a valid runtime `time` option; the public type omits it.
+          time={{ useUTC: timezone === 'UTC' }}
+          scrollbar={{ enabled: true, height: 20 }}
+          responsive={true}
+          xAxis={xAxisConfig}
+          yAxis={yAxisConfig}
+          plotOptions={{
+            series: {
+              clip: true,
+              cropThreshold: 0,
+              gapSize: WAVE_BUOY_DATA_GAP_THRESHOLD_MS,
+              gapUnit: 'value',
+            },
+          }}
+          legend={{ enabled: false }}
+          exporting={{
+            enabled: true,
+            selectedDate,
+            title: buoy,
+            filename: () => {
+              const { min, max } = getFilenameRange() ?? {};
+              return min && max ? `${buoy}-waves_${min}_${max}` : `${buoy}-waves`;
+            },
+            formats: ['png', 'csv', 'xls'],
+            // The header's export menu replaces the chart's own button.
+            buttons: { contextButton: { enabled: false } },
+          }}
+          tooltip={{
+            shared: true,
+            split: false,
+            useHTML: true,
+            customFormatter: tooltipFormatter,
+          }}
+        />
+      </div>
     </div>
   );
 }

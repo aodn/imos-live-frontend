@@ -1,6 +1,8 @@
 import { createElement } from 'react';
 import { snapdom } from '@zumer/snapdom';
 import type Highcharts from 'highcharts/highstock';
+// The modules below need the core loaded first, whatever order callers import in.
+import 'highcharts/highstock';
 // Highcharts 12.4.0+ auto-registers these on import.
 import 'highcharts/modules/accessibility';
 import 'highcharts/modules/boost';
@@ -12,7 +14,7 @@ import { ExportPanel } from '@/components';
 import { canvasRootGenerator, pinExportLogoImg } from '@/helpers';
 import { doubleRAF } from '@/utils';
 import imosLogo from '@/assets/imos_logo_with_title.webp';
-import type { ExportConfig } from '../type';
+import type { ExportConfig, ExportFormat } from '../type';
 
 /** Decodes the IMOS logo into the browser cache so the ExportPanel's `<img>` is
  *  `complete` the moment it mounts. Otherwise `pinExportLogoImg` sees offsetWidth=0
@@ -38,6 +40,9 @@ type ChartWithExports = Highcharts.Chart & {
  *  methods. We type the handler bodies loosely and cast on assignment. */
 type MenuItemOnClick = NonNullable<Highcharts.ExportingMenuObject['onclick']>;
 
+// Top margin (px) that fits the export title above the plot.
+const EXPORT_TITLE_MARGIN_TOP = 56;
+
 /**
  * Render the chart as an SVG, paint it onto a canvas, optionally compose an
  * `ExportPanel` (with a frosted-glass background sampled from the chart) on
@@ -51,6 +56,7 @@ function makeDownloadHandler(
   ext: string,
   getFilename: () => string,
   selectedDate: string | undefined,
+  exportTitle?: string,
 ) {
   return async function (this: Highcharts.Chart) {
     const chart = this as ChartWithExports;
@@ -59,7 +65,23 @@ function makeDownloadHandler(
     const scale = 2;
 
     const svg = chart.getSVG({
-      chart: { width, height },
+      chart: {
+        width,
+        height,
+        // Make room for the title above the plot.
+        ...(exportTitle ? { marginTop: EXPORT_TITLE_MARGIN_TOP } : {}),
+      },
+      ...(exportTitle
+        ? {
+            title: {
+              text: exportTitle,
+              align: 'right' as const,
+              x: -10,
+              y: 22,
+              style: { fontSize: '16px', fontWeight: 'bold' },
+            },
+          }
+        : {}),
       rangeSelector: { enabled: true, inputEnabled: true, buttons: [] },
       navigator: { enabled: true },
       scrollbar: { enabled: true },
@@ -221,6 +243,7 @@ export function buildExportingConfig(exportingConfig: ExportConfig): Highcharts.
           'png',
           getFilename,
           selectedDate,
+          exportingConfig.title,
         ) as unknown as MenuItemOnClick,
       },
       downloadCSV: {
@@ -250,4 +273,15 @@ export function buildExportingConfig(exportingConfig: ExportConfig): Highcharts.
       },
     },
   };
+}
+
+/** Runs one of the chart's export menu items (image, CSV, Excel) from outside the chart. */
+export function runChartExport(
+  chart: Highcharts.Chart | null | undefined,
+  format: ExportFormat,
+): void {
+  const handler = chart?.options.exporting?.menuItemDefinitions?.[format]?.onclick as
+    | ((this: Highcharts.Chart) => void)
+    | undefined;
+  if (chart) handler?.call(chart);
 }

@@ -47,12 +47,24 @@ test.describe('Site details panel', () => {
       // Retry the click: the layer's click handler can attach just after the source loads.
       await expect(async () => {
         await mapComponent.clickAtCoordinates(page, site.coordinates);
-        await expect(page.getByText('Latest Observations')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('site-chart-title')).toBeVisible({ timeout: 2000 });
       }).toPass();
       await expect(
         page.getByTestId('latest-observation-value').filter({ hasText: site.latestValue }),
       ).toBeVisible();
-      await expect(page.locator('.highcharts-title').filter({ hasText: site.name })).toBeVisible();
+      await expect(page.getByTestId('site-chart-title')).toHaveText(site.name);
+      // The range bar shows the visible range and marks the matching button.
+      await expect(page.getByTestId('chart-range-label')).not.toBeEmpty();
+      // The export menu sits in the header, not inside the chart.
+      await page.getByTestId('chart-export-button').click();
+      await expect(page.getByText('Download CSV')).toBeVisible();
+      await expect(
+        page.getByTestId('range-button').and(page.locator('[aria-pressed="true"]')),
+      ).toHaveCount(1);
+
+      // The header's close button closes the drawer.
+      await page.getByRole('button', { name: 'close drawer', exact: true }).click();
+      await expect(page.getByTestId('site-chart-title')).toHaveCount(0);
     });
   }
 });

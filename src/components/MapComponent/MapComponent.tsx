@@ -23,8 +23,8 @@ import {
   getMooringSitesByDate,
   getWaveBuoySitesByDate,
 } from '@/api';
-import { useMapUIStore, openBottomDrawer } from '@/store';
-import { cn, isSmallScreen } from '@/utils';
+import { useMapUIStore, openBottomDrawer, closeBottomDrawer } from '@/store';
+import { cn } from '@/utils';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { lazy, memo, Suspense, useEffect } from 'react';
@@ -51,9 +51,8 @@ const MooringChart = lazy(() =>
   import('../Highcharts/MooringChart').then(m => ({ default: m.MooringChart })),
 );
 
-const SITE_SNAP_POINTS = (
-  isSmallScreen() ? ['70%', '90%'] : [620, 700]
-) as DrawerProps['snapPoints'];
+// Site chart drawers take 75% of the viewport height.
+const SITE_SNAP_POINTS: DrawerProps['snapPoints'] = ['75%'];
 
 export const MapComponent = memo(function MapComponent() {
   const {
@@ -181,7 +180,11 @@ export const MapComponent = memo(function MapComponent() {
     if (waveBuoysClickedPointData) {
       openBottomDrawer(
         <Suspense fallback={<div>Loading...</div>}>
-          <WaveBuoyChart waveBuoysData={waveBuoysClickedPointData} showDirection />
+          <WaveBuoyChart
+            waveBuoysData={waveBuoysClickedPointData}
+            showDirection
+            onClose={closeBottomDrawer}
+          />
         </Suspense>,
         SITE_SNAP_POINTS,
       );
@@ -196,6 +199,7 @@ export const MapComponent = memo(function MapComponent() {
             key={PRODUCT.MOORING_TIMESERIES_REALTIME}
             product={PRODUCT.MOORING_TIMESERIES_REALTIME}
             mooringData={mooringClickedPointData}
+            onClose={closeBottomDrawer}
           />
         </Suspense>,
         SITE_SNAP_POINTS,
@@ -211,6 +215,7 @@ export const MapComponent = memo(function MapComponent() {
             key={PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC}
             product={PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC}
             mooringData={estuarineMooringClickedPointData}
+            onClose={closeBottomDrawer}
           />
         </Suspense>,
         SITE_SNAP_POINTS,

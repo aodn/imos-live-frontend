@@ -57,12 +57,17 @@ export type TooltipConfig = Highcharts.TooltipOptions & {
   customFormatter?: (context: TooltipFormatterContext) => string;
 };
 
+// Chart export menu actions; keys of `menuItemDefinitions` in the export config.
+export type ExportFormat = 'downloadPNG' | 'downloadCSV' | 'downloadXLS';
+
 export type ExportConfig = {
   enabled?: boolean;
   filename?: string | (() => string);
   formats?: ('png' | 'jpeg' | 'pdf' | 'svg' | 'csv' | 'xls')[];
   buttons?: Highcharts.ExportingButtonsOptions;
   selectedDate?: string;
+  // Drawn on the exported image only; the live chart title stays off.
+  title?: string;
 };
 
 // NEW: Range Selector Type Interfaces
