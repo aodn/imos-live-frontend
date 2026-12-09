@@ -15,6 +15,7 @@ import { fitDefaultView } from '@/helpers';
 import { setSidebarOpen, useMapUIStore, useSidebarStore } from '@/store';
 import { useShallow } from 'zustand/shallow';
 import { SCALAR_TILES_GROUP, PRODUCTS } from '@/constants';
+import { Tooltip } from '../Tooltip';
 import { CategoryColorScaleBar, LinearColorScaleBar, LogColorScaleBar } from '../ColorScaleBar';
 
 export function MapControlPanel({
@@ -92,61 +93,73 @@ export function MapControlPanel({
   };
   return (
     <div className={cn('flex flex-col gap-y-2 items-center', className)}>
-      <Button
-        variant="glass"
-        size="icon"
-        aria-label={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-        onClick={isSidebarOpen ? handleCloseFullScreen : handleOpenFullScreen}
-        className="p-2"
-        disabled={isMapOnOperation}
+      <Tooltip content={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'} side="right">
+        <Button
+          variant="glass"
+          size="icon"
+          aria-label={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+          onClick={isSidebarOpen ? handleCloseFullScreen : handleOpenFullScreen}
+          className="p-2"
+          disabled={isMapOnOperation}
+        >
+          {isSidebarOpen ? (
+            <FullScreenIcon className="text-current" size="sm" />
+          ) : (
+            <CloseFullScreenIcon className="text-current" size="sm" />
+          )}
+        </Button>
+      </Tooltip>
+      <Tooltip content={'Zoom in'} side="right">
+        <Button
+          variant="glass"
+          size="icon"
+          aria-label="Zoom in"
+          onClick={handleZoomIn}
+          className="rounded-full p-1"
+          disabled={isMapOnOperation}
+        >
+          <PlusIcon className="text-current" size="lg" />
+        </Button>
+      </Tooltip>
+      <Tooltip content={'Zoom out'} side="right">
+        <Button
+          variant="glass"
+          size="icon"
+          aria-label="Zoom out"
+          onClick={handleZoomOut}
+          className="rounded-full p-1"
+          disabled={isMapOnOperation}
+        >
+          <MinusIcon className="text-current" size="lg" />
+        </Button>
+      </Tooltip>
+      <Tooltip content={'Reset map view'} side="right">
+        <Button
+          variant="glass"
+          size="icon"
+          aria-label="Zoom reset"
+          onClick={handleResetZoom}
+          className="rounded-full p-1"
+          disabled={isMapOnOperation}
+        >
+          <RenewIcon className="text-current" size="lg" />
+        </Button>
+      </Tooltip>
+      <Tooltip
+        content={isMapTooNarrow ? 'Widen the map to enable image export' : 'Download map image'}
+        side="right"
       >
-        {isSidebarOpen ? (
-          <FullScreenIcon className="text-current" size="sm" />
-        ) : (
-          <CloseFullScreenIcon className="text-current" size="sm" />
-        )}
-      </Button>
-      <Button
-        variant="glass"
-        size="icon"
-        aria-label="Zoom in"
-        onClick={handleZoomIn}
-        className="rounded-full p-1"
-        disabled={isMapOnOperation}
-      >
-        <PlusIcon className="text-current" size="lg" />
-      </Button>
-      <Button
-        variant="glass"
-        size="icon"
-        aria-label="Zoom out"
-        onClick={handleZoomOut}
-        className="rounded-full p-1"
-        disabled={isMapOnOperation}
-      >
-        <MinusIcon className="text-current" size="lg" />
-      </Button>
-      <Button
-        variant="glass"
-        size="icon"
-        aria-label="Zoom reset"
-        onClick={handleResetZoom}
-        className="rounded-full p-1"
-        disabled={isMapOnOperation}
-      >
-        <RenewIcon className="text-current" size="lg" />
-      </Button>
-      <Button
-        variant="glass"
-        size="icon"
-        aria-label="download map"
-        onClick={downloadMapImage}
-        className="rounded-full p-1"
-        disabled={isMapOnOperation || isMapTooNarrow}
-        title={isMapTooNarrow ? 'Widen the map to enable image export' : undefined}
-      >
-        <DownloadIcon className="text-current" size="lg" />
-      </Button>
+        <Button
+          variant="glass"
+          size="icon"
+          aria-label="download map"
+          onClick={downloadMapImage}
+          className="rounded-full p-1"
+          disabled={isMapOnOperation || isMapTooNarrow}
+        >
+          <DownloadIcon className="text-current" size="lg" />
+        </Button>
+      </Tooltip>
     </div>
   );
 }
