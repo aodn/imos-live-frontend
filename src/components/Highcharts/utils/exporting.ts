@@ -14,7 +14,7 @@ import { ExportPanel } from '@/components';
 import { canvasRootGenerator, pinExportLogoImg } from '@/helpers';
 import { doubleRAF } from '@/utils';
 import imosLogo from '@/assets/imos_logo_with_title.webp';
-import type { ExportConfig } from '../type';
+import type { ExportConfig, ExportFormat } from '../type';
 
 /** Decodes the IMOS logo into the browser cache so the ExportPanel's `<img>` is
  *  `complete` the moment it mounts. Otherwise `pinExportLogoImg` sees offsetWidth=0
@@ -278,7 +278,7 @@ export function buildExportingConfig(exportingConfig: ExportConfig): Highcharts.
 /** Runs one of the chart's export menu items (image, CSV, Excel) from outside the chart. */
 export function runChartExport(
   chart: Highcharts.Chart | null | undefined,
-  format: 'downloadPNG' | 'downloadCSV' | 'downloadXLS',
+  format: ExportFormat,
 ): void {
   const handler = chart?.options.exporting?.menuItemDefinitions?.[format]?.onclick as
     | ((this: Highcharts.Chart) => void)

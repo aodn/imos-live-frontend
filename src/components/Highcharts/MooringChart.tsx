@@ -17,12 +17,17 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { colors, PRIMARY_COLOR } from './config';
 import { LineChart } from './LineChart';
-import type { LineChartExposedMethods, SeriesData, TooltipFormatterContext } from './type';
+import type {
+  ExportFormat,
+  LineChartExposedMethods,
+  SeriesData,
+  TooltipFormatterContext,
+} from './type';
 import { ObservationPanel, type ObservationData } from './LatestObservation';
 import { SiteChartHeader } from './SiteChartHeader';
 import { SiteChartSkeleton } from './SiteChartSkeleton';
 import { ChartRangeBar } from './ChartRangeBar';
-import { ExportMenu, type ExportFormat } from './ExportMenu';
+import { ExportMenu } from './ExportMenu';
 import { runChartExport } from './utils';
 import { useSiteChartRange } from './useSiteChartRange';
 import { formatRangeLabel } from './utils/siteReading';

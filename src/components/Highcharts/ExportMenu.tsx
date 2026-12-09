@@ -2,8 +2,7 @@ import { Button } from '@/components/Button';
 import { Dropdown } from '@/components/Dropdown';
 import { MenuIcon } from '@/components/Icons';
 import { cn } from '@/utils';
-
-export type ExportFormat = 'downloadPNG' | 'downloadCSV' | 'downloadXLS';
+import type { ExportFormat } from './type';
 
 const OPTIONS: { value: ExportFormat; label: string }[] = [
   { value: 'downloadPNG', label: 'Download Image' },
