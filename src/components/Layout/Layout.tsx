@@ -26,6 +26,9 @@ export function Layout() {
           snapMode={bottomDrawer.snapMode}
           direction={bottomDrawer.direction}
           snapPoints={bottomDrawer.snapPoints}
+          // Fixed height, so there's nothing to drag.
+          handleHidden
+          contentWrapperClassName="bg-surface-sidebar"
           children={bottomDrawer.content}
         />
       </aside>

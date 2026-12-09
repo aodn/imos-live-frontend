@@ -24,7 +24,7 @@ import {
   getWaveBuoySitesByDate,
 } from '@/api';
 import { useMapUIStore, openBottomDrawer } from '@/store';
-import { cn, isSmallScreen } from '@/utils';
+import { cn } from '@/utils';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { lazy, memo, Suspense, useEffect } from 'react';
@@ -51,9 +51,8 @@ const MooringChart = lazy(() =>
   import('../Highcharts/MooringChart').then(m => ({ default: m.MooringChart })),
 );
 
-const SITE_SNAP_POINTS = (
-  isSmallScreen() ? ['70%', '90%'] : [620, 700]
-) as DrawerProps['snapPoints'];
+// Site chart drawers take 75% of the viewport height.
+const SITE_SNAP_POINTS: DrawerProps['snapPoints'] = ['75%'];
 
 export const MapComponent = memo(function MapComponent() {
   const {

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 type SiteMock = {
   name: string;
   coordinates: [number, number];
-  // Shown in the "Latest Observations" panel, so tests can assert on it.
+  // Shown in the latest observation cards, so tests can assert on it.
   latestValue: string;
 };
 

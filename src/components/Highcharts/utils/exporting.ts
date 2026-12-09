@@ -1,6 +1,8 @@
 import { createElement } from 'react';
 import { snapdom } from '@zumer/snapdom';
 import type Highcharts from 'highcharts/highstock';
+// The modules below need the core loaded first, whatever order callers import in.
+import 'highcharts/highstock';
 // Highcharts 12.4.0+ auto-registers these on import.
 import 'highcharts/modules/accessibility';
 import 'highcharts/modules/boost';
@@ -250,4 +252,15 @@ export function buildExportingConfig(exportingConfig: ExportConfig): Highcharts.
       },
     },
   };
+}
+
+/** Runs one of the chart's export menu items (image, CSV, Excel) from outside the chart. */
+export function runChartExport(
+  chart: Highcharts.Chart | null | undefined,
+  format: 'downloadPNG' | 'downloadCSV' | 'downloadXLS',
+): void {
+  const handler = chart?.options.exporting?.menuItemDefinitions?.[format]?.onclick as
+    | ((this: Highcharts.Chart) => void)
+    | undefined;
+  if (chart) handler?.call(chart);
 }

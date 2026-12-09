@@ -105,7 +105,7 @@ const RANGE_SELECTION_TYPES = [
 
 type RangeSelectionLabel = (typeof RANGE_SELECTION_TYPES)[number];
 
-type DynamicButton = {
+export type DynamicButton = {
   type: RangeSelectorButtonType;
   count?: number;
   text: RangeSelectionLabel;
@@ -146,4 +146,26 @@ export function generateDynamicButtons(
   return buttons.filter(
     b => RANGE_SELECTION_TYPES.indexOf(b.text) > RANGE_SELECTION_TYPES.indexOf(minRange),
   );
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+/** Span a range button covers, in ms. `all` has no fixed span, so returns null. */
+export function buttonDurationMs(button: DynamicButton): number | null {
+  const count = button.count ?? 1;
+  switch (button.type) {
+    case 'hour':
+      return count * HOUR_MS;
+    case 'day':
+      return count * DAY_MS;
+    case 'week':
+      return count * 7 * DAY_MS;
+    case 'month':
+      return count * 30 * DAY_MS;
+    case 'year':
+      return count * 365 * DAY_MS;
+    default:
+      return null;
+  }
 }

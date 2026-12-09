@@ -126,8 +126,8 @@ export const useChartOptions = (props: LineChartProps) => {
       credits: { enabled: false },
     };
 
-    // Add range selector event handlers
-    if (rangeSelector?.enabled && (onRangeSelect || onRangeButtonClick)) {
+    // Visible-range events, also used when the range buttons live outside the chart
+    if (onRangeSelect || onRangeButtonClick) {
       if (!chartOptions.xAxis) chartOptions.xAxis = {};
 
       const xAxisConfig = Array.isArray(chartOptions.xAxis)

@@ -1,4 +1,3 @@
-import { THEME_COLORS } from '@/constants/theme';
 import { getEstuarineMooringDetails, getMooringDetails, siteLatestDateQueryOptions } from '@/api';
 import { PRODUCT, SITE_MIN_DATE, TIMEZONE_LABELS, type MooringProduct } from '@/constants';
 import dayjs from 'dayjs';
@@ -11,21 +10,21 @@ import type {
 } from '@/types';
 import type { TIMEZONE } from '@/store';
 import { toMooringChannels, toSiteChartData, type MooringChannel } from '@/helpers';
-import { formatLatLngToDirectional, utcToTimezoneString } from '@/utils';
+import { utcToTimezoneString } from '@/utils';
 import { Dropdown } from '@/components/Dropdown';
 import { useDidMountEffect } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { colors, PRIMARY_COLOR } from './config';
 import { LineChart } from './LineChart';
-import type {
-  LineChartExposedMethods,
-  RangeSelectorConfig,
-  SeriesData,
-  TooltipFormatterContext,
-} from './type';
-import { calculateDataRange, generateDynamicButtons } from './utils';
+import type { LineChartExposedMethods, SeriesData, TooltipFormatterContext } from './type';
 import { ObservationPanel, type ObservationData } from './LatestObservation';
+import { SiteChartHeader } from './SiteChartHeader';
+import { ChartRangeBar } from './ChartRangeBar';
+import { ExportMenu, type ExportFormat } from './ExportMenu';
+import { runChartExport } from './utils';
+import { useSiteChartRange } from './useSiteChartRange';
+import { formatRangeLabel } from './utils/siteReading';
 import { useMapUIStore } from '@/store';
 import type Highcharts from 'highcharts/highstock';
 
@@ -78,24 +77,6 @@ type MooringChartProps = {
   product: MooringProduct;
   mooringData: Omit<SiteFeature, 'type'>[];
 };
-
-// HTML string for the Highcharts title (rendered via useHTML on the chart).
-function formatMooringTitle(site: string, lng: number, lat: number): string {
-  return `<span style="font-size: 18px; font-weight: 600;">${site}</span> <span style="font-size: 14px;">(${formatLatLngToDirectional(
-    lat,
-    lng,
-  )})</span>`;
-}
-
-// JSX equivalent for the loading/error/empty branches — React would otherwise escape the HTML.
-function MooringTitleHeading({ site, lng, lat }: { site: string; lng: number; lat: number }) {
-  return (
-    <h2 className="text-center font-bold">
-      <span className="text-lg font-semibold">{site}</span>{' '}
-      <span className="text-sm font-normal">({formatLatLngToDirectional(lat, lng)})</span>
-    </h2>
-  );
-}
 
 // Shared tooltip for the active variable: one row per depth, values labelled with
 // the variable's unit.
@@ -184,44 +165,6 @@ function buildMooringYAxis(variable?: MooringVariableMeta): Highcharts.YAxisOpti
   ];
 }
 
-// Tailwind's `md` breakpoint, which is where the app treats a screen as mobile.
-const MOBILE_MAX_WIDTH_PX = 767;
-
-// On mobile the dropdowns sit over the chart, under its export button, so the plot starts
-// lower to make room for them. Uses the window width to switch at the same point as the CSS.
-const MOBILE_RESPONSIVE_RULES: Highcharts.ResponsiveRulesOptions[] = [
-  {
-    condition: { callback: () => window.innerWidth <= MOBILE_MAX_WIDTH_PX },
-    chartOptions: { chart: { marginTop: 58 } },
-  },
-];
-
-// Static range-selector chrome; `selected` and `buttons` are filled in per render.
-const MOORING_RANGE_SELECTOR: Omit<RangeSelectorConfig, 'selected' | 'buttons'> = {
-  enabled: true,
-  inputEnabled: false,
-  buttonPosition: { align: 'left', x: 0, y: 0 },
-  inputPosition: { align: 'right', x: 0, y: 0 },
-  inputBoxBorderColor: THEME_COLORS.line,
-  inputBoxWidth: 120,
-  inputBoxHeight: 20,
-  inputStyle: {
-    color: THEME_COLORS.ink,
-    fontSize: '12px',
-    fontFamily: 'var(--font-sans)',
-    background: 'white',
-    border: `1px solid ${THEME_COLORS.line}`,
-    zIndex: 10,
-    opacity: 1,
-    textAlign: 'center',
-    padding: '2px 4px',
-  },
-  inputDateFormat: '%Y-%m-%d',
-  inputEditDateFormat: '%Y-%m-%d',
-  floating: false,
-  y: -48,
-};
-
 export function MooringChart({ product, mooringData }: MooringChartProps) {
   const { getDetails, variables } = MOORING_CHART_CONFIG[product];
   const mooringChartData = useMemo(
@@ -231,7 +174,6 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
   const site = mooringChartData?.site ?? '';
   const selectedDate = useMapUIStore(s => s.date);
   const timezone = useMapUIStore(s => s.timezone);
-  const visibleRangeRef = useRef<{ min: string; max: string } | null>(null);
   const chartRef = useRef<LineChartExposedMethods>(null);
   // The single variable currently shown; defaults to temperature.
   const [selectedVar, setSelectedVar] = useState<MooringDataVariants>('TEMP');
@@ -303,7 +245,13 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
     return instrumentChannels.flatMap((channel, i) => {
       const data = channel.variables[activeVar.key] ?? [];
       if (data.length === 0) return [];
-      return [{ label: `${channel.depth} m`, data, color: colors[i % colors.length] }];
+      return [
+        {
+          label: `${channel.depth} m`,
+          data,
+          color: colors[i % colors.length],
+        },
+      ];
     });
   }, [instrumentChannels, activeVar]);
 
@@ -321,37 +269,45 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
     [activeChannels],
   );
 
-  // Latest reading of the active variable at each depth — one cell per line on the chart.
+  // Latest reading of the active variable at each depth, one card per line on the chart.
+  const latestReadings = useMemo(
+    () =>
+      activeChannels.map(({ label, data, color }) => {
+        const [timeStamp, value] = data[data.length - 1];
+        return { label, color, timeStamp, value };
+      }),
+    [activeChannels],
+  );
+
   const observationData: ObservationData = useMemo(
     () =>
-      activeChannels.map(({ label, data }) => {
-        const [timeStamp, value] = data[data.length - 1];
-        return { timeStamp, label, value: value?.toFixed(2), unit: activeVar?.unit };
-      }),
-    [activeChannels, activeVar],
+      latestReadings.map(({ label, color, timeStamp, value }) => ({
+        timeStamp,
+        label: `${label} depth`,
+        value: value?.toFixed(2),
+        unit: activeVar?.unit,
+        color,
+      })),
+    [latestReadings, activeVar],
+  );
+
+  const lastReading = useMemo(
+    () =>
+      latestReadings.length > 0 ? Math.max(...latestReadings.map(r => r.timeStamp)) : undefined,
+    [latestReadings],
   );
 
   const yAxisConfig = useMemo(() => buildMooringYAxis(activeVar), [activeVar]);
 
-  const dynamicButtons = useMemo(() => {
-    const dataRange = calculateDataRange(seriesData);
-    return generateDynamicButtons(dataRange, '12H');
-  }, [seriesData]);
-
-  //select middle button.
-  const defaultSelected = useMemo(() => {
-    const buttonCount = dynamicButtons.length;
-    if (buttonCount <= 2) return buttonCount - 1;
-    return Math.floor(buttonCount / 2);
-  }, [dynamicButtons]);
-
-  const title = mooringChartData
-    ? formatMooringTitle(
-        site,
-        mooringChartData.geometry.coordinates[0],
-        mooringChartData.geometry.coordinates[1],
-      )
-    : '';
+  const {
+    buttons,
+    activeIndex,
+    range,
+    selectButton,
+    handleChartLoad,
+    handleRangeSelect,
+    getFilenameRange,
+  } = useSiteChartRange(chartRef, seriesData, timezone);
 
   const tooltipFormatter = useCallback(
     (context: TooltipFormatterContext) =>
@@ -389,102 +345,88 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
     );
   }, [selectedDate, timezone]);
 
-  const updateVisibleRange = useCallback(
-    (min: number, max: number) => {
-      visibleRangeRef.current = {
-        min: utcToTimezoneString(min, timezone, 'YYYYMMDD'),
-        max: utcToTimezoneString(max, timezone, 'YYYYMMDD'),
-      };
-    },
-    [timezone],
-  );
-
-  const handleChartLoad = useCallback(
-    (chart: Highcharts.Chart) => {
-      const { min, max } = chart.xAxis[0].getExtremes();
-      updateVisibleRange(min, max);
-    },
-    [updateVisibleRange],
+  const handleExport = useCallback(
+    (format: ExportFormat) => runChartExport(chartRef.current?.getChartInstance(), format),
+    [],
   );
 
   // Render-time guard for the defensive empty-data case (see useMemo on mooringChartData).
   if (!mooringChartData) return null;
   const [lng, lat] = mooringChartData.geometry.coordinates;
-  if (isError)
+  if (isError || isLoading || isLatestMooringDateLoading || seriesData.length === 0) {
+    let message = 'Sorry! No Data for this mooring.';
+    if (isError) message = 'Sorry! Failed to load data for this mooring.';
+    else if (isLoading || isLatestMooringDateLoading) message = 'Loading…';
     return (
       <div>
-        <MooringTitleHeading site={site} lng={lng} lat={lat} />
-        <p>Sorry! Failed to load data for this mooring.</p>
+        <SiteChartHeader site={site} lat={lat} lng={lng} />
+        <p className="pt-2">{message}</p>
       </div>
     );
-  if (isLoading || isLatestMooringDateLoading)
-    return (
-      <div>
-        <MooringTitleHeading site={site} lng={lng} lat={lat} />
-        <p>Loading…</p>
-      </div>
-    );
-  if (seriesData.length === 0)
-    return (
-      <div>
-        <MooringTitleHeading site={site} lng={lng} lat={lat} />
-        <p>Sorry! No Data for this mooring.</p>
-      </div>
-    );
+  }
+
+  // Shown even with one instrument so the user can always see the data's source.
+  const selectors = (instruments.length > 0 || availableVars.length > 1) && (
+    <>
+      {instruments.length > 0 && (
+        <Dropdown
+          key={activeInstrument}
+          disabled={instruments.length === 1}
+          size="sm"
+          className="w-44 min-w-0"
+          options={instruments.map(i => ({ value: i, label: i }))}
+          initialValue={activeInstrument}
+          onChange={value => setSelectedInstrument(value as string)}
+        />
+      )}
+      {availableVars.length > 1 && (
+        <Dropdown
+          key={activeVar?.key}
+          size="sm"
+          className="w-44 min-w-0"
+          options={availableVars.map(v => ({ value: v.key, label: v.label }))}
+          initialValue={activeVar?.key}
+          onChange={value => setSelectedVar(value as MooringDataVariants)}
+        />
+      )}
+    </>
+  );
 
   return (
-    <div className="relative w-full md:max-lg:[&_.highcharts-title]:invisible">
-      <div className="hidden pb-2 md:block lg:hidden">
-        <MooringTitleHeading site={site} lng={lng} lat={lat} />
-      </div>
-      {/* Highcharts' inline z-index would trap the export menu underneath the dropdowns. */}
-      <div className="relative [&_.highcharts-container]:z-auto!">
-        {/* Inside the chart on wide screens and under its export button on mobile. In between
-          they get their own row, as they would cover the chart title and zoom buttons. */}
-        {(instruments.length > 0 || availableVars.length > 1) && (
-          <div className="flex gap-2 px-2 pb-2 md:justify-end max-md:absolute max-md:inset-x-0 max-md:top-[38px] max-md:z-10 max-md:pb-0 xl:absolute xl:right-10 xl:top-2 xl:z-10 xl:p-0">
-            {/* Shown even with one instrument so the user can always see the data's source. */}
-            {instruments.length > 0 && (
-              <Dropdown
-                key={activeInstrument}
-                disabled={instruments.length === 1}
-                size="sm"
-                className="w-44 min-w-0"
-                options={instruments.map(i => ({ value: i, label: i }))}
-                initialValue={activeInstrument}
-                onChange={value => setSelectedInstrument(value as string)}
-              />
-            )}
-            {availableVars.length > 1 && (
-              <Dropdown
-                key={activeVar?.key}
-                size="sm"
-                className="w-44 min-w-0"
-                options={availableVars.map(v => ({ value: v.key, label: v.label }))}
-                initialValue={activeVar?.key}
-                onChange={value => setSelectedVar(value as MooringDataVariants)}
-              />
-            )}
-          </div>
-        )}
+    <div className="flex w-full flex-col gap-4">
+      <SiteChartHeader
+        site={site}
+        lat={lat}
+        lng={lng}
+        lastReading={lastReading}
+        actions={
+          <>
+            {selectors}
+            <ExportMenu onExport={handleExport} />
+          </>
+        }
+      />
+      <ObservationPanel observationData={observationData} />
+      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-sm">
+        <ChartRangeBar
+          rangeLabel={range ? formatRangeLabel(range.min, range.max, timezone) : null}
+          buttons={buttons}
+          activeIndex={activeIndex}
+          onSelect={selectButton}
+        />
         <LineChart
           ref={chartRef}
           // Drive updates imperatively via the ref (see useDidMountEffect above) instead of
-          // re-rendering from props: an in-place chart.update after a series swap leaves the
-          // range-selector buttons unresponsive and resets the zoom.
+          // re-rendering from props: an in-place chart.update after a series swap resets the zoom.
           allowChartUpdate={false}
           width={'100%'}
           height={500}
           series={seriesData}
-          title={title}
+          // The header above shows the site name.
+          title=""
           turboThreshold={4000}
           onChartLoad={handleChartLoad}
-          onRangeSelect={updateVisibleRange}
-          rangeSelector={{
-            ...MOORING_RANGE_SELECTOR,
-            selected: defaultSelected,
-            buttons: dynamicButtons,
-          }}
+          onRangeSelect={handleRangeSelect}
           navigator={{
             enabled: true,
             height: 50,
@@ -499,7 +441,6 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
           time={{ useUTC: timezone === 'UTC' }}
           scrollbar={{ enabled: true, height: 20 }}
           responsive={true}
-          responsiveRules={MOBILE_RESPONSIVE_RULES}
           xAxis={xAxisConfig}
           yAxis={yAxisConfig}
           plotOptions={{
@@ -515,10 +456,12 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
             enabled: true,
             selectedDate,
             filename: () => {
-              const { min, max } = visibleRangeRef.current ?? {};
+              const { min, max } = getFilenameRange() ?? {};
               return min && max ? `${site}_${min}_${max}` : `${site}`;
             },
             formats: ['png', 'csv', 'xls'],
+            // The header's export menu replaces the chart's own button.
+            buttons: { contextButton: { enabled: false } },
           }}
           tooltip={{
             shared: true,
@@ -528,7 +471,6 @@ export function MooringChart({ product, mooringData }: MooringChartProps) {
           }}
         />
       </div>
-      <ObservationPanel observationData={observationData} />
     </div>
   );
 }
