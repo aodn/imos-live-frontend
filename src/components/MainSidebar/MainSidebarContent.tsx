@@ -48,16 +48,18 @@ export function MainSidebarContent({ className = '' }: MainSidebarProps) {
   }, [productEnabled, productError]);
 
   return (
-    <div className={cn('h-full pb-4', className)}>
+    <div className={cn('h-full flex flex-col', className)}>
       <Header className="hidden md:flex" image={headerData.image} title={headerData.title} />
 
-      <LayerSets
-        title="Featured Data"
-        layersDatasets={normalizedLayerSets}
-        className="md:px-2 mt-4"
-      />
+      <div className="flex-1 px-2 pb-4 md:-mx-4 md:px-4 bg-surface-sidebar">
+        <LayerSets
+          title="Featured Data"
+          layersDatasets={normalizedLayerSets}
+          className="md:px-2 pt-4"
+        />
 
-      {import.meta.env.VITE_FEEDBACK_ENABLED === 'true' && <UserFeedback />}
+        {import.meta.env.VITE_FEEDBACK_ENABLED === 'true' && <UserFeedback />}
+      </div>
     </div>
   );
 }

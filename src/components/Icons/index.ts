@@ -24,10 +24,12 @@ import Loader from './loader.svg?react';
 import Loader2 from './loader_2.svg?react';
 import Check from './check.svg?react';
 import {
+  ArrowRight,
   ClockFading,
   Earth,
   Gauge,
   Map as MapOutline,
+  MapPin,
   Maximize2,
   RulerDimensionLine,
   Ruler,
@@ -94,6 +96,8 @@ export const RenewIcon = withIcon(Renew);
 export const FullScreenIcon = withIcon(FullScreen);
 export const CloseFullScreenIcon = withIcon(CloseFullScreen);
 export const CalendarIcon = withIcon(Calendar);
+export const ArrowRightIcon = withIcon(ArrowRight);
+export const MapPinIcon = withIcon(MapPin);
 
 export const icons = {
   ThermometerIcon,

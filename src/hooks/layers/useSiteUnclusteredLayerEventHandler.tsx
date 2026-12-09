@@ -1,6 +1,6 @@
 import { createMapEventPriority } from '@/helpers';
 import { useDrawerStore } from '@/store';
-import { SITE_CLUSTER_SOURCE_ID, SITE_LEGEND_ITEMS, type SiteProduct } from '@/constants';
+import { SITE_CLUSTER_SOURCE_ID, type SiteProduct } from '@/constants';
 import type { SiteFeature } from '@/types';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -60,7 +60,7 @@ export function useSiteUnclusteredLayerEventHandler(
     unclusteredLayerId,
   );
 
-  useSiteHover(map, enabled, unclusteredLayerId, SITE_LEGEND_ITEMS[product].label, product);
+  useSiteHover(map, enabled, unclusteredLayerId, product);
 
   useSiteZoomLimitClick(map, enabled, shouldHandleMapClick, setClickedPointData, product);
 
