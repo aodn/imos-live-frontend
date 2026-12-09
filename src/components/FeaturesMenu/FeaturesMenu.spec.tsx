@@ -31,3 +31,35 @@ describe('FeaturesMenu measure distance panel', () => {
     expect(useMapUIStore.getState().measureDistance).toBe('');
   });
 });
+
+describe('FeaturesMenu outside click', () => {
+  afterEach(() => {
+    cleanup();
+    useMapUIStore.setState({ distanceMeasurementEnabled: false, measureDistance: '' });
+  });
+
+  const features = [
+    { icon: RulerIcon, label: 'Timezone' as const },
+    { icon: RulerIcon, label: 'Measure distance' as const },
+  ];
+
+  it('closes an open panel on outside mousedown, not on inside mousedown', () => {
+    render(<FeaturesMenu features={features} />);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Timezone' }));
+
+    fireEvent.mouseDown(screen.getByRole('dialog'));
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('keeps the measure panel open on outside mousedown', () => {
+    render(<FeaturesMenu features={features} />);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Measure distance' }));
+
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    expect(useMapUIStore.getState().distanceMeasurementEnabled).toBe(true);
+  });
+});
