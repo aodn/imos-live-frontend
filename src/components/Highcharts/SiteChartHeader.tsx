@@ -50,7 +50,12 @@ export function SiteChartHeader({
         className,
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 max-md:pr-10">
+      <div
+        className={cn(
+          'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5',
+          onClose && 'max-md:pr-10',
+        )}
+      >
         <h2 data-testid="site-chart-title" className="truncate text-2xl font-bold text-ink">
           {site}
         </h2>
