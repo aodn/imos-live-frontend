@@ -137,7 +137,7 @@ export function Switch({
     >
       <span
         className={cn(
-          'inline-block transform transition-[transform,box-shadow] duration-200 ease-in-out shadow-md',
+          'inline-block transform transition-[transform,translate,scale,box-shadow] duration-200 ease-in-out shadow-md',
           hoverEffect && 'group-enabled:group-hover:shadow-lg group-enabled:group-hover:scale-105',
           'flex items-center justify-center',
           config.thumb,

@@ -37,7 +37,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         '[&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer',
         hoverEffect && [
           // Enlarge the thumb and add a soft halo on hover and while dragging
-          '[&::-webkit-slider-thumb]:transition-[transform,box-shadow] [&::-moz-range-thumb]:transition-[transform,box-shadow]',
+          '[&::-webkit-slider-thumb]:transition-[transform,translate,scale,box-shadow] [&::-moz-range-thumb]:transition-[transform,translate,scale,box-shadow]',
           '[&::-webkit-slider-thumb]:duration-150 [&::-moz-range-thumb]:duration-150',
           'hover:[&::-webkit-slider-thumb]:shadow-[0_0_0_6px_color-mix(in_srgb,var(--color-primary)_20%,transparent)] active:[&::-webkit-slider-thumb]:shadow-[0_0_0_6px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]',
           'hover:[&::-moz-range-thumb]:shadow-[0_0_0_6px_color-mix(in_srgb,var(--color-primary)_20%,transparent)] active:[&::-moz-range-thumb]:shadow-[0_0_0_6px_color-mix(in_srgb,var(--color-primary)_20%,transparent)]',
