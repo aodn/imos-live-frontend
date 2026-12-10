@@ -154,6 +154,11 @@ h6 {
   top: 4px !important;
 }
 
+/* Mobile only: above the z-10 map overlays, below drawer/toasts (z-50) */
+.custom-popup {
+  @apply z-20 md:z-auto;
+}
+
 .custom-popup .mapboxgl-popup-content {
   @apply p-0 bg-transparent shadow-none;
 }
