@@ -66,7 +66,7 @@ export function Map() {
           }}
           title="IMOS Live"
         />
-        <div className="flex-1 w-full relative">
+        <div className="@container flex-1 w-full relative">
           <Drawer
             isOpen={leftDrawer.isOpen}
             closeDrawer={closeLeftDrawer}
@@ -102,9 +102,9 @@ export function Map() {
           >
             <MapComponent key={isSmallScreen ? 'mobile' : 'desktop'} />
           </Suspense>
-          <div className="absolute bottom-2 inset-x-2 flex justify-center md:justify-start pointer-events-none">
+          <div className="absolute bottom-2 inset-x-2 flex justify-center @xl:justify-start pointer-events-none">
             <DateSelectionBar
-              className="pointer-events-auto md:w-full"
+              className="pointer-events-auto @xl:w-full"
               collapsed={dateBarCollapsed && !isSmallScreen}
               onToggleCollapsed={toggleDateBarCollapsed}
             />
