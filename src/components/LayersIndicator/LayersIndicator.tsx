@@ -69,7 +69,8 @@ export function LayersIndicator({ layers, className }: LayersIndicatorProps) {
               variant="glass"
               aria-label={(isArmed ? 'close' : 'select') + product}
               className={cn('relative h-10 w-10 rounded flex justify-center items-center', {
-                'bg-none bg-danger hover:bg-danger': isArmed,
+                'bg-none bg-danger/60 hover:bg-danger/60 border-transparent inset-shadow-none':
+                  isArmed,
               })}
               onClick={handleClick(product)}
             >
