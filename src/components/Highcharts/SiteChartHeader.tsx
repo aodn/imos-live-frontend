@@ -46,7 +46,7 @@ export function SiteChartHeader({
   return (
     <header
       className={cn(
-        'relative flex flex-wrap items-center justify-between gap-3 pt-1 pb-2',
+        'relative flex flex-wrap items-center justify-between gap-3 pt-1 md:pb-2',
         className,
       )}
     >

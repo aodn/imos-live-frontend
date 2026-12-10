@@ -78,13 +78,13 @@ export const DateSelectionBar = memo(function DateSelectionBar({
   }, []);
 
   return (
-    <div className={cn('relative w-fit', !collapsed && 'md:w-full')}>
+    <div className={cn('relative w-fit', !collapsed && '@xl:w-full')}>
       {/* Panel and toggle stay visible when collapsed; the slider stays mounted to keep its state */}
       <div
         className={cn(
           'flex gap-2 p-1 frosted-panel shadow-md rounded-2xl',
           className,
-          collapsed && 'md:w-fit',
+          collapsed && '@xl:w-fit',
         )}
       >
         <DateSelectionPanel
@@ -98,7 +98,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
         {/* Slider track and the time unit selector (desktop only) */}
         <div
           inert={collapsed} // removes it from tab order and the accessibility tree
-          className={cn('hidden md:flex min-w-0 gap-2 flex-1', collapsed && 'md:hidden')}
+          className={cn('hidden @xl:flex min-w-0 gap-2 flex-1', collapsed && '@xl:hidden')}
         >
           <div className="flex-1 min-w-0">
             <DateSlider
@@ -165,7 +165,7 @@ export const DateSelectionBar = memo(function DateSelectionBar({
         <CollapseToggle
           collapsed={collapsed}
           onToggle={onToggleCollapsed}
-          className="hidden md:block"
+          className="hidden @xl:block"
         />
       </div>
     </div>
