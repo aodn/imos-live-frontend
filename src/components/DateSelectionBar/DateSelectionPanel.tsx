@@ -1,4 +1,4 @@
-import { useMemo, type RefObject } from 'react';
+import { useMemo, type CSSProperties, type RefObject } from 'react';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
@@ -18,6 +18,9 @@ dayjs.extend(utc);
 
 /** Rendered width (px) of the selection panel. */
 export const SELECTION_PANEL_WIDTH = 196;
+
+const ARROW_BUTTON_CLASS =
+  'rounded w-11 h-full md:w-fit md:h-fit disabled:opacity-40 disabled:cursor-not-allowed';
 
 const LABEL_FORMAT = 'D MMM YYYY';
 
@@ -62,9 +65,9 @@ export function DateSelectionPanel({
 
   return (
     <div
-      style={{ width: SELECTION_PANEL_WIDTH }}
+      style={{ '--panel-w': `${SELECTION_PANEL_WIDTH}px` } as CSSProperties}
       className={cn(
-        'flex items-center gap-0.5 bg-white/60 rounded-xl shadow-md h-11 px-1 shrink-0 overflow-hidden',
+        'w-64 md:w-(--panel-w) flex items-center gap-0.5 bg-white/60 rounded-xl shadow-md h-11 px-1 shrink-0 overflow-hidden',
         className,
       )}
     >
@@ -73,10 +76,10 @@ export function DateSelectionPanel({
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('backward', 'point')}
         disabled={isAtMin}
-        className="rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className={ARROW_BUTTON_CLASS}
         aria-label="Previous date"
       >
-        <ChevronLeftIcon className="w-4 h-4" />
+        <ChevronLeftIcon className="size-6 md:size-4" />
       </Button>
       {/* Picking drives the slider via the imperative path: it moves the handle
           and fires the slider's onChange (→ store + URL), same as a date jump. */}
@@ -95,10 +98,10 @@ export function DateSelectionPanel({
         size="icon"
         onClick={() => sliderRef.current?.moveByStep('forward', 'point')}
         disabled={isAtMax}
-        className="rounded disabled:opacity-40 disabled:cursor-not-allowed"
+        className={ARROW_BUTTON_CLASS}
         aria-label="Next date"
       >
-        <ChevronRightIcon className="w-4 h-4" />
+        <ChevronRightIcon className="size-6 md:size-4" />
       </Button>
     </div>
   );
