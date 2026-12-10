@@ -317,7 +317,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
         }
       />
       <ObservationPanel observationData={observationData} />
-      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-2 shadow-sm md:p-4">
         <ChartRangeBar
           rangeLabel={range ? formatRangeLabel(range.min, range.max, timezone) : null}
           buttons={buttons}
