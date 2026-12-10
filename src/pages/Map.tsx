@@ -19,7 +19,7 @@ import { PRODUCT_ICONS } from '@/components/Icons/productIcons';
 import { PRODUCT } from '@/constants';
 import { useViewportSize } from '@/hooks';
 import { useDrawerStore, closeLeftDrawer, openLeftDrawer } from '@/store';
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 
 const MapComponent = lazy(() =>
   import('@/components/MapComponent').then(m => ({ default: m.MapComponent })),
@@ -47,6 +47,10 @@ export function Map() {
   const leftDrawer = useDrawerStore(s => s.leftDrawer);
   const [dateBarCollapsed, setDateBarCollapsed] = useState(false);
   const toggleDateBarCollapsed = useCallback(() => setDateBarCollapsed(prev => !prev), []);
+
+  useEffect(() => {
+    if (!isSmallScreen) closeLeftDrawer();
+  }, [isSmallScreen]);
 
   const mapContent = useMemo(
     () => (
