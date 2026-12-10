@@ -28,13 +28,12 @@ import {
   ClockFading,
   Earth,
   Gauge,
-  Map as MapOutline,
+  Globe,
   MapPin,
   Maximize2,
   RulerDimensionLine,
   Ruler,
   Thermometer,
-  Waves,
 } from 'lucide-react';
 import ZoomReset from './zoom-reset.svg?react';
 import Plus from './plus.svg?react';
@@ -49,6 +48,7 @@ import Calendar from './calender.svg?react';
 import GlobeFilled from './globe_filled.svg?react';
 import Options from './options.svg?react';
 import Particles from './particles.svg?react';
+import Isobaths from './isobaths.svg?react';
 
 export const VectorIcon = withIcon(Vector);
 export const DownloadIcon = withIcon(Download);
@@ -87,8 +87,8 @@ export const ParticlesIcon = withIcon(Particles);
 export const SizeIcon = withIcon(Maximize2);
 export const LengthIcon = withIcon(Ruler);
 export const SpeedIcon = withIcon(Gauge);
-export const BoundariesIcon = withIcon(MapOutline);
-export const IsobathsIcon = withIcon(Waves);
+export const BoundariesIcon = withIcon(Globe);
+export const IsobathsIcon = withIcon(Isobaths);
 export const ZoomResetIcon = withIcon(ZoomReset);
 export const PlusIcon = withIcon(Plus);
 export const MinusIcon = withIcon(Minus);

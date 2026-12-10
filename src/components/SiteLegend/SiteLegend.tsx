@@ -61,7 +61,8 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
           aria-expanded={!collapsed}
           className={cn(
             'w-8 h-6 pointer-events-auto rounded-full text-ink',
-            collapsed && 'w-8 h-8',
+            collapsed &&
+              'w-8 h-8 hover:bg-none hover:bg-primary-soft hover:border-transparent hover:inset-shadow-none',
           )}
         >
           {collapsed ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
