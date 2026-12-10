@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../Button';
 import { TriangleIcon } from '../Icons';
+import { Tooltip } from '../Tooltip';
 
 type SiteLegendProps = {
   className?: string;
@@ -23,13 +24,13 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   // One grey marker per shape in use, since the no-data grey is shared by all site products
   const noDataShapes = [...new Set(enabledSites.map(product => SITE_LEGEND_ITEMS[product].shape))];
 
-  // Collapsed: only the toggle is left, as a tab on the right edge of the screen.
+  // Collapsed: only the toggle is left, as a round button above the features menu.
   return (
     <div
       className={cn(
         'flex items-center gap-4 w-fit pl-4 rounded-lg',
         className,
-        collapsed ? 'right-0 pl-0 pointer-events-none' : 'py-1 frosted-panel shadow-md',
+        collapsed ? 'pl-0 pointer-events-none' : 'py-1 frosted-panel shadow-md',
       )}
       aria-label="Site legends"
     >
@@ -51,19 +52,21 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
         </li>
       </ul>
 
-      <Button
-        variant={collapsed ? 'glass' : 'ghost'}
-        size="icon"
-        onClick={() => setCollapsed(prev => !prev)}
-        aria-label={collapsed ? 'Expand legends' : 'Shrink legends'}
-        aria-expanded={!collapsed}
-        className={cn(
-          'w-8 h-6 pointer-events-auto rounded-full text-ink',
-          collapsed && 'w-5 h-10 rounded-r-none rounded-l-lg border-r-0!',
-        )}
-      >
-        {collapsed ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
-      </Button>
+      <Tooltip content="Site legends" side="left" disabled={!collapsed}>
+        <Button
+          variant={collapsed ? 'glass' : 'ghost'}
+          size="icon"
+          onClick={() => setCollapsed(prev => !prev)}
+          aria-label={collapsed ? 'Expand legends' : 'Shrink legends'}
+          aria-expanded={!collapsed}
+          className={cn(
+            'w-8 h-6 pointer-events-auto rounded-full text-ink',
+            collapsed && 'w-8 h-8',
+          )}
+        >
+          {collapsed ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
+        </Button>
+      </Tooltip>
     </div>
   );
 }
