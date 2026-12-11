@@ -69,7 +69,7 @@ const MOORING_CHART_CONFIG: Record<MooringProduct, MooringChartConfig> = {
       { key: 'TURB', label: 'Turbidity', unit: 'FNU' },
       { key: 'FDOM', label: 'fDOM', unit: 'QSU' },
       { key: 'PHYCO', label: 'Phycoerythrin', unit: 'mg m⁻³' },
-      { key: 'FLUSI', label: 'Spectral shift index', unit: '' },
+      { key: 'FLUSI', label: 'Spectral shift index (FSI)', unit: '' },
     ],
   },
 };
