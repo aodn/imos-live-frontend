@@ -200,6 +200,8 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
 
   const yAxisConfig = useMemo(() => buildWaveYAxes(showDirection), [showDirection]);
 
+  const timeOptions = useMemo(() => siteTimeOptions(timezone), [timezone]);
+
   const xAxisConfig = useMemo(
     () => buildSiteXAxis(selectedDate, timezone),
     [selectedDate, timezone],
@@ -281,7 +283,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
           onRangeSelect={handleRangeSelect}
           navigator={SITE_NAVIGATOR}
           chart={SITE_CHART_OPTIONS}
-          time={siteTimeOptions(timezone)}
+          time={timeOptions}
           scrollbar={SITE_SCROLLBAR}
           responsive={true}
           xAxis={xAxisConfig}

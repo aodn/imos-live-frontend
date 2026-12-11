@@ -273,6 +273,8 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
     [timezone],
   );
 
+  const timeOptions = useMemo(() => siteTimeOptions(timezone), [timezone]);
+
   const xAxisConfig = useMemo(
     () => buildSiteXAxis(selectedDate, timezone),
     [selectedDate, timezone],
@@ -389,7 +391,7 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
           onRangeSelect={handleRangeSelect}
           navigator={SITE_NAVIGATOR}
           chart={SITE_CHART_OPTIONS}
-          time={siteTimeOptions(timezone)}
+          time={timeOptions}
           scrollbar={SITE_SCROLLBAR}
           responsive={true}
           xAxis={xAxisConfig}
