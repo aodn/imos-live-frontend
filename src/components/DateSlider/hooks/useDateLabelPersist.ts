@@ -31,10 +31,13 @@ export const useDateLabelPersist = (
     }
   }, [immediateDisappear, handleLabelPersistent]);
 
+  const prevLabel = useRef<string | undefined | null>(null); // null = first run
   useEffect(() => {
+    const labelChanged = prevLabel.current !== label;
+    prevLabel.current = label;
     if (handleLabelPersistent) return;
 
-    if (label !== undefined && duration > 0) {
+    if (labelChanged && label !== undefined && duration > 0) {
       enableTimeoutId.current = setTimeout(() => {
         setShowDateLabel(true);
       }, 100);
