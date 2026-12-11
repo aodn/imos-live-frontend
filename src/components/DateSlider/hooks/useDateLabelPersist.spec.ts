@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { useDateLabelPersist } from './useDateLabelPersist';
 import { TIMING } from '../constants';
@@ -90,6 +91,16 @@ describe('useDateLabelPersist', () => {
     );
     rerender({ persistent: false, label: 'May 29' });
     rerender({ persistent: false, label: 'May 30' });
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(result.current.showDateLabel).toBe(true);
+  });
+
+  it('shows the initial label under StrictMode double-invoked effects', () => {
+    const { result } = renderHook(() => useDateLabelPersist(false, 'May 29', false), {
+      wrapper: StrictMode,
+    });
     act(() => {
       vi.advanceTimersByTime(100);
     });
