@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { DragIndicatorIcon, CloseIcon } from '../Icons';
 import { Button } from '../Button';
 
@@ -20,6 +20,7 @@ export type DrawerProps = {
   closeDrawer: () => void;
   handleHidden?: boolean;
   closeIconHidden?: boolean;
+  fitContent?: boolean;
 };
 
 function getClosestSnapPoint(value: number, snapPoints: number[]) {
@@ -86,13 +87,17 @@ export function Drawer({
   closeDrawer,
   handleHidden = false,
   closeIconHidden = false,
+  fitContent = false,
 }: DrawerProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0, initialSize: 0 });
   const [currentSize, setCurrentSize] = useState(0);
   const [minCloseThreshold] = useState(300);
   const [resolvedSnapPoints, setResolvedSnapPoints] = useState<number[]>([]);
+  const [contentSize, setContentSize] = useState(0);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const isHorizontal = direction === 'left' || direction === 'right';
 
@@ -109,12 +114,30 @@ export function Drawer({
     };
   }, [updateResolvedSnapPoints]);
 
-  // Reset to the first snap point on open
+  // Track the content's natural height (plus wrapper padding) when fitting to content
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    const wrapper = wrapperRef.current;
+    if (!fitContent || !content || !wrapper) return;
+
+    const measure = () => {
+      const style = getComputedStyle(wrapper);
+      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      setContentSize(Math.ceil(content.offsetHeight + padding));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [fitContent, isOpen]);
+
+  // Reset to the first snap point on open (or the content size when it is smaller)
   useEffect(() => {
     if (isOpen && resolvedSnapPoints.length > 0) {
-      setCurrentSize(resolvedSnapPoints[0]);
+      const max = resolvedSnapPoints[0];
+      setCurrentSize(fitContent && contentSize > 0 ? Math.min(contentSize, max) : max);
     }
-  }, [isOpen, resolvedSnapPoints]);
+  }, [isOpen, resolvedSnapPoints, fitContent, contentSize]);
 
   const getDrawerSize = useCallback(() => {
     if (!isOpen) return 0;
@@ -397,9 +420,10 @@ export function Drawer({
         )}
 
         <div
+          ref={wrapperRef}
           className={cn('h-full w-full overflow-auto px-1 py-4 md:px-4', contentWrapperClassName)}
         >
-          {children}
+          <div ref={contentRef}>{children}</div>
         </div>
       </div>
     </>

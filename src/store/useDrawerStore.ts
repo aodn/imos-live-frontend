@@ -9,6 +9,7 @@ type DrawerConfig = {
   direction: DrawerProps['direction'];
   snapMode?: DrawerProps['snapMode'];
   snapPoints: DrawerProps['snapPoints'];
+  fitContent?: boolean;
 };
 
 type DrawerStore = {
@@ -19,6 +20,7 @@ type DrawerStore = {
     content: ReactNode,
     snapPoints?: DrawerConfig['snapPoints'],
     snapMode?: DrawerConfig['snapMode'],
+    fitContent?: boolean,
   ) => void;
   closeBottomDrawer: () => void;
 
@@ -47,7 +49,12 @@ export const useDrawerStore = create<DrawerStore>(set => ({
     snapPoints: ['100%'],
   },
 
-  openBottomDrawer: (content, snapPoints = defaultSnapPoints, snapMode = 'snap') =>
+  openBottomDrawer: (
+    content,
+    snapPoints = defaultSnapPoints,
+    snapMode = 'snap',
+    fitContent = false,
+  ) =>
     set(state => ({
       bottomDrawer: {
         ...state.bottomDrawer,
@@ -55,6 +62,7 @@ export const useDrawerStore = create<DrawerStore>(set => ({
         content,
         snapPoints,
         snapMode,
+        fitContent,
       },
     })),
 

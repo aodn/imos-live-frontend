@@ -24,10 +24,11 @@ import {
   getWaveBuoySitesByDate,
 } from '@/api';
 import { useMapUIStore, openBottomDrawer, closeBottomDrawer } from '@/store';
-import { cn } from '@/utils';
+import { SiteChartSkeleton } from '../Highcharts/SiteChartSkeleton';
+import { cn, isSmallScreen } from '@/utils';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { lazy, memo, Suspense, useEffect } from 'react';
+import { lazy, memo, Suspense, useEffect, type ReactNode } from 'react';
 import { useShallow } from 'zustand/shallow';
 import { MapControlPanel } from '../MapControlPanel';
 import { MapCoordinateScaleOverlay } from '../MapCoordinateScale';
@@ -51,8 +52,17 @@ const MooringChart = lazy(() =>
   import('../Highcharts/MooringChart').then(m => ({ default: m.MooringChart })),
 );
 
-// Site chart drawers take 75% of the viewport height.
-const SITE_SNAP_POINTS: DrawerProps['snapPoints'] = ['75%'];
+const DESKTOP_SITE_SNAP_POINTS: DrawerProps['snapPoints'] = ['85%'];
+const MOBILE_SITE_SNAP_POINTS: DrawerProps['snapPoints'] = ['85%'];
+
+// Mobile: fixed height. Desktop: fit content, capped at the snap point.
+function openSiteDrawer(content: ReactNode) {
+  if (isSmallScreen()) {
+    openBottomDrawer(content, MOBILE_SITE_SNAP_POINTS);
+  } else {
+    openBottomDrawer(content, DESKTOP_SITE_SNAP_POINTS, 'snap', true);
+  }
+}
 
 export const MapComponent = memo(function MapComponent() {
   const {
@@ -178,23 +188,22 @@ export const MapComponent = memo(function MapComponent() {
 
   useEffect(() => {
     if (waveBuoysClickedPointData) {
-      openBottomDrawer(
-        <Suspense fallback={<div>Loading...</div>}>
+      openSiteDrawer(
+        <Suspense fallback={<SiteChartSkeleton />}>
           <WaveBuoyChart
             waveBuoysData={waveBuoysClickedPointData}
             showDirection
             onClose={closeBottomDrawer}
           />
         </Suspense>,
-        SITE_SNAP_POINTS,
       );
     }
   }, [waveBuoysClickedPointData]);
 
   useEffect(() => {
     if (mooringClickedPointData) {
-      openBottomDrawer(
-        <Suspense fallback={<div>Loading...</div>}>
+      openSiteDrawer(
+        <Suspense fallback={<SiteChartSkeleton />}>
           <MooringChart
             key={PRODUCT.MOORING_TIMESERIES_REALTIME}
             product={PRODUCT.MOORING_TIMESERIES_REALTIME}
@@ -202,15 +211,14 @@ export const MapComponent = memo(function MapComponent() {
             onClose={closeBottomDrawer}
           />
         </Suspense>,
-        SITE_SNAP_POINTS,
       );
     }
   }, [mooringClickedPointData]);
 
   useEffect(() => {
     if (estuarineMooringClickedPointData) {
-      openBottomDrawer(
-        <Suspense fallback={<div>Loading...</div>}>
+      openSiteDrawer(
+        <Suspense fallback={<SiteChartSkeleton />}>
           <MooringChart
             key={PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC}
             product={PRODUCT.MOORING_ESTUARINE_COASTAL_WATER_QUALITY_MONITORING_REALTIME_QC}
@@ -218,7 +226,6 @@ export const MapComponent = memo(function MapComponent() {
             onClose={closeBottomDrawer}
           />
         </Suspense>,
-        SITE_SNAP_POINTS,
       );
     }
   }, [estuarineMooringClickedPointData]);
