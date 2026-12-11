@@ -119,15 +119,22 @@ export function Drawer({
   useLayoutEffect(() => {
     const content = contentRef.current;
     const wrapper = wrapperRef.current;
-    if (!fitContent || !isOpen || !content || !wrapper) {
+    const drawer = drawerRef.current;
+    if (!fitContent || !isOpen || !content || !wrapper || !drawer) {
       setContentSize(0);
       return;
     }
 
     const measure = () => {
-      const style = getComputedStyle(wrapper);
-      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      setContentSize(Math.ceil(content.offsetHeight + padding));
+      const wrapperStyle = getComputedStyle(wrapper);
+      const drawerStyle = getComputedStyle(drawer);
+      // Wrapper padding plus the drawer's own borders (box-sizing: border-box)
+      const extra =
+        parseFloat(wrapperStyle.paddingTop) +
+        parseFloat(wrapperStyle.paddingBottom) +
+        parseFloat(drawerStyle.borderTopWidth) +
+        parseFloat(drawerStyle.borderBottomWidth);
+      setContentSize(Math.ceil(content.offsetHeight + extra));
     };
     measure();
     const observer = new ResizeObserver(measure);

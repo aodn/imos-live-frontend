@@ -3,6 +3,7 @@ import { Drawer } from './Drawer';
 import type { DrawerProps } from './Drawer';
 import { useDrawerStore } from '@/store';
 import { useShallow } from 'zustand/shallow';
+import { useState } from 'react';
 import { Button } from '../Button';
 
 const meta: Meta<typeof Drawer> = {
@@ -55,6 +56,29 @@ export const Demo: Story = {
           Open Drawer
         </Button>
         <Drawer {...args}>{content}</Drawer>
+      </>
+    );
+  },
+};
+
+// Sized to its content, capped at the first snap point.
+export const FitContent: Story = {
+  args: {
+    direction: 'bottom',
+    snapPoints: ['80%'],
+    fitContent: true,
+  },
+  render: (args: DrawerProps) => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <>
+        <Button variant="default" onClick={() => setIsOpen(true)}>
+          Open Drawer
+        </Button>
+        <Drawer {...args} isOpen={isOpen} closeDrawer={() => setIsOpen(false)}>
+          <DrawerContent />
+        </Drawer>
       </>
     );
   },
