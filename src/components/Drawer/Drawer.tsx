@@ -98,6 +98,7 @@ export function Drawer({
   const drawerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const userResizedRef = useRef(false);
 
   const isHorizontal = direction === 'left' || direction === 'right';
 
@@ -118,7 +119,10 @@ export function Drawer({
   useLayoutEffect(() => {
     const content = contentRef.current;
     const wrapper = wrapperRef.current;
-    if (!fitContent || !content || !wrapper) return;
+    if (!fitContent || !isOpen || !content || !wrapper) {
+      setContentSize(0);
+      return;
+    }
 
     const measure = () => {
       const style = getComputedStyle(wrapper);
@@ -131,9 +135,13 @@ export function Drawer({
     return () => observer.disconnect();
   }, [fitContent, isOpen]);
 
+  useEffect(() => {
+    userResizedRef.current = false;
+  }, [isOpen]);
+
   // Reset to the first snap point on open (or the content size when it is smaller)
   useEffect(() => {
-    if (isOpen && resolvedSnapPoints.length > 0) {
+    if (isOpen && resolvedSnapPoints.length > 0 && !userResizedRef.current) {
       const max = resolvedSnapPoints[0];
       setCurrentSize(fitContent && contentSize > 0 ? Math.min(contentSize, max) : max);
     }
@@ -152,6 +160,7 @@ export function Drawer({
   }, [closeDrawer, onClose]);
 
   const handleStart = (clientX: number, clientY: number) => {
+    userResizedRef.current = true;
     setIsDragging(true);
     setDragStart({
       x: clientX,
