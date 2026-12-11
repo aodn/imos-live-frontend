@@ -69,4 +69,30 @@ describe('useDateLabelPersist', () => {
     });
     expect(result.current.showDateLabel).toBe(false);
   });
+
+  it('does not show the label when persistence ends without a label change', () => {
+    const { result, rerender } = renderHook(
+      ({ persistent }) => useDateLabelPersist(false, 'May 29', persistent, 1500),
+      { initialProps: { persistent: true } },
+    );
+    // Hover ends: persistent flips to false, label text is unchanged
+    rerender({ persistent: false });
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(result.current.showDateLabel).toBe(false);
+  });
+
+  it('shows the label when it changes after persistence ended', () => {
+    const { result, rerender } = renderHook(
+      ({ persistent, label }) => useDateLabelPersist(false, label, persistent, 1500),
+      { initialProps: { persistent: true, label: 'May 29' } },
+    );
+    rerender({ persistent: false, label: 'May 29' });
+    rerender({ persistent: false, label: 'May 30' });
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(result.current.showDateLabel).toBe(true);
+  });
 });
