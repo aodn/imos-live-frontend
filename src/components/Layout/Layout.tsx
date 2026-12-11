@@ -26,6 +26,7 @@ export function Layout() {
           snapMode={bottomDrawer.snapMode}
           direction={bottomDrawer.direction}
           snapPoints={bottomDrawer.snapPoints}
+          fitContent={bottomDrawer.fitContent}
           handleHidden
           closeIconHidden
           contentWrapperClassName="bg-surface-sidebar"

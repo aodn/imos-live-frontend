@@ -42,13 +42,13 @@ export function SiteChartSkeleton({
           <StatCardSkeleton key={i} />
         ))}
       </div>
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-2 shadow-sm md:p-4">
         <div className="flex gap-2">
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-7 w-12 rounded-full" />
           ))}
         </div>
-        <div className="relative h-[420px] overflow-hidden rounded-xl">
+        <div className="relative h-[500px] overflow-hidden rounded-xl">
           <Skeleton fill className="absolute inset-0" />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
             <svg
