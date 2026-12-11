@@ -31,10 +31,20 @@ export const useDateLabelPersist = (
     }
   }, [immediateDisappear, handleLabelPersistent]);
 
+  const prevLabel = useRef<string | undefined | null>(null); // null = first run
+  // Reset on simulated unmount so StrictMode's effect re-run still counts as a change
   useEffect(() => {
+    return () => {
+      prevLabel.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const labelChanged = prevLabel.current !== label;
+    prevLabel.current = label;
     if (handleLabelPersistent) return;
 
-    if (label !== undefined && duration > 0) {
+    if (labelChanged && label !== undefined && duration > 0) {
       enableTimeoutId.current = setTimeout(() => {
         setShowDateLabel(true);
       }, 100);
