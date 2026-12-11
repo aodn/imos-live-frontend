@@ -47,9 +47,9 @@ export function LayerCard({
     if (addToMap) addToMap(product, !visible);
     // Fire-and-forget prefetch of the matching drawer chart chunk.
     if (product === PRODUCT.WAVE_BUOYS) {
-      void import('../Highcharts/WaveBuoyChart');
+      void import('../Highcharts/charts/WaveBuoyChart');
     } else if (isSiteProduct(product)) {
-      void import('../Highcharts/MooringChart');
+      void import('../Highcharts/charts/MooringChart');
     }
   };
 

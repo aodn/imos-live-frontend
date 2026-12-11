@@ -2,13 +2,13 @@ import type { TIMEZONE } from '@/store';
 import { utcToTimezoneString } from '@/utils';
 import type Highcharts from 'highcharts/highstock';
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
-import type { LineChartExposedMethods, SeriesData } from './type';
+import type { LineChartExposedMethods, SeriesData } from '../type';
 import {
   buttonDurationMs,
   calculateDataRange,
   generateDynamicButtons,
   type DynamicButton,
-} from './utils';
+} from '../utils';
 
 type VisibleRange = { min: number; max: number };
 

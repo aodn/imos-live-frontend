@@ -1,7 +1,5 @@
 import { getEstuarineMooringDetails, getMooringDetails, siteLatestDateQueryOptions } from '@/api';
-import { PRODUCT, SITE_MIN_DATE, TIMEZONE_LABELS, type MooringProduct } from '@/constants';
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc.js';
+import { PRODUCT, type MooringProduct } from '@/constants';
 import type {
   EstuarineMooringSiteDetailsFeature,
   MooringDataVariants,
@@ -10,33 +8,39 @@ import type {
 } from '@/types';
 import type { TIMEZONE } from '@/store';
 import { toMooringChannels, toSiteChartData, type MooringChannel } from '@/helpers';
-import { utcToTimezoneString } from '@/utils';
 import { Dropdown } from '@/components/Dropdown';
 import { useDidMountEffect } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { colors, PRIMARY_COLOR } from './config';
-import { LineChart } from './LineChart';
+import { SERIES_COLORS } from '@/constants/theme';
+import { LineChart } from '../LineChart/LineChart';
 import type {
   ExportFormat,
   LineChartExposedMethods,
   SeriesData,
   TooltipFormatterContext,
-} from './type';
-import { ObservationPanel, type ObservationData } from './LatestObservation';
-import { SiteChartHeader } from './SiteChartHeader';
-import { SiteChartSkeleton } from './SiteChartSkeleton';
-import { ChartRangeBar } from './ChartRangeBar';
-import { ExportMenu } from './ExportMenu';
-import { runChartExport } from './utils';
-import { useSiteChartRange } from './useSiteChartRange';
-import { formatRangeLabel } from './utils/siteReading';
+} from '../type';
+import { ObservationPanel, type ObservationData } from '../siteChart/LatestObservation';
+import { SiteChartHeader } from '../siteChart/SiteChartHeader';
+import { SiteChartSkeleton } from '../siteChart/SiteChartSkeleton';
+import { ChartRangeBar } from '../siteChart/ChartRangeBar';
+import { ExportMenu } from '../siteChart/ExportMenu';
+import {
+  applySiteChartDate,
+  buildSiteXAxis,
+  getSiteTimeWindow,
+  runChartExport,
+  SITE_CHART_OPTIONS,
+  SITE_NAVIGATOR,
+  SITE_PLOT_OPTIONS,
+  SITE_SCROLLBAR,
+  siteTimeOptions,
+  siteTooltipHeader,
+} from '../utils';
+import { useSiteChartRange } from '../siteChart/useSiteChartRange';
+import { formatRangeLabel } from '../utils/siteReading';
 import { useMapUIStore } from '@/store';
 import type Highcharts from 'highcharts/highstock';
-
-dayjs.extend(utc);
-
-const MOORING_DATA_GAP_THRESHOLD_MS = 60 * 60 * 1000;
 
 // Stable fallback so memos and effects don't re-run on every render while loading.
 const NO_CHANNELS: MooringChannel[] = [];
@@ -93,63 +97,12 @@ function buildMooringTooltipHTML(
   timezone: TIMEZONE,
 ): string {
   const points = context.points ?? [context.point];
-  const datetime = utcToTimezoneString(
-    (points[0]?.x ?? context.point.x) as number,
-    timezone,
-    'YYYY-MM-DD HH:mm:ss',
-  );
-
-  let html = `<div style="font-size: 12px;"><b>Time:</b> ${datetime} ${TIMEZONE_LABELS[timezone]}<br/>`;
+  let html = siteTooltipHeader((points[0]?.x ?? context.point.x) as number, timezone);
   for (const point of points) {
     const value = point.y?.toFixed(2) ?? '–';
     html += `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${value}${unit ? ` ${unit}` : ''}</b><br/>`;
   }
   return html + '</div>';
-}
-
-// Dashed plot line marking the selected date — shared by the initial x-axis config
-// and the imperative date update (see useDidMountEffect on selectedDate).
-function buildMooringDatePlotLine(
-  selectedDate: string,
-  timezone: TIMEZONE,
-): Highcharts.XAxisPlotLinesOptions {
-  const date = timezone === 'UTC' ? dayjs.utc(selectedDate) : dayjs(selectedDate);
-  return {
-    value: date.valueOf(),
-    color: PRIMARY_COLOR,
-    width: 2,
-    dashStyle: 'Dash',
-    zIndex: 5,
-    label: {
-      text: date.format('D MMM YYYY'),
-      rotation: 0,
-      align: 'center',
-      verticalAlign: 'top',
-      y: -6,
-      style: { color: PRIMARY_COLOR, fontWeight: 'bold', fontSize: '12px' },
-    },
-  };
-}
-
-// X axis with the dashed plot line marking the selected date.
-function buildMooringXAxisConfig(
-  selectedDate: string,
-  timezone: TIMEZONE,
-): Highcharts.XAxisOptions {
-  return {
-    type: 'datetime',
-    // Mooring data arrives at irregular real-world intervals (15min to several hours).
-    // Highstock's default ordinal axis spaces points evenly by index and derives tick
-    // labels from those positions, which makes label time-deltas look inconsistent
-    // (e.g. 2h then 1h) even though the pixel spacing looks even. Disabling ordinal
-    // makes the axis a true linear time scale so tick labels land on evenly-spaced,
-    // "nice" time intervals regardless of the underlying data gaps.
-    ordinal: false,
-    labels: { format: '{value:%b %e %H:%M}' },
-    offset: 0,
-    minRange: 3600 * 1000,
-    plotLines: [buildMooringDatePlotLine(selectedDate, timezone)],
-  };
 }
 
 // Y-axis title for a variable, e.g. "Temperature (°C)" (no unit for salinity).
@@ -191,12 +144,10 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
     siteLatestDateQueryOptions(product, timezone),
   );
 
-  const { from, to } = useMemo(() => {
-    const parse = timezone === 'UTC' ? dayjs.utc : dayjs;
-    const end = parse(latestMooringDate ?? utcToTimezoneString(new Date(), timezone)).add(1, 'day'); // Include the full selectedDate day
-    const start = parse(selectedDate).subtract(SITE_MIN_DATE, 'day'); // Start from 30 days before the selected date
-    return { from: start.toDate(), to: end.toDate() };
-  }, [selectedDate, latestMooringDate, timezone]);
+  const { from, to } = useMemo(
+    () => getSiteTimeWindow(selectedDate, latestMooringDate, timezone),
+    [selectedDate, latestMooringDate, timezone],
+  );
 
   const {
     isLoading,
@@ -256,7 +207,7 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
         {
           label: `${channel.depth} m`,
           data,
-          color: colors[i % colors.length],
+          color: SERIES_COLORS[i % SERIES_COLORS.length],
         },
       ];
     });
@@ -323,7 +274,7 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
   );
 
   const xAxisConfig = useMemo(
-    () => buildMooringXAxisConfig(selectedDate, timezone),
+    () => buildSiteXAxis(selectedDate, timezone),
     [selectedDate, timezone],
   );
 
@@ -337,18 +288,8 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
   useDidMountEffect(() => {
     const chart = chartRef.current?.getChartInstance();
     if (!chart) return;
-    chart.xAxis[0]?.update({ plotLines: [buildMooringDatePlotLine(selectedDate, timezone)] });
-    chart.update(
-      {
-        // @ts-expect-error — `useUTC` is a valid runtime `time` option; the public type omits it.
-        time: { useUTC: timezone === 'UTC' },
-        tooltip: {
-          formatter: function (this: TooltipFormatterContext) {
-            return buildMooringTooltipHTML(this, activeVarRef.current?.unit ?? '', timezone);
-          } as unknown as Highcharts.TooltipFormatterCallbackFunction,
-        },
-      },
-      true,
+    applySiteChartDate(chart, selectedDate, timezone, ctx =>
+      buildMooringTooltipHTML(ctx, activeVarRef.current?.unit ?? '', timezone),
     );
   }, [selectedDate, timezone]);
 
@@ -446,30 +387,14 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
           turboThreshold={4000}
           onChartLoad={handleChartLoad}
           onRangeSelect={handleRangeSelect}
-          navigator={{
-            enabled: true,
-            height: 50,
-            margin: 10,
-          }}
-          chart={{
-            marginTop: 28,
-            marginBottom: 40,
-            spacing: [10, 10, 10, 10],
-          }}
-          // @ts-expect-error — `useUTC` is a valid runtime `time` option; the public type omits it.
-          time={{ useUTC: timezone === 'UTC' }}
-          scrollbar={{ enabled: true, height: 20 }}
+          navigator={SITE_NAVIGATOR}
+          chart={SITE_CHART_OPTIONS}
+          time={siteTimeOptions(timezone)}
+          scrollbar={SITE_SCROLLBAR}
           responsive={true}
           xAxis={xAxisConfig}
           yAxis={yAxisConfig}
-          plotOptions={{
-            series: {
-              clip: true,
-              cropThreshold: 0,
-              gapSize: MOORING_DATA_GAP_THRESHOLD_MS,
-              gapUnit: 'value',
-            },
-          }}
+          plotOptions={SITE_PLOT_OPTIONS}
           legend={{ enabled: true }}
           exporting={{
             enabled: true,

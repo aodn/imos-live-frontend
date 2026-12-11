@@ -3,7 +3,7 @@ import { useRef, useImperativeHandle, useMemo, memo } from 'react';
 import Highcharts from 'highcharts/highstock';
 import HighchartsReact from 'highcharts-react-official';
 import { cn } from '@/utils';
-import type { LineChartProps } from './type';
+import type { LineChartProps } from '../type';
 import { useChartOptions } from './useChartOptions';
 import { useChartMethods } from './useChartMethods';
 
@@ -32,16 +32,9 @@ export const LineChart = memo(function LineChart({ ref, ...props }: LineChartPro
   const chartRef = useRef<HighchartsReact.RefObject>(null);
 
   const chartOptions = useChartOptions(props);
-  const chartMethods = useChartMethods(chartRef, props.onPointClick, props.onSeriesClick);
+  const chartMethods = useChartMethods(chartRef);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      ...chartMethods,
-      getChartOptions: () => chartOptions,
-    }),
-    [chartMethods, chartOptions],
-  );
+  useImperativeHandle(ref, () => chartMethods, [chartMethods]);
 
   const containerStyle = useMemo(
     (): React.CSSProperties => ({

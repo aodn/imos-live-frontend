@@ -1,9 +1,5 @@
-import { SERIES_COLORS, THEME_COLORS } from '@/constants/theme';
 import type { BuoyDataVariants } from '@/types';
-
-export const PRIMARY_COLOR = THEME_COLORS.primary;
-
-export const colors = SERIES_COLORS;
+import { THEME_COLORS } from '@/constants/theme';
 
 export const noneDirectionVariants: BuoyDataVariants[] = ['WSSH', 'WHTH'];
 
@@ -43,6 +39,6 @@ export function readableVariantName(variant: string): string {
 }
 
 export const directionColors = {
-  direction: PRIMARY_COLOR,
-  speed: PRIMARY_COLOR,
+  direction: THEME_COLORS.primary,
+  speed: THEME_COLORS.primary,
 };

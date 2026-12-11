@@ -1,44 +1,47 @@
 import { getWaveBuoyDetails, siteLatestDateQueryOptions } from '@/api';
-import { PRODUCT, SITE_MIN_DATE, TIMEZONE_LABELS } from '@/constants';
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc.js';
+import { PRODUCT } from '@/constants';
 import type { SiteFeature } from '@/types';
 import type { TIMEZONE } from '@/store';
 import { toSiteChartData } from '@/helpers';
-import { utcToTimezoneString } from '@/utils';
 import { useDidMountEffect } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef } from 'react';
 import {
   buoyDataDirectionVariant,
   noneDirectionVariants,
-  PRIMARY_COLOR,
   readableVariantName,
   VariantReadableName,
-} from './config';
-import { ObservationPanel } from './LatestObservation';
-import { SiteChartHeader } from './SiteChartHeader';
-import { SiteChartSkeleton } from './SiteChartSkeleton';
-import { ChartRangeBar } from './ChartRangeBar';
-import { ExportMenu } from './ExportMenu';
-import { runChartExport } from './utils';
-import { useSiteChartRange } from './useSiteChartRange';
-import { formatRangeLabel } from './utils/siteReading';
-import { buildObservationData } from './utils/observationData';
-import { LineChart } from './LineChart';
+} from '../utils/waveBuoyConfig';
+import { ObservationPanel } from '../siteChart/LatestObservation';
+import { SiteChartHeader } from '../siteChart/SiteChartHeader';
+import { SiteChartSkeleton } from '../siteChart/SiteChartSkeleton';
+import { ChartRangeBar } from '../siteChart/ChartRangeBar';
+import { ExportMenu } from '../siteChart/ExportMenu';
+import {
+  applySiteChartDate,
+  buildSiteXAxis,
+  getSiteTimeWindow,
+  runChartExport,
+  SITE_CHART_OPTIONS,
+  SITE_NAVIGATOR,
+  SITE_PLOT_OPTIONS,
+  SITE_SCROLLBAR,
+  siteTimeOptions,
+  siteTooltipHeader,
+} from '../utils';
+import { useSiteChartRange } from '../siteChart/useSiteChartRange';
+import { formatRangeLabel } from '../utils/siteReading';
+import { buildObservationData } from '../utils/observationData';
+import { LineChart } from '../LineChart/LineChart';
 import type {
   ExportFormat,
   LineChartExposedMethods,
   SeriesData,
   TooltipFormatterContext,
-} from './type';
-import { generateSeriesStyles, processDirectionData } from './utils';
+} from '../type';
+import { generateSeriesStyles, processDirectionData } from '../utils';
 import { useMapUIStore } from '@/store';
 import type Highcharts from 'highcharts/highstock';
-
-dayjs.extend(utc);
-
-const WAVE_BUOY_DATA_GAP_THRESHOLD_MS = 60 * 60 * 1000;
 
 type WaveBuoyChartProps = {
   waveBuoysData: Omit<SiteFeature, 'type'>[];
@@ -54,8 +57,7 @@ function buildBuoyTooltipHTML(context: TooltipFormatterContext, timezone: TIMEZO
   const points = context.points ?? (context.point ? [context.point] : []);
   if (points.length === 0) return '';
 
-  const datetime = utcToTimezoneString(points[0].x as number, timezone, 'YYYY-MM-DD HH:mm:ss');
-  let html = `<div style="font-size: 12px;"><b>Time:</b> ${datetime} ${TIMEZONE_LABELS[timezone]}<br/>`;
+  let html = siteTooltipHeader(points[0].x as number, timezone);
 
   for (const point of points) {
     if (point.series.name === VariantReadableName[buoyDataDirectionVariant]) {
@@ -75,7 +77,7 @@ function buildBuoyTooltipHTML(context: TooltipFormatterContext, timezone: TIMEZO
 
 // Primary wave-height axis. When arrows are shown it shrinks to 85% and a hidden
 // strip axis is appended at the bottom to position the direction arrows.
-function buildWaveYAxisConfig(showDirection?: boolean): Highcharts.YAxisOptions[] {
+function buildWaveYAxes(showDirection?: boolean): Highcharts.YAxisOptions[] {
   const primary: Highcharts.YAxisOptions = {
     gridLineWidth: 1,
     lineWidth: 0,
@@ -105,49 +107,6 @@ function buildWaveYAxisConfig(showDirection?: boolean): Highcharts.YAxisOptions[
   return [primary, arrowAxis];
 }
 
-// Dashed plot line marking the selected date — shared by the initial x-axis config
-// and the imperative date update (see useDidMountEffect on selectedDate).
-function buildBuoyDatePlotLine(
-  selectedDate: string,
-  timezone: TIMEZONE,
-): Highcharts.XAxisPlotLinesOptions {
-  const date = timezone === 'UTC' ? dayjs.utc(selectedDate) : dayjs(selectedDate);
-  return {
-    value: date.valueOf(),
-    color: PRIMARY_COLOR,
-    width: 2,
-    dashStyle: 'Dash',
-    zIndex: 5,
-    label: {
-      text: date.format('D MMM YYYY'),
-      rotation: 0,
-      align: 'center',
-      verticalAlign: 'top',
-      y: -6,
-      style: { color: PRIMARY_COLOR, fontWeight: 'bold', fontSize: '12px' },
-    },
-  };
-}
-
-// X axis with the dashed plot line marking the selected date.
-function buildBuoyXAxisConfig(selectedDate: string, timezone: TIMEZONE): Highcharts.XAxisOptions {
-  return {
-    type: 'datetime',
-    // Highstock's default ordinal axis spaces points evenly by index and derives tick
-    // labels from those positions, which can make label time-deltas look inconsistent
-    // whenever a buoy's data isn't perfectly regular. Disabling ordinal makes the axis a
-    // true linear time scale so tick labels land on evenly-spaced, "nice" time intervals.
-    ordinal: false,
-    labels: { format: '{value:%b %e %H:%M}' },
-    offset: 0,
-    // When no xAxis.minRange is set, Highcharts Stock auto-computes it as roughly 5× the data point interval for the loaded series.
-    // For buoys that report every 3–6 hours, this gives a minRange of ~15–30 hours — larger than 6H or 12H, so Highcharts silently
-    // rejects those zoom levels. Buoys with hourly or sub-hourly data land below 24H, so all buttons work. Therefore, we set this as 1 hour.
-    minRange: 3600 * 1000,
-    plotLines: [buildBuoyDatePlotLine(selectedDate, timezone)],
-  };
-}
-
 export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuoyChartProps) {
   // toWaveBuoyChartData throws on empty input. Compute defensively so hooks below
   // stay in the same order across renders; render-time guard happens after the hooks.
@@ -164,15 +123,10 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
     siteLatestDateQueryOptions(PRODUCT.WAVE_BUOYS, timezone),
   );
 
-  const { from, to } = useMemo(() => {
-    const parse = timezone === 'UTC' ? dayjs.utc : dayjs;
-    const end = parse(latestWaveBuoyDate ?? utcToTimezoneString(new Date(), timezone)).add(
-      1,
-      'day',
-    ); // Include the full selectedDate day
-    const start = parse(selectedDate).subtract(SITE_MIN_DATE, 'day'); // Start from 30 days before the selected date
-    return { from: start.toDate(), to: end.toDate() };
-  }, [selectedDate, latestWaveBuoyDate, timezone]);
+  const { from, to } = useMemo(
+    () => getSiteTimeWindow(selectedDate, latestWaveBuoyDate, timezone),
+    [selectedDate, latestWaveBuoyDate, timezone],
+  );
 
   const {
     isLoading,
@@ -244,10 +198,10 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
     [timezone],
   );
 
-  const yAxisConfig = useMemo(() => buildWaveYAxisConfig(showDirection), [showDirection]);
+  const yAxisConfig = useMemo(() => buildWaveYAxes(showDirection), [showDirection]);
 
   const xAxisConfig = useMemo(
-    () => buildBuoyXAxisConfig(selectedDate, timezone),
+    () => buildSiteXAxis(selectedDate, timezone),
     [selectedDate, timezone],
   );
 
@@ -257,20 +211,8 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
 
   useDidMountEffect(() => {
     const chart = chartRef.current?.getChartInstance();
-    if (!chart) return;
-    chart.xAxis[0]?.update({ plotLines: [buildBuoyDatePlotLine(selectedDate, timezone)] });
-    chart.update(
-      {
-        // @ts-expect-error — `useUTC` is a valid runtime `time` option; the public type omits it.
-        time: { useUTC: timezone === 'UTC' },
-        tooltip: {
-          formatter: function (this: TooltipFormatterContext) {
-            return buildBuoyTooltipHTML(this, timezone);
-          } as unknown as Highcharts.TooltipFormatterCallbackFunction,
-        },
-      },
-      true,
-    );
+    if (chart)
+      applySiteChartDate(chart, selectedDate, timezone, ctx => buildBuoyTooltipHTML(ctx, timezone));
   }, [selectedDate, timezone]);
 
   const handleExport = useCallback(
@@ -337,30 +279,14 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
           turboThreshold={4000}
           onChartLoad={handleChartLoad}
           onRangeSelect={handleRangeSelect}
-          navigator={{
-            enabled: true,
-            height: 50,
-            margin: 10,
-          }}
-          chart={{
-            marginTop: 28,
-            marginBottom: 40,
-            spacing: [10, 10, 10, 10],
-          }}
-          // @ts-expect-error — `useUTC` is a valid runtime `time` option; the public type omits it.
-          time={{ useUTC: timezone === 'UTC' }}
-          scrollbar={{ enabled: true, height: 20 }}
+          navigator={SITE_NAVIGATOR}
+          chart={SITE_CHART_OPTIONS}
+          time={siteTimeOptions(timezone)}
+          scrollbar={SITE_SCROLLBAR}
           responsive={true}
           xAxis={xAxisConfig}
           yAxis={yAxisConfig}
-          plotOptions={{
-            series: {
-              clip: true,
-              cropThreshold: 0,
-              gapSize: WAVE_BUOY_DATA_GAP_THRESHOLD_MS,
-              gapUnit: 'value',
-            },
-          }}
+          plotOptions={SITE_PLOT_OPTIONS}
           legend={{ enabled: false }}
           exporting={{
             enabled: true,

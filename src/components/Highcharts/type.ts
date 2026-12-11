@@ -70,7 +70,6 @@ export type ExportConfig = {
   title?: string;
 };
 
-// NEW: Range Selector Type Interfaces
 type RangeSelectorButton = {
   type: 'millisecond' | 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year' | 'all';
   count?: number;
@@ -146,37 +145,11 @@ export type ScrollbarConfig = {
   minWidth?: number; // Minimum width of the scrollbar handle
 };
 
-// UPDATED: LineChartExposedMethods (add range selector methods)
 export type LineChartExposedMethods = {
-  // State-based updates (Highcharts recommended approach)
-  updateData: (seriesIndex: number, newData: number[] | DataPoint[]) => void;
-  updateTitle: (newTitle: string) => void;
-  updateSubtitle: (newSubtitle: string) => void;
   updateSeries: (newSeries: SeriesData[]) => void;
-  updateTheme: (newTheme: ThemeConfig) => void;
-  updateAnimation: (animationConfig: AnimationConfig) => void;
-
-  // Dynamic series manipulation
-  addSeries: (seriesData: SeriesData) => void;
-  removeSeries: (seriesIndex: number) => void;
-  showSeries: (seriesIndex: number) => void;
-  hideSeries: (seriesIndex: number) => void;
-
-  // NEW: Range selector methods
-  setDateRange: (min: number | Date, max: number | Date) => void;
-  selectRangeButton: (buttonIndex: number) => void;
-  zoomToRange: (min: number | Date, max: number | Date) => void;
-  resetZoom: () => void;
-
-  // Chart utilities
-  updateSize: (width?: number, height?: number) => void;
   getChartInstance: () => Highcharts.Chart | null;
-  getChartOptions: () => Highcharts.Options;
-  redraw: () => void;
-  destroy: () => void;
 };
 
-// UPDATED: LineChartProps (add range selector props)
 export type LineChartProps = {
   // Basic configuration
   title?: string;
@@ -217,7 +190,7 @@ export type LineChartProps = {
   // caller drives updates imperatively via the exposed `ref` methods. Defaults to true.
   allowChartUpdate?: boolean;
 
-  // NEW: Range selector and navigator
+  // Range selector and navigator
   rangeSelector?: RangeSelectorConfig;
   navigator?: NavigatorConfig;
   scrollbar?: ScrollbarConfig;
@@ -230,14 +203,11 @@ export type LineChartProps = {
   turboThreshold?: number;
 
   // Events
-  onPointClick?: (point: Highcharts.Point) => void;
-  onSeriesClick?: (series: Highcharts.Series) => void;
   onChartLoad?: (chart: Highcharts.Chart) => void;
   onRedraw?: () => void;
 
-  // NEW: Range selector events
+  // Fires when the visible range changes
   onRangeSelect?: (min: number, max: number) => void;
-  onRangeButtonClick?: (buttonIndex: number, buttonConfig: RangeSelectorButton) => void;
 
   // Accessibility
   accessibility?: Highcharts.AccessibilityOptions;

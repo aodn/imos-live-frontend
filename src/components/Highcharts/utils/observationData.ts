@@ -1,17 +1,13 @@
 import type { BuoyItem, SiteDetailsFeature } from '@/types';
 import { prioritizeKey } from '@/utils';
-import {
-  PRIMARY_COLOR,
-  obseravtionVariants,
-  preferredVariant,
-  variantDescription,
-} from '../config';
-import type { ObservationData } from '../LatestObservation';
+import { THEME_COLORS } from '@/constants/theme';
+import { obseravtionVariants, preferredVariant, variantDescription } from './waveBuoyConfig';
+import type { ObservationData } from '../siteChart/LatestObservation';
 
 const VARIANT_COLORS: Partial<Record<string, string>> = {
-  WSSH: PRIMARY_COLOR,
-  WHTH: PRIMARY_COLOR,
-  SSWMD: PRIMARY_COLOR,
+  WSSH: THEME_COLORS.primary,
+  WHTH: THEME_COLORS.primary,
+  SSWMD: THEME_COLORS.primary,
 };
 
 export function buildObservationData(feature: SiteDetailsFeature<BuoyItem>): ObservationData {

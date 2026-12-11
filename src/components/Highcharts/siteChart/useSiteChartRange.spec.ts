@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { LineChartExposedMethods, SeriesData } from './type';
+import type { LineChartExposedMethods, SeriesData } from '../type';
 import { useSiteChartRange } from './useSiteChartRange';
 
 // The utils barrel pulls in Highcharts modules that can't load under jsdom; the hook only needs dataRange.
-vi.mock('./utils', () => import('./utils/dataRange'));
+vi.mock('../utils', () => import('../utils/dataRange'));
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;

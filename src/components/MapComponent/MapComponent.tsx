@@ -24,7 +24,7 @@ import {
   getWaveBuoySitesByDate,
 } from '@/api';
 import { useMapUIStore, openBottomDrawer, closeBottomDrawer } from '@/store';
-import { SiteChartSkeleton } from '../Highcharts/SiteChartSkeleton';
+import { SiteChartSkeleton } from '../Highcharts/siteChart/SiteChartSkeleton';
 import { cn, isSmallScreen } from '@/utils';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -45,11 +45,11 @@ import type { DrawerProps } from '../Drawer';
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_KEY;
 
 const WaveBuoyChart = lazy(() =>
-  import('../Highcharts/WaveBuoyChart').then(m => ({ default: m.WaveBuoyChart })),
+  import('../Highcharts/charts/WaveBuoyChart').then(m => ({ default: m.WaveBuoyChart })),
 );
 
 const MooringChart = lazy(() =>
-  import('../Highcharts/MooringChart').then(m => ({ default: m.MooringChart })),
+  import('../Highcharts/charts/MooringChart').then(m => ({ default: m.MooringChart })),
 );
 
 const DESKTOP_SITE_SNAP_POINTS: DrawerProps['snapPoints'] = ['85%'];

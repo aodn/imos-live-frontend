@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { LineChartProps } from './type';
+import type { LineChartProps } from '../type';
 import {
   DEFAULT_THEME,
   buildChartConfig,
@@ -13,9 +13,9 @@ import {
   buildRangeSelectorConfig,
   buildNavigatorConfig,
   buildScrollbarConfig,
-} from './utils';
+} from '../utils';
 
-export const useChartOptions = (props: LineChartProps) => {
+export function useChartOptions(props: LineChartProps) {
   const {
     title = 'Line Chart',
     subtitle,
@@ -34,18 +34,15 @@ export const useChartOptions = (props: LineChartProps) => {
     zoomType,
     panKey = 'shift',
     panning = false,
-    rangeSelector, // Add this
-    navigator, // Add this
-    scrollbar, // Add this
+    rangeSelector,
+    navigator,
+    scrollbar,
     exporting = { enabled: true },
     boost = false,
     turboThreshold = 1000,
-    onPointClick,
-    onSeriesClick,
     onChartLoad,
     onRedraw,
-    onRangeSelect, // Add this
-    onRangeButtonClick, // Add this
+    onRangeSelect,
     accessibility,
     chart,
     time,
@@ -64,7 +61,7 @@ export const useChartOptions = (props: LineChartProps) => {
           panning,
           animation,
           theme,
-          rangeSelector, // Pass rangeSelector to adjust margins
+          rangeSelector,
           onChartLoad,
           onRedraw,
         ),
@@ -79,13 +76,12 @@ export const useChartOptions = (props: LineChartProps) => {
       xAxis: buildAxisConfig(xAxis, theme),
       yAxis: buildAxisConfig(yAxis, theme),
 
-      series: processSeries(series, themedColors, onPointClick, onSeriesClick),
+      series: processSeries(series, themedColors),
 
       tooltip: buildTooltipConfig(tooltip, theme),
       legend: buildLegendConfig(legend, theme),
       plotOptions: buildPlotOptionsConfig(animation, turboThreshold, boost, plotOptions),
 
-      // ADD THESE CONFIGURATIONS
       rangeSelector: buildRangeSelectorConfig(rangeSelector, theme),
       navigator: buildNavigatorConfig(navigator, theme),
       scrollbar: buildScrollbarConfig(scrollbar, theme),
@@ -127,25 +123,20 @@ export const useChartOptions = (props: LineChartProps) => {
     };
 
     // Visible-range events, also used when the range buttons live outside the chart
-    if (onRangeSelect || onRangeButtonClick) {
-      if (!chartOptions.xAxis) chartOptions.xAxis = {};
-
+    if (onRangeSelect) {
+      chartOptions.xAxis ??= {};
       const xAxisConfig = Array.isArray(chartOptions.xAxis)
         ? chartOptions.xAxis[0]
         : chartOptions.xAxis;
 
-      if (!xAxisConfig.events) xAxisConfig.events = {};
-
-      if (onRangeSelect) {
-        xAxisConfig.events.afterSetExtremes = function (
-          this: Highcharts.Axis,
-          event: Highcharts.AxisSetExtremesEventObject,
-        ) {
+      xAxisConfig.events = {
+        ...xAxisConfig.events,
+        afterSetExtremes(event: Highcharts.AxisSetExtremesEventObject) {
           if (event.min !== undefined && event.max !== undefined) {
             onRangeSelect(event.min, event.max);
           }
-        };
-      }
+        },
+      };
     }
 
     return chartOptions;
@@ -175,13 +166,10 @@ export const useChartOptions = (props: LineChartProps) => {
     chart,
     time,
     turboThreshold,
-    onPointClick,
-    onSeriesClick,
     onChartLoad,
     onRedraw,
     onRangeSelect,
-    onRangeButtonClick,
     accessibility,
     themedColors,
   ]);
-};
+}

@@ -1,6 +1,6 @@
 import { THEME_COLORS } from '@/constants/theme';
 import { useMapUIStore } from '@/store';
-import { formatReadingTime } from './utils/siteReading';
+import { formatReadingTime } from '../utils/siteReading';
 
 export type ObservationField = {
   timeStamp: string | number | undefined;
