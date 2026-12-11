@@ -1,37 +1,5 @@
 import type { SeriesData } from '../type';
 
-/**
- * Get the min/max timestamps spanning every series in the dataset.
- * Returns `{ min: null, max: null }` if there's nothing to measure.
- *
- * Note: callers tend to read `data[i][0]` directly (the array-pair form),
- * so this helper assumes the same. Use `calculateDataRange` for the
- * object-form fallback.
- */
-export function calculateDateRange(seriesData: SeriesData[]): {
-  min: number | null;
-  max: number | null;
-} {
-  if (!seriesData || seriesData.length === 0) return { min: null, max: null };
-
-  let minDate = Infinity;
-  let maxDate = -Infinity;
-
-  seriesData.forEach(series => {
-    if (series.data && series.data.length > 0) {
-      const first = series.data[0] as [number, number];
-      const last = series.data[series.data.length - 1] as [number, number];
-      minDate = Math.min(minDate, first[0]);
-      maxDate = Math.max(maxDate, last[0]);
-    }
-  });
-
-  return {
-    min: minDate === Infinity ? null : minDate,
-    max: maxDate === -Infinity ? null : maxDate,
-  };
-}
-
 export type DataRange = {
   minTime: number;
   maxTime: number;
@@ -40,7 +8,7 @@ export type DataRange = {
 };
 
 /**
- * Like `calculateDateRange` but tolerates both array-pair and object-form
+ * Min/max timestamps across every series. Tolerates both array-pair and object-form
  * data points (`{ x, y }`). Returns null if no timestamps are present.
  */
 export function calculateDataRange(seriesData: SeriesData[]): DataRange | null {
@@ -66,8 +34,8 @@ export function calculateDataRange(seriesData: SeriesData[]): DataRange | null {
 
   if (!allTimestamps.length) return null;
 
-  const minTime = Math.min(...allTimestamps);
-  const maxTime = Math.max(...allTimestamps);
+  const minTime = allTimestamps.reduce((a, b) => Math.min(a, b));
+  const maxTime = allTimestamps.reduce((a, b) => Math.max(a, b));
   const rangeDays = (maxTime - minTime) / (1000 * 60 * 60 * 24);
 
   return {
@@ -116,8 +84,8 @@ export type DynamicButton = {
  * span of data we actually have. Buttons whose duration exceeds the data
  * range are dropped so the UI never offers a button that does nothing.
  *
- * `minRange` filters out buttons strictly *shorter than* the given label —
- * useful for charts that don't render meaningfully under, say, 12h.
+ * `minRange` drops buttons at or below the given label — useful for charts
+ * that don't render meaningfully at short ranges.
  */
 export function generateDynamicButtons(
   dataRange: DataRange | null,

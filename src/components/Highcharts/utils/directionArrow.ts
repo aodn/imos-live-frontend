@@ -1,4 +1,4 @@
-import { buoyDataDirectionVariant, directionColors, readableVariantName } from '../config';
+import { buoyDataDirectionVariant, directionColors, readableVariantName } from './waveBuoyConfig';
 import type { SiteItemContent } from '@/types';
 import type { SeriesData } from '../type';
 

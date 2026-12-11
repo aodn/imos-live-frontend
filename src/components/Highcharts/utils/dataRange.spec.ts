@@ -3,7 +3,6 @@ import type { SeriesData } from '../type';
 import {
   buttonDurationMs,
   calculateDataRange,
-  calculateDateRange,
   generateDynamicButtons,
   type DataRange,
 } from './dataRange';
@@ -98,27 +97,5 @@ describe('calculateDataRange', () => {
       ]),
     ]);
     expect(result).toEqual({ minTime: DAY, maxTime: 5 * DAY, rangeDays: 4, rangeHours: 96 });
-  });
-});
-
-describe('calculateDateRange', () => {
-  it('returns nulls when there is nothing to measure', () => {
-    expect(calculateDateRange([])).toEqual({ min: null, max: null });
-    expect(calculateDateRange([series([])])).toEqual({ min: null, max: null });
-  });
-
-  it('uses the first and last point of each series', () => {
-    expect(
-      calculateDateRange([
-        series([
-          [10, 1],
-          [20, 1],
-        ]),
-        series([
-          [5, 1],
-          [15, 1],
-        ]),
-      ]),
-    ).toEqual({ min: 5, max: 20 });
   });
 });

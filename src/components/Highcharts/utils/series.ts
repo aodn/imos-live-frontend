@@ -1,5 +1,5 @@
 import type Highcharts from 'highcharts/highstock';
-import { colors } from '../config';
+import { SERIES_COLORS } from '@/constants/theme';
 import type { SeriesData } from '../type';
 
 /** Whitelist of marker symbols Highcharts accepts on a point. */
@@ -24,8 +24,6 @@ export function sanitizeMarker(
 export function processSeries(
   series: SeriesData[],
   themedColors: string[],
-  onPointClick?: (point: Highcharts.Point) => void,
-  onSeriesClick?: (series: Highcharts.Series) => void,
 ): Highcharts.SeriesOptionsType[] {
   return series.map((s, index) => {
     const seriesConfig: Record<string, unknown> = {
@@ -55,24 +53,6 @@ export function processSeries(
       }
     }
 
-    if (onPointClick) {
-      seriesConfig.point = {
-        events: {
-          click: function (this: Highcharts.Point) {
-            onPointClick(this);
-          },
-        },
-      };
-    }
-
-    if (onSeriesClick) {
-      seriesConfig.events = {
-        click: function (this: Highcharts.Series) {
-          onSeriesClick(this);
-        },
-      };
-    }
-
     // Cast through `unknown` because `SeriesOptionsType` is a discriminated
     // union; structurally building one field-by-field can't be narrowed by TS.
     return seriesConfig as unknown as Highcharts.SeriesOptionsType;
@@ -87,7 +67,7 @@ export function generateSeriesStyles(variants: string[]): Record<string, Partial
         name: v,
         // TODO: temporarily set every variant to the same colour pending a
         // colour-assignment review.
-        color: colors[0],
+        color: SERIES_COLORS[0],
         type: 'line' as const,
         lineWidth: 2,
         marker: {

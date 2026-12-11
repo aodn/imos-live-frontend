@@ -3,7 +3,7 @@ import { CloseIcon, MapPinIcon } from '@/components/Icons';
 import { useMapUIStore } from '@/store';
 import { cn, formatLatLngToDirectional } from '@/utils';
 import type { ReactNode } from 'react';
-import { formatReadingTime, isLiveReading } from './utils/siteReading';
+import { formatReadingTime, isLiveReading } from '../utils/siteReading';
 
 type SiteChartHeaderProps = {
   site: string;
