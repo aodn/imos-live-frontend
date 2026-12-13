@@ -39,6 +39,9 @@ const ESTUARINE_PROPERTIES = {
       FDOM: buildSeries(0.4, 0.1),
       PHYCO: [],
       FLUSI: [],
+      FLU670: [],
+      FLU690: [],
+      CPHL_PPB: [],
     },
   },
   'instrument_HAI-AHIW2A-CAD': {
@@ -51,6 +54,9 @@ const ESTUARINE_PROPERTIES = {
       FDOM: [],
       PHYCO: [],
       FLUSI: buildSeries(1.7, 0.2),
+      FLU670: buildSeries(12, 1),
+      FLU690: buildSeries(8, 1),
+      CPHL_PPB: buildSeries(0.6, 0.1),
     },
   },
 };

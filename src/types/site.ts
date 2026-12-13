@@ -53,7 +53,10 @@ export type MooringDataVariants =
   | 'FDOM'
   | 'PHYCO'
   | 'TURB'
-  | 'FLUSI';
+  | 'FLUSI'
+  | 'FLU670'
+  | 'FLU690'
+  | 'CPHL_PPB';
 // Each mooring product reports its own subset of variables.
 export type MooringItemContent = Partial<Record<MooringDataVariants, SiteItemContent>>;
 export type MooringItem = Record<NominalDepthVariant, MooringItemContent>;

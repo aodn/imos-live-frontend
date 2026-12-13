@@ -20,7 +20,8 @@ export default defineConfig(({ mode }) => {
 
   const apiProxy = {
     '/api': {
-      target: 'https://ogcapi.edge.aodn.org.au',
+      // target: 'https://ogcapi.edge.aodn.org.au',
+      target: 'http://localhost:8080',
       changeOrigin: true,
     },
   };
