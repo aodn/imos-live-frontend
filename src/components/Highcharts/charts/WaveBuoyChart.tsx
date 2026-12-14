@@ -191,6 +191,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
     handleChartLoad,
     handleRangeSelect,
     getFilenameRange,
+    getRangeLabel,
   } = useSiteChartRange(chartRef, seriesData, timezone);
 
   const tooltipFormatter = useCallback(
@@ -293,6 +294,7 @@ export function WaveBuoyChart({ waveBuoysData, showDirection, onClose }: WaveBuo
           exporting={{
             enabled: true,
             selectedDate,
+            getSubtitle: getRangeLabel,
             title: buoy,
             filename: () => {
               const { min, max } = getFilenameRange() ?? {};
