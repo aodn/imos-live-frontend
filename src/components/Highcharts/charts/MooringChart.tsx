@@ -74,6 +74,9 @@ const MOORING_CHART_CONFIG: Record<MooringProduct, MooringChartConfig> = {
       { key: 'FDOM', label: 'fDOM', unit: 'QSU' },
       { key: 'PHYCO', label: 'Phycoerythrin', unit: 'mg m⁻³' },
       { key: 'FLUSI', label: 'Spectral shift index (FSI)', unit: '' },
+      { key: 'FLU670', label: '670 nm fluorescence', unit: 'ppb' },
+      { key: 'FLU690', label: '690 nm fluorescence', unit: 'ppb' },
+      { key: 'CPHL_PPB', label: 'Chlorophyll-a (inferred)', unit: 'ppb' },
     ],
   },
 };
