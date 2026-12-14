@@ -33,7 +33,7 @@ describe('formatRangeLabel', () => {
   it('omits the start year when both ends share a year', () => {
     const min = Date.UTC(2026, 10, 26);
     const max = Date.UTC(2026, 11, 9);
-    expect(formatRangeLabel(min, max, 'UTC')).toBe('26 Nov – 9 Dec 2026');
+    expect(formatRangeLabel(min, max, 'UTC')).toBe('26 Nov 2026 – 9 Dec 2026');
   });
 
   it('includes the start year when the range crosses years', () => {
@@ -44,7 +44,7 @@ describe('formatRangeLabel', () => {
 
   it('handles a single-day range', () => {
     const t = Date.UTC(2026, 5, 1, 3);
-    expect(formatRangeLabel(t, t + HOUR, 'UTC')).toBe('1 Jun – 1 Jun 2026');
+    expect(formatRangeLabel(t, t + HOUR, 'UTC')).toBe('1 Jun 2026 – 1 Jun 2026');
   });
 });
 

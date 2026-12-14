@@ -15,11 +15,9 @@ export function isLiveReading(timestamp: number): boolean {
   return Date.now() - timestamp <= LIVE_WINDOW_MS;
 }
 
-// "26 Nov – 9 Dec 2026". The start gets a year only when it differs from the end's.
+// "26 Nov 2026 – 9 Dec 2026". Both ends always include the year.
 export function formatRangeLabel(min: number, max: number, timezone: TIMEZONE): string {
-  const startYear = utcToTimezoneString(min, timezone, 'YYYY');
-  const endYear = utcToTimezoneString(max, timezone, 'YYYY');
-  const start = utcToTimezoneString(min, timezone, startYear === endYear ? 'D MMM' : 'D MMM YYYY');
+  const start = utcToTimezoneString(min, timezone, 'D MMM YYYY');
   const end = utcToTimezoneString(max, timezone, 'D MMM YYYY');
   return `${start} – ${end}`;
 }

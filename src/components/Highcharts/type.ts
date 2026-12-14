@@ -68,6 +68,8 @@ export type ExportConfig = {
   selectedDate?: string;
   // Drawn on the exported image only; the live chart title stays off.
   title?: string;
+  // Drawn under the title on the exported image, read at download time.
+  getSubtitle?: () => string | undefined;
 };
 
 type RangeSelectorButton = {
