@@ -24,13 +24,13 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
   // One grey marker per shape in use, since the no-data grey is shared by all site products
   const noDataShapes = [...new Set(enabledSites.map(product => SITE_LEGEND_ITEMS[product].shape))];
 
-  // Collapsed: only the toggle is left, as a round button above the features menu.
+  // Collapsed: only the toggle is left, as a round button centered above the features menu.
   return (
     <div
       className={cn(
         'flex items-center gap-4 w-fit pl-4 rounded-lg',
         className,
-        collapsed ? 'pl-0 pointer-events-none' : 'py-1 frosted-panel shadow-md',
+        collapsed ? 'pl-0 w-11 justify-center pointer-events-none' : 'py-1 frosted-panel shadow-md',
       )}
       aria-label="Site legends"
     >
@@ -62,7 +62,7 @@ export function SiteLegend({ className, defaultCollapsed = false }: SiteLegendPr
           className={cn(
             'w-8 h-6 pointer-events-auto rounded-full text-ink',
             collapsed &&
-              'w-8 h-8 hover:bg-none hover:bg-primary-soft hover:border-transparent hover:inset-shadow-none',
+              'size-8 hover:bg-none hover:bg-primary-soft hover:border-transparent hover:inset-shadow-none',
           )}
         >
           {collapsed ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
