@@ -1,5 +1,6 @@
 import type { TIMEZONE } from '@/store';
 import { utcToTimezoneString } from '@/utils';
+import { formatRangeLabel } from '../utils/siteReading';
 import type Highcharts from 'highcharts/highstock';
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import type { LineChartExposedMethods, SeriesData } from '../type';
@@ -91,6 +92,12 @@ export function useSiteChartRange(
     };
   }, []);
 
+  // Visible range label for the exported image, read lazily at download time.
+  const getRangeLabel = useCallback(() => {
+    const visible = rangeRef.current;
+    return visible ? formatRangeLabel(visible.min, visible.max, timezoneRef.current) : undefined;
+  }, []);
+
   return {
     buttons,
     activeIndex,
@@ -99,5 +106,6 @@ export function useSiteChartRange(
     handleChartLoad,
     handleRangeSelect,
     getFilenameRange,
+    getRangeLabel,
   };
 }

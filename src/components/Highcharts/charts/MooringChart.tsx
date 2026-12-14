@@ -265,6 +265,7 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
     handleChartLoad,
     handleRangeSelect,
     getFilenameRange,
+    getRangeLabel,
   } = useSiteChartRange(chartRef, seriesData, timezone);
 
   const tooltipFormatter = useCallback(
@@ -401,6 +402,7 @@ export function MooringChart({ product, mooringData, onClose }: MooringChartProp
           exporting={{
             enabled: true,
             selectedDate,
+            getSubtitle: getRangeLabel,
             title: site,
             filename: () => {
               const { min, max } = getFilenameRange() ?? {};

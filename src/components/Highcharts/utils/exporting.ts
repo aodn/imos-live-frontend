@@ -42,6 +42,8 @@ type MenuItemOnClick = NonNullable<Highcharts.ExportingMenuObject['onclick']>;
 
 // Top margin (px) that fits the export title above the plot.
 const EXPORT_TITLE_MARGIN_TOP = 56;
+// Taller margin when a range label sits under the title.
+const EXPORT_SUBTITLE_MARGIN_TOP = 80;
 
 /**
  * Render the chart as an SVG, paint it onto a canvas, optionally compose an
@@ -57,6 +59,7 @@ function makeDownloadHandler(
   getFilename: () => string,
   selectedDate: string | undefined,
   exportTitle?: string,
+  getSubtitle?: () => string | undefined,
 ) {
   return async function (this: Highcharts.Chart) {
     const chart = this as ChartWithExports;
@@ -64,12 +67,15 @@ function makeDownloadHandler(
     const height = chart.chartHeight;
     const scale = 2;
 
+    const exportSubtitle = getSubtitle?.();
     const svg = chart.getSVG({
       chart: {
         width,
         height,
-        // Make room for the title above the plot.
-        ...(exportTitle ? { marginTop: EXPORT_TITLE_MARGIN_TOP } : {}),
+        // Make room for the title (and range label) above the plot, clear of the date plot line label.
+        ...(exportTitle
+          ? { marginTop: exportSubtitle ? EXPORT_SUBTITLE_MARGIN_TOP : EXPORT_TITLE_MARGIN_TOP }
+          : {}),
       },
       ...(exportTitle
         ? {
@@ -82,7 +88,21 @@ function makeDownloadHandler(
             },
           }
         : {}),
-      rangeSelector: { enabled: true, inputEnabled: true, buttons: [] },
+      ...(exportSubtitle
+        ? {
+            subtitle: {
+              text: exportSubtitle,
+              align: 'right' as const,
+              x: -10,
+              y: 40,
+              // Pin to the chart top so it doesn't flow into the plot area.
+              floating: true,
+              style: { fontSize: '12px' },
+            },
+          }
+        : {}),
+      // The range label replaces the range selector's date inputs.
+      rangeSelector: { enabled: false },
       navigator: { enabled: true },
       scrollbar: { enabled: true },
     });
@@ -244,6 +264,7 @@ export function buildExportingConfig(exportingConfig: ExportConfig): Highcharts.
           getFilename,
           selectedDate,
           exportingConfig.title,
+          exportingConfig.getSubtitle,
         ) as unknown as MenuItemOnClick,
       },
       downloadCSV: {
