@@ -174,10 +174,8 @@ export function DropdownContent({
         zIndex: 9999,
       };
     }
-    return {
-      maxHeight: maxHeight,
-      overflowY: 'auto' as const,
-    };
+    // Scrolling is handled by OptionsList; a second scroller here shows double scrollbars
+    return {};
   };
 
   return (
