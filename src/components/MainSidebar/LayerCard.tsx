@@ -1,32 +1,15 @@
-import type { ProductType, TilesProduct } from '@/constants';
-import {
-  COLOR_OPTIONS,
-  isSiteProduct,
-  PRODUCT,
-  PRODUCTLEGENDS,
-  TIMEZONE_LABELS,
-} from '@/constants';
-import { cn, naiveToDateOnly } from '@/utils';
+import type { TilesProduct } from '@/constants';
+import { isSiteProduct, PRODUCT } from '@/constants';
+import { cn } from '@/utils';
 import type { ReactNode } from 'react';
-import dayjs from 'dayjs';
-import { useQuery } from '@tanstack/react-query';
-import {
-  metaDataManifestQueryOptions,
-  pickDateByTimezone,
-  siteLatestDateQueryOptions,
-} from '@/api';
-import { setJumpToDate, setProductLegend, useMapUIStore } from '@/store';
 import { Button } from '../Button';
 import type { TriggerArgs } from '../Collapsible';
 import { CollapsibleComponent } from '../Collapsible';
-import { Dropdown } from '../Dropdown';
 import { AddCircleIcon, ArrowIcon, MinusCircleIcon, VectorIcon } from '../Icons';
 import { Image } from '../Image';
-import { Tooltip } from '../Tooltip';
-import { useProductLabels } from '@/hooks';
-import { formatLegendLabel } from '@/helpers';
-import { CategoryColorScaleBar, LinearColorScaleBar, LogColorScaleBar } from '../ColorScaleBar';
 import type { LayersDataset } from './MainSidebarContent';
+import { LatestDateButton } from './LatestDateButton';
+import { TilesLegendSection } from './TilesLegendSection';
 
 export type LayerCardProps = LayersDataset & {
   portalLink?: string;
@@ -109,120 +92,6 @@ export function LayerCard({
         {!isSiteProduct(product) && <TilesLegendSection product={product as TilesProduct} />}
       </div>
     </CollapsibleComponent>
-  );
-}
-
-function useLatestDate(product: ProductType) {
-  const siteProduct = isSiteProduct(product) ? product : null;
-  const timezone = useMapUIStore(s => s.timezone);
-
-  const { data: tilesDate, isLoading: isTilesLoading } = useQuery({
-    ...metaDataManifestQueryOptions(),
-    select: ({ products }) => {
-      const end = products.find(p => p.id === product)?.full_date_range.end;
-      return end && pickDateByTimezone(end, timezone);
-    },
-    enabled: !siteProduct,
-  });
-  // Site products expose their own latest-time endpoint, cached with the drawer charts.
-  // The fallback product is never fetched: the query is disabled without a site product.
-  const { data: siteDate, isLoading: isSiteLoading } = useQuery({
-    ...siteLatestDateQueryOptions(siteProduct ?? PRODUCT.WAVE_BUOYS, timezone),
-    enabled: !!siteProduct,
-  });
-
-  const date = siteProduct ? siteDate : tilesDate;
-  const isLoading = siteProduct ? isSiteLoading : isTilesLoading;
-
-  const jumpToLatest = () => {
-    if (date) setJumpToDate(date);
-  };
-
-  return { date, isLoading, jumpToLatest, timezone };
-}
-
-function LatestDateButton({ product }: { product: ProductType }) {
-  const { date, isLoading, jumpToLatest, timezone } = useLatestDate(product);
-  const selectedDate = useMapUIStore(s => s.date);
-  // The store keeps day granularity only
-  const isLatestSelected = !!date && naiveToDateOnly(date) === naiveToDateOnly(selectedDate);
-  // date is already in the selected timezone
-  const tooltip = date && `${dayjs(date).format('D MMM YYYY')} (${TIMEZONE_LABELS[timezone]})`;
-  return (
-    // side="top": the card's overflow-hidden would clip a tooltip below the last row
-    <Tooltip content={tooltip} side="top" align="start" disabled={!date} className="relative z-10">
-      <Button
-        variant="secondary"
-        isActive={isLatestSelected}
-        onClick={jumpToLatest}
-        disabled={isLoading || !date}
-        className="text-btn-mobile md:text-btn w-fit"
-      >
-        Latest date
-      </Button>
-    </Tooltip>
-  );
-}
-
-function TilesLegendSection({ product }: { product: TilesProduct }) {
-  const productLegend = useMapUIStore(s => s.productLegends[product]);
-  const colorKey = productLegend?.colorKey ?? 'RdBu_r';
-  const isCategoryLegend = PRODUCTLEGENDS[product]?.scale === 'category';
-  const colors = COLOR_OPTIONS[colorKey];
-  const paletteOptionKeys = PRODUCTLEGENDS[product]?.colorKeyOptions ?? [];
-  const { flagMeanings, unit } = useProductLabels(product);
-
-  return (
-    <>
-      {!isCategoryLegend && paletteOptionKeys.length > 1 && (
-        <div className="col-span-12 flex gap-3">
-          <Dropdown
-            className="flex-1"
-            size="sm"
-            label="Color palette"
-            options={paletteOptionKeys.map(key => ({
-              label: key,
-              value: key,
-            }))}
-            initialValue={colorKey}
-            onChange={v => setProductLegend(product, { colorKey: v as keyof typeof COLOR_OPTIONS })}
-            usePortal
-          />
-        </div>
-      )}
-
-      {productLegend && (
-        <div className="col-span-12">
-          {productLegend.scale === 'log' && (
-            <LogColorScaleBar
-              className="w-full"
-              colors={colors}
-              min={productLegend.range[0]}
-              max={productLegend.range[1]}
-              label={formatLegendLabel(productLegend.label, unit)}
-            />
-          )}
-          {productLegend.scale === 'linear' && (
-            <LinearColorScaleBar
-              className="w-full"
-              colors={colors}
-              min={productLegend.range[0]}
-              max={productLegend.range[1]}
-              label={formatLegendLabel(productLegend.label, unit)}
-              scales={productLegend.scales}
-            />
-          )}
-          {productLegend.scale === 'category' && (
-            <CategoryColorScaleBar
-              className="w-full"
-              colors={colors}
-              label={formatLegendLabel(productLegend.label, unit)}
-              scales={flagMeanings}
-            />
-          )}
-        </div>
-      )}
-    </>
   );
 }
 

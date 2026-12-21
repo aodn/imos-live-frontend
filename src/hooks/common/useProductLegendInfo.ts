@@ -3,7 +3,7 @@ import { metaDataManifestQueryOptions, productManifestQueryOptions } from '@/api
 import { getManifestUnit } from '@/helpers';
 import { useQuery } from '@tanstack/react-query';
 
-export type ProductLabels = {
+export type ProductLegendInfo = {
   /** Categorical products: CF `flag_meanings`, one label per flag value. */
   flagMeanings?: string[];
   /** Unit of the rendered quantity (`valueUnit`, or the shared `uUnit`/`vUnit`). */
@@ -15,7 +15,7 @@ export type ProductLabels = {
  * date, so this reads the latest date's manifest once instead of refetching on
  * date change.
  */
-export function useProductLabels(product: TilesProduct | undefined): ProductLabels {
+export function useProductLegendInfo(product: TilesProduct | undefined): ProductLegendInfo {
   const { data: latestDate } = useQuery({
     ...metaDataManifestQueryOptions(),
     select: ({ products }) => products.find(p => p.id === product)?.full_date_range.end.date,
@@ -24,7 +24,7 @@ export function useProductLabels(product: TilesProduct | undefined): ProductLabe
 
   const { data } = useQuery({
     ...productManifestQueryOptions(product!, latestDate ?? ''),
-    select: (manifest): ProductLabels => ({
+    select: (manifest): ProductLegendInfo => ({
       flagMeanings: manifest.flagMeanings,
       unit: getManifestUnit(manifest),
     }),

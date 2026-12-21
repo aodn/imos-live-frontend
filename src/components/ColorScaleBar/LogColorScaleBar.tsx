@@ -15,6 +15,8 @@ type LogColorScaleBarProps = {
   min?: number;
   max?: number;
   label?: string;
+  /** Show the tick labels under the bar. Default `true`. */
+  showScale?: boolean;
   colors: [number, number, number][];
   threshold?: number;
   compressedRange?: number;
@@ -28,6 +30,7 @@ export function LogColorScaleBar({
   min = 0.01, //this cannot be 0 and has to be 10^n, n is integer, because we are using 10 base log scale.
   max = 7,
   label,
+  showScale = true,
   colors,
   threshold = 0.1, //the threshold value to separate the compressed linear space and logarithmic space.
   compressedRange = 0.1, //how much space the values smaller than threshold take.
@@ -102,7 +105,7 @@ export function LogColorScaleBar({
           }}
         />
 
-        <div className="relative h-2 mx-1 mt-1">{scaleLabels}</div>
+        {showScale && <div className="relative h-2 mx-1 mt-1">{scaleLabels}</div>}
       </div>
 
       {label && (
