@@ -9,6 +9,8 @@ type CategoryColorScaleBarProps = {
   colors?: [number, number, number][];
   scales?: string[];
   label?: string;
+  /** Show the tick labels under the bar. Default `true`. */
+  showScale?: boolean;
 };
 
 export function CategoryColorScaleBar({
@@ -17,6 +19,7 @@ export function CategoryColorScaleBar({
   colors = COLOR_OPTIONS[PRODUCTLEGENDS[PRODUCT.AUSTEMP_HEATWAVE_MHW_CATEGORY_MOSAIC].colorKey],
   scales,
   label,
+  showScale = true,
 }: CategoryColorScaleBarProps) {
   const segments = useMemo(
     () =>
@@ -36,13 +39,15 @@ export function CategoryColorScaleBar({
           ))}
         </div>
 
-        <div className="flex mt-1">
-          {segments.map(({ displayLabel }, i) => (
-            <div key={`label-${i}`} className="flex-1 flex justify-center">
-              <span className="text-xs text-ink font-medium">{displayLabel}</span>
-            </div>
-          ))}
-        </div>
+        {showScale && (
+          <div className="flex mt-1">
+            {segments.map(({ displayLabel }, i) => (
+              <div key={`label-${i}`} className="flex-1 flex justify-center">
+                <span className="text-xs text-ink font-medium">{displayLabel}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {label && (

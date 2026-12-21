@@ -19,7 +19,7 @@ const SCALAR_MANIFEST = { bounds: BOUNDS, valueRange: [-1.2, 1.2], lods: LODS };
 
 // Top-level metadata manifest (`/products`). Layer hooks gate their first tile load on
 // it and validate the selected date against `available_dates`.
-// The latest date (deep-link day) must differ from NEXT_DAY: `useProductLabels`
+// The latest date (deep-link day) must differ from NEXT_DAY: `useProductLegendInfo`
 // pre-caches the latest date's manifest, which would hide the day-change request
 // the tests wait for.
 const AVAILABLE_DATES = [DEFAULT_DAY, NEXT_DAY, DEEP_LINK_DAY];

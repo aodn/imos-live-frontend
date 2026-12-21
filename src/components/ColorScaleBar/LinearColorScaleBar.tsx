@@ -9,6 +9,8 @@ type ColorScaleBarProps = {
   min: number;
   max: number;
   label?: string;
+  /** Show the tick labels under the bar. Default `true`. */
+  showScale?: boolean;
   colors: readonly [number, number, number][];
   scales?: readonly number[];
 };
@@ -20,6 +22,7 @@ export function LinearColorScaleBar({
   min,
   max,
   label,
+  showScale = true,
   colors,
   scales,
 }: ColorScaleBarProps) {
@@ -68,7 +71,7 @@ export function LinearColorScaleBar({
           }}
         />
 
-        <div className="relative mx-2 mt-1 h-2">{scaleLabels}</div>
+        {showScale && <div className="relative mx-2 mt-1 h-2">{scaleLabels}</div>}
       </div>
 
       {label && (

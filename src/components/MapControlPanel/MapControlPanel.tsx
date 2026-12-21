@@ -10,7 +10,12 @@ import {
 } from '../Icons';
 import type { LegendArgs } from '@/constants';
 import { COLOR_OPTIONS, MIN_EXPORT_MAP_WIDTH } from '@/constants';
-import { useIsMapDragging, useIsMapZooming, useMapCanvasWidth, useProductLabels } from '@/hooks';
+import {
+  useIsMapDragging,
+  useIsMapZooming,
+  useMapCanvasWidth,
+  useProductLegendInfo,
+} from '@/hooks';
 import { fitDefaultView } from '@/helpers';
 import { setSidebarOpen, useMapUIStore, useSidebarStore } from '@/store';
 import { useShallow } from 'zustand/shallow';
@@ -38,7 +43,7 @@ export function MapControlPanel({
   );
 
   const activeProduct = SCALAR_TILES_GROUP.find(p => productEnabled[p]);
-  const { flagMeanings: activeFlagMeanings } = useProductLabels(activeProduct);
+  const { flagMeanings: activeFlagMeanings } = useProductLegendInfo(activeProduct);
 
   const isMapOnOperation = isDragging || isZooming;
   const isMapTooNarrow = mapCanvasWidth > 0 && mapCanvasWidth < MIN_EXPORT_MAP_WIDTH;
